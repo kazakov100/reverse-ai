@@ -36,7 +36,7 @@
       <ul>
         <li><strong>What you type stays on your computer.</strong> reverse.ai reads your typing to spot text typed in the wrong keyboard. It keeps only the line you're typing (and, for one minute, the line before it), in memory. It never saves it, and sends it only if you click Report.</li>
         <li><strong>No account, no ads, no analytics, no tracking.</strong> We don't sell or share personal information.</li>
-        <li><strong>One daily update check.</strong> Once a day the app asks our website whether a newer version exists. The request carries nothing about you or your typing, but like any web request it shows your IP address to the website's host. You can turn it off.</li>
+        <li><strong>One daily update check.</strong> Once a day the app asks our website whether a newer version exists, and downloads improved language files when there are new ones. The request carries nothing about you or your typing, but like any web request it shows your IP address to the website's host. You can turn it off.</li>
         <li><strong>Reports only when you click.</strong> If reverse.ai gets something wrong, Report sends us those words and a few technical details, with no name or identifier unless you add your email address for an answer. Nothing is sent unless you click it.</li>
       </ul>
     </div>
@@ -64,7 +64,7 @@
 
     <h2>4. What leaves your computer</h2>
     <h3>a. The daily update check</h3>
-    <p>Once a day, and when you choose "Check for updates now", the app downloads a tiny file from <code>reverseai.vercel.app</code> that holds the latest version number. The request contains no identifier, account or typing data. Our website host, Vercel Inc. (USA), receives your IP address, the time and basic technical data, as with any web request, and handles it under its own privacy policy. We don't use this to identify or track you. To turn it off: the app's menu → "Check for updates automatically".</p>
+    <p>Once a day, and when you choose "Check for updates now", the app downloads a tiny file from <code>reverseai.vercel.app</code> that holds the latest version number. With the same daily check (from version 0.1.13), it also downloads a small list of the latest language files (word lists and models) and, when they're newer than its own, the files themselves. It uses them only if they carry our signature. The requests contain no identifier, account or typing data. Our website host, Vercel Inc. (USA), receives your IP address, the time and basic technical data, as with any web request, and handles it under its own privacy policy. We don't use this to identify or track you. To turn it off: the app's menu → "Check for updates automatically".</p>
     <h3>b. Our website and downloads</h3>
     <p>When you visit our website or download the app, Vercel and GitHub Inc. (USA, which hosts the download files) receive your IP address and similar request data. The request logs we can see in Vercel are kept for one hour; Vercel's own handling of request data follows its privacy policy. The website uses the fonts already on your device, so no request goes to Google. The website remembers your language choice in your browser's local storage. It uses no cookies, analytics or advertising.</p>
     <h3>c. What you send us</h3>
@@ -120,7 +120,7 @@
       <ul>
         <li><strong>מה שמקלידים נשאר במחשב.</strong> reverse.ai קורא את ההקלדה כדי לזהות טקסט שנכתב בשפת מקלדת לא נכונה. הוא שומר רק את השורה שמקלידים כרגע (ולמשך דקה גם את השורה שלפניה), בזיכרון. הוא לעולם לא שומר אותה, ושולח אותה רק אם לוחצים Report.</li>
         <li><strong>בלי חשבון, בלי פרסומות, בלי אנליטיקה, בלי מעקב.</strong> אנחנו לא מוכרים ולא משתפים מידע אישי.</li>
-        <li><strong>בדיקת עדכונים אחת ביום.</strong> פעם ביום האפליקציה שואלת את האתר שלנו אם יש גרסה חדשה. הבקשה לא כוללת שום מידע עליכם או על מה שאתם מקלידים, אבל כמו כל בקשה באינטרנט, היא חושפת את כתובת ה-IP שלכם לחברה שמארחת את האתר. אפשר לכבות אותה.</li>
+        <li><strong>בדיקת עדכונים אחת ביום.</strong> פעם ביום האפליקציה שואלת את האתר שלנו אם יש גרסה חדשה, ומורידה קובצי שפה משופרים כשיש חדשים. הבקשה לא כוללת שום מידע עליכם או על מה שאתם מקלידים, אבל כמו כל בקשה באינטרנט, היא חושפת את כתובת ה-IP שלכם לחברה שמארחת את האתר. אפשר לכבות אותה.</li>
         <li><strong>דיווח רק כשלוחצים.</strong> אם reverse.ai טועה, הכפתור Report שולח לנו את המילים האלה וכמה פרטים טכניים, בלי שם ובלי מזהה, אלא אם מוסיפים כתובת מייל כדי לקבל תשובה. שום דבר לא נשלח בלי שלוחצים עליו.</li>
       </ul>
     </div>
@@ -148,7 +148,7 @@
 
     <h2>4. מה יוצא מהמחשב שלכם</h2>
     <h3>א. בדיקת העדכונים היומית</h3>
-    <p>פעם ביום, וכשבוחרים "Check for updates now", האפליקציה מורידה מ-<code>reverseai.vercel.app</code> קובץ קטנטן שמכיל את מספר הגרסה האחרונה. הבקשה לא כוללת שום מזהה, חשבון או תוכן הקלדה. החברה שמארחת את האתר שלנו, Vercel Inc. (ארה"ב), מקבלת את כתובת ה-IP, את השעה ונתונים טכניים בסיסיים, כמו בכל בקשה באינטרנט, ומטפלת בהם לפי מדיניות הפרטיות שלה. אנחנו לא משתמשים בזה כדי לזהות אתכם או לעקוב אחריכם. לכיבוי: תפריט האפליקציה ← "Check for updates automatically".</p>
+    <p>פעם ביום, וכשבוחרים "Check for updates now", האפליקציה מורידה מ-<code>reverseai.vercel.app</code> קובץ קטנטן שמכיל את מספר הגרסה האחרונה. באותה בדיקה יומית (מגרסה 0.1.13) היא מורידה גם רשימה קטנה של קובצי השפה העדכניים (רשימות מילים ומודלים), וכשהם חדשים משלה, גם את הקבצים עצמם. היא משתמשת בהם רק אם הם נושאים את החתימה שלנו. הבקשות לא כוללות שום מזהה, חשבון או תוכן הקלדה. החברה שמארחת את האתר שלנו, Vercel Inc. (ארה"ב), מקבלת את כתובת ה-IP, את השעה ונתונים טכניים בסיסיים, כמו בכל בקשה באינטרנט, ומטפלת בהם לפי מדיניות הפרטיות שלה. אנחנו לא משתמשים בזה כדי לזהות אתכם או לעקוב אחריכם. לכיבוי: תפריט האפליקציה ← "Check for updates automatically".</p>
     <h3>ב. האתר וההורדות</h3>
     <p>כשנכנסים לאתר שלנו או מורידים את האפליקציה, Vercel ו-GitHub Inc. (ארה"ב, שמארחת את קובצי ההורדה) מקבלות את כתובת ה-IP ונתוני בקשה דומים. יומני הבקשות שאנחנו רואים ב-Vercel נשמרים שעה אחת; הטיפול של Vercel עצמה בנתוני בקשות כפוף למדיניות הפרטיות שלה. האתר משתמש בגופנים שכבר נמצאים במכשיר שלכם, כך ששום בקשה לא נשלחת לגוגל. האתר זוכר את בחירת השפה שלכם באחסון המקומי של הדפדפן. הוא לא משתמש בעוגיות, באנליטיקה או בפרסום.</p>
     <h3>ג. מה ששולחים לנו</h3>

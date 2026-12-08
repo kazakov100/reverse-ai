@@ -33,15 +33,15 @@
 <main class="doc">
   <article class="en" lang="en" dir="ltr">
     <h1>For IT and security teams</h1>
-    <p class="updated">Last updated: 14 November 2026 · applies to version 0.1.7 and later; the .pkg installer and managed settings need 0.1.8</p>
+    <p class="updated">Last updated: 8 December 2026 · applies to version 0.1.7 and later; the .pkg installer and managed settings need 0.1.8; language-file updates and "Report a problem…" come with 0.1.13</p>
 
     <div class="box">
       <h2>At a glance</h2>
       <ul>
-        <li><strong>What it is:</strong> a small menu-bar (Mac) or tray (Windows) app that notices text typed with the wrong keyboard layout (Hebrew ⇄ English and six other Latin-alphabet languages, e.g. <code>akuo</code> instead of שלום) and offers to retype it.</li>
+        <li><strong>What it is:</strong> a small menu-bar (Mac) or tray (Windows) app that notices text typed with the wrong keyboard layout (Hebrew, Russian, Ukrainian, Greek or Arabic ⇄ English and other Latin-alphabet languages, e.g. <code>akuo</code> instead of שלום) and offers to retype it.</li>
         <li><strong>Who makes it:</strong> Assaf Kazakov, an individual developer in Israel. The Mac app is signed with Apple Developer ID team <code>29DJ3AH8CK</code> and notarized by Apple.</li>
         <li><strong>Keystrokes:</strong> read to detect the wrong layout, processed in memory on the device, never written to disk and never sent anywhere. Password fields are ignored.</li>
-        <li><strong>Network:</strong> one daily version check, plus a report only when the user clicks Report. You can turn off both centrally (section 5). No accounts, analytics, telemetry or third-party SDKs.</li>
+        <li><strong>Network:</strong> one daily check for a new version and for updated language files (signed data, never code), plus a report only when the user sends one. You can turn off both centrally (section 5). No accounts, analytics, telemetry or third-party SDKs.</li>
         <li><strong>Permission:</strong> macOS Accessibility (it can be pre-approved with a PPPC profile, below).</li>
         <li><strong>Deployment:</strong> a signed, notarized <code>.pkg</code> for Jamf, Intune, Kandji or Munki, or the <code>.dmg</code>.</li>
       </ul>
@@ -76,7 +76,7 @@
     <h2>3. Data handling</h2>
     <ul>
       <li><strong>In memory only:</strong> the line currently being typed, and the previous line for one minute so the user can report it (not kept when reports are turned off). Never written to disk.</li>
-      <li><strong>On disk:</strong> the user's settings (<code>~/Library/Preferences/com.assafkazakov.reverseai.plist</code>) and, only if the user turns it on, a diagnostic log for 24 hours (<code>~/Library/Logs/reverse.ai</code>) with states and counts, never typed text. The log is deleted 7 days after it was last written.</li>
+      <li><strong>On disk:</strong> the user's settings (<code>~/Library/Preferences/com.assafkazakov.reverseai.plist</code>) and, only if the user turns it on, a diagnostic log for 24 hours (<code>~/Library/Logs/reverse.ai</code>) with states and counts, never typed text. The log is deleted 7 days after it was last written. Signed language-file updates, when there are any, are kept in <code>~/Library/Application Support/reverse.ai/updates</code>.</li>
       <li><strong>Language processing</strong>, including the small built-in AI model, runs entirely on the device. Nothing is sent to an AI service.</li>
       <li>Details: <a href="/privacy">Privacy Policy</a>.</li>
     </ul>
@@ -88,10 +88,12 @@
       </thead>
       <tbody>
         <tr><td><code>GET https://reverseai.vercel.app/update.json</code></td><td>Once a day, and on "Check for updates now". The user can turn the daily check off; <code>DisableUpdateCheck</code> turns off both (section 5).</td><td>Nothing about the user or device; the reply is the latest version number.</td></tr>
+        <tr><td><code>GET https://reverseai.vercel.app/model/manifest.json</code> and <code>manifest.sig</code>, then only the files a new manifest lists, under <code>/model/</code></td><td>With the daily check, while automatic checks are on (0.1.13 and later). <code>DisableUpdateCheck</code> turns it off (section 5).</td><td>Nothing about the user or device. The files are word lists, model weights and tuning values: data, never code. The app uses them only if the manifest's ECDSA P-256 signature matches the public key built into the app and every file matches its SHA-256 in the manifest.</td></tr>
         <tr><td><code>POST https://reverseai.vercel.app/api/report</code></td><td>Only when the user clicks Report. The first time it shows what's included; every report can be undone for 4 seconds. <code>DisableReports</code> removes the option (section 5).</td><td>The reported words and what reverse.ai changed them to, the keyboard languages, the app's name, the reverse.ai and OS versions, its settings, and an optional note. No user, account or device identifiers.</td></tr>
+        <tr><td><code>POST https://reverseai.vercel.app/api/report</code> ("Report a problem…")</td><td>Only when the user sends the "Report a problem…" window (0.1.13 and later), which shows everything included first. <code>DisableReports</code> removes it.</td><td>The user's description and any words they enter, optionally their email address for an answer, the app's setup (keyboards, language-file version, permissions, on the Mac whether Secure Input is on and which app holds it, settings, apps it's turned off in, the app in front) and, if the user leaves it ticked, the end of the diagnostic log. No device identifiers.</td></tr>
       </tbody>
     </table>
-    <p>Both use HTTPS with no cookies. The app never downloads or installs code: "Download version …" opens the website in the user's browser. There are no other connections.</p>
+    <p>All use HTTPS with no cookies. The app never downloads or installs code: language-file updates are signed data, and "Download version …" opens the website in the user's browser. There are no other connections.</p>
 
     <h2>5. Approving it with device management (macOS)</h2>
     <ul>
@@ -114,7 +116,7 @@
           </thead>
           <tbody>
             <tr><td><code>DisableReports</code></td><td>Boolean</td><td>No Report button or report menu items, nothing is ever sent, and the previous line isn't kept in memory.</td></tr>
-            <tr><td><code>DisableUpdateCheck</code></td><td>Boolean</td><td>Never contacts <code>update.json</code>, automatically or from the menu. The menu says updates are managed by your organization.</td></tr>
+            <tr><td><code>DisableUpdateCheck</code></td><td>Boolean</td><td>Never contacts <code>update.json</code> or the language files under <code>/model/</code>, automatically or from the menu. The menu says updates are managed by your organization.</td></tr>
           </tbody>
         </table>
         <pre><code>&lt;key&gt;DisableReports&lt;/key&gt;&lt;true/&gt;
@@ -131,7 +133,7 @@
       <li><strong>Keyboard and mouse:</strong> low-level hooks (<code>WH_KEYBOARD_LL</code>, <code>WH_MOUSE_LL</code>) for the same purpose as on the Mac; it types corrections with synthetic keystrokes.</li>
       <li><strong>Files:</strong> settings in <code>%APPDATA%\reverse.ai\settings.json</code>; working data and the optional log in <code>%LOCALAPPDATA%\reverse.ai</code>.</li>
       <li><strong>Startup:</strong> a <code>reverse.ai</code> value under <code>HKCU\Software\Microsoft\Windows\CurrentVersion\Run</code>, which the user can turn off.</li>
-      <li><strong>Network:</strong> the same two requests as on the Mac, and nothing else.</li>
+      <li><strong>Network:</strong> the same requests as on the Mac, and nothing else.</li>
     </ul>
 
     <h2>7. Contact</h2>
@@ -140,15 +142,15 @@
 
   <article class="he" lang="he" dir="rtl">
     <h1>לצוותי IT ואבטחת מידע</h1>
-    <p class="updated">עדכון אחרון: 14 בנובמבר 2026 · חל על גרסה 0.1.7 ואילך; חבילת ה-pkg וההגדרות המנוהלות דורשות 0.1.8</p>
+    <p class="updated">עדכון אחרון: 8 בדצמבר 2026 · חל על גרסה 0.1.7 ואילך; חבילת ה-pkg וההגדרות המנוהלות דורשות 0.1.8; עדכוני קובצי השפה ו-"Report a problem…" מגיעים עם 0.1.13</p>
 
     <div class="box">
       <h2>בקצרה</h2>
       <ul>
-        <li><strong>מה זה:</strong> אפליקציה קטנה בשורת התפריטים (מק) או במגש המערכת (ווינדוס) שמזהה טקסט שהוקלד בשפת מקלדת לא נכונה (עברית ⇄ אנגלית ושש שפות נוספות באותיות לטיניות, למשל <code>akuo</code> במקום שלום) ומציעה להקליד אותו מחדש.</li>
+        <li><strong>מה זה:</strong> אפליקציה קטנה בשורת התפריטים (מק) או במגש המערכת (ווינדוס) שמזהה טקסט שהוקלד בשפת מקלדת לא נכונה (עברית, רוסית, אוקראינית, יוונית או ערבית ⇄ אנגלית ושפות נוספות באותיות לטיניות, למשל <code>akuo</code> במקום שלום) ומציעה להקליד אותו מחדש.</li>
         <li><strong>מי מפתח:</strong> אסף קזקוב, מפתח עצמאי בישראל. אפליקציית המק חתומה ב-Apple Developer ID של צוות <code>29DJ3AH8CK</code> ומאושרת (notarized) על ידי אפל.</li>
         <li><strong>הקשות:</strong> נקראות כדי לזהות שפת מקלדת שגויה, מעובדות בזיכרון על המכשיר, אף פעם לא נכתבות לדיסק ואף פעם לא נשלחות. שדות סיסמה לא נקראים.</li>
-        <li><strong>רשת:</strong> בדיקת גרסה אחת ביום, ודיווח רק כשהמשתמש לוחץ Report. אפשר לכבות את שתיהן באופן מרוכז (סעיף 5). בלי חשבונות, אנליטיקה, טלמטריה או ספריות צד שלישי.</li>
+        <li><strong>רשת:</strong> בדיקה אחת ביום של גרסה חדשה ושל קובצי שפה מעודכנים (נתונים חתומים, אף פעם לא קוד), ודיווח רק כשהמשתמש שולח אותו. אפשר לכבות את שתיהן באופן מרוכז (סעיף 5). בלי חשבונות, אנליטיקה, טלמטריה או ספריות צד שלישי.</li>
         <li><strong>הרשאה:</strong> נגישות (Accessibility) ב-macOS. אפשר לאשר אותה מראש בפרופיל PPPC (בהמשך).</li>
         <li><strong>הפצה:</strong> חבילת <code>.pkg</code> חתומה ומאושרת ל-Jamf, Intune, Kandji או Munki, או קובץ ה-<code>.dmg</code>.</li>
       </ul>
@@ -183,7 +185,7 @@
     <h2>3. טיפול במידע</h2>
     <ul>
       <li><strong>רק בזיכרון:</strong> השורה שמקלידים כרגע, והשורה הקודמת למשך דקה כדי שאפשר יהיה לדווח עליה (לא נשמרת כשהדיווחים כבויים). אף פעם לא נכתבות לדיסק.</li>
-      <li><strong>בדיסק:</strong> הגדרות המשתמש (<code>~/Library/Preferences/com.assafkazakov.reverseai.plist</code>), ורק אם המשתמש מפעיל אותו, יומן אבחון ל-24 שעות (<code>~/Library/Logs/reverse.ai</code>) עם מצבים וספירות, אף פעם לא טקסט שהוקלד. היומן נמחק 7 ימים אחרי הכתיבה האחרונה.</li>
+      <li><strong>בדיסק:</strong> הגדרות המשתמש (<code>~/Library/Preferences/com.assafkazakov.reverseai.plist</code>), ורק אם המשתמש מפעיל אותו, יומן אבחון ל-24 שעות (<code>~/Library/Logs/reverse.ai</code>) עם מצבים וספירות, אף פעם לא טקסט שהוקלד. היומן נמחק 7 ימים אחרי הכתיבה האחרונה. עדכונים חתומים של קובצי השפה, כשיש כאלה, נשמרים ב-<code>~/Library/Application Support/reverse.ai/updates</code>.</li>
       <li><strong>עיבוד השפה,</strong> כולל מודל הבינה המלאכותית הקטן המובנה, רץ כולו על המכשיר. שום דבר לא נשלח לשירות AI.</li>
       <li>פרטים: <a href="/privacy">מדיניות הפרטיות</a>.</li>
     </ul>
@@ -195,10 +197,12 @@
       </thead>
       <tbody>
         <tr><td><code>GET https://reverseai.vercel.app/update.json</code></td><td>פעם ביום, וכשבוחרים "Check for updates now". המשתמש יכול לכבות את הבדיקה היומית; <code>DisableUpdateCheck</code> מכבה את שתיהן (סעיף 5).</td><td>שום מידע על המשתמש או המכשיר. התשובה היא מספר הגרסה האחרונה.</td></tr>
+        <tr><td><code>GET https://reverseai.vercel.app/model/manifest.json</code> ו-<code>manifest.sig</code>, ואז רק הקבצים שמניפסט חדש מונה, תחת <code>/model/</code></td><td>עם הבדיקה היומית, כשהבדיקות האוטומטיות פועלות (מגרסה 0.1.13). <code>DisableUpdateCheck</code> מכבה אותה (סעיף 5).</td><td>שום מידע על המשתמש או המכשיר. הקבצים הם רשימות מילים, משקולות של מודל וערכי כיול: נתונים, אף פעם לא קוד. האפליקציה משתמשת בהם רק אם חתימת ה-ECDSA P-256 של המניפסט תואמת למפתח הציבורי שמובנה באפליקציה, וכל קובץ תואם ל-SHA-256 שלו במניפסט.</td></tr>
         <tr><td><code>POST https://reverseai.vercel.app/api/report</code></td><td>רק כשהמשתמש לוחץ Report. בפעם הראשונה מוצג מה נכלל, וכל דיווח אפשר לבטל תוך 4 שניות. <code>DisableReports</code> מסיר את האפשרות (סעיף 5).</td><td>המילים שדווחו ולמה reverse.ai שינה אותן, שפות המקלדת, שם האפליקציה, גרסאות reverse.ai ומערכת ההפעלה, ההגדרות, והערה אופציונלית. בלי מזהי משתמש, חשבון או מכשיר.</td></tr>
+        <tr><td><code>POST https://reverseai.vercel.app/api/report</code> ("Report a problem…")</td><td>רק כשהמשתמש שולח את החלון "Report a problem…" (מגרסה 0.1.13), שמציג קודם את כל מה שנכלל. <code>DisableReports</code> מסיר אותו.</td><td>התיאור של המשתמש וכל מילה שהזין, ואם רצה גם כתובת מייל לתשובה, פרטי ההתקנה של האפליקציה (מקלדות, גרסת קובצי השפה, הרשאות, במק גם האם Secure Input פועל ואיזו אפליקציה מחזיקה בו, הגדרות, אפליקציות שבהן היא כבויה, האפליקציה שבחזית), ואם התיבה נשארה מסומנת, גם סוף יומן האבחון. בלי מזהי מכשיר.</td></tr>
       </tbody>
     </table>
-    <p>שתיהן ב-HTTPS ובלי עוגיות. האפליקציה אף פעם לא מורידה או מתקינה קוד: "Download version …" פותח את האתר בדפדפן של המשתמש. אין חיבורים נוספים.</p>
+    <p>כולן ב-HTTPS ובלי עוגיות. האפליקציה אף פעם לא מורידה או מתקינה קוד: עדכוני קובצי השפה הם נתונים חתומים, ו-"Download version …" פותח את האתר בדפדפן של המשתמש. אין חיבורים נוספים.</p>
 
     <h2>5. אישור דרך ניהול מכשירים (macOS)</h2>
     <ul>
@@ -221,7 +225,7 @@
           </thead>
           <tbody>
             <tr><td><code>DisableReports</code></td><td>Boolean</td><td>אין כפתור Report ואין פריטי דיווח בתפריט, שום דבר לא נשלח, והשורה הקודמת לא נשמרת בזיכרון.</td></tr>
-            <tr><td><code>DisableUpdateCheck</code></td><td>Boolean</td><td>לא פונה ל-<code>update.json</code>, לא אוטומטית ולא מהתפריט. בתפריט כתוב שהעדכונים מנוהלים על ידי הארגון.</td></tr>
+            <tr><td><code>DisableUpdateCheck</code></td><td>Boolean</td><td>לא פונה ל-<code>update.json</code> ולא לקובצי השפה תחת <code>/model/</code>, לא אוטומטית ולא מהתפריט. בתפריט כתוב שהעדכונים מנוהלים על ידי הארגון.</td></tr>
           </tbody>
         </table>
         <pre><code>&lt;key&gt;DisableReports&lt;/key&gt;&lt;true/&gt;
@@ -238,7 +242,7 @@
       <li><strong>מקלדת ועכבר:</strong> hooks ברמה נמוכה (<code>WH_KEYBOARD_LL</code>, <code>WH_MOUSE_LL</code>) לאותה מטרה כמו במק; התיקון מוקלד בהקשות מדומות.</li>
       <li><strong>קבצים:</strong> הגדרות ב-<code>%APPDATA%\reverse.ai\settings.json</code>; נתוני עבודה והיומן האופציונלי ב-<code>%LOCALAPPDATA%\reverse.ai</code>.</li>
       <li><strong>הפעלה עם ווינדוס:</strong> ערך <code>reverse.ai</code> תחת <code>HKCU\Software\Microsoft\Windows\CurrentVersion\Run</code>, שהמשתמש יכול לכבות.</li>
-      <li><strong>רשת:</strong> אותן שתי בקשות כמו במק, ותו לא.</li>
+      <li><strong>רשת:</strong> אותן בקשות כמו במק, ותו לא.</li>
     </ul>
 
     <h2>7. יצירת קשר</h2>
