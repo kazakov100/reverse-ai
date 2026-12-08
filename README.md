@@ -1,4 +1,4 @@
-# Typeslip
+# Harfio
 
 Fixes Hebrew ⇄ English typed in the wrong keyboard. Free beta for Mac and Windows.
 

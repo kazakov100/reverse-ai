@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>For IT teams · Typeslip</title>
-<meta name="description" content="Typeslip for IT and security teams: identity, permissions, data handling, network connections and how to approve it.">
+<title>For IT teams · Harfio</title>
+<meta name="description" content="Harfio for IT and security teams: identity, permissions, data handling, network connections and how to approve it.">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='7.5' fill='%232b59ff'/%3E%3Cpath d='M8 11h11.5m0 0-3-3m3 3-3 3M20 17.5H8.5m0 0 3-3m-3 3 3 3' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -18,7 +18,7 @@
 
 <div class="nav">
   <div class="wrap">
-    <a class="brand" href="/"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7.5" fill="var(--accent)"/><path d="M8 11h11.5m0 0-3-3m3 3-3 3M20 17.5H8.5m0 0 3-3m-3 3 3 3" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Typeslip</span><span class="tag">Beta</span></a>
+    <a class="brand" href="/"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7.5" fill="var(--accent)"/><path d="M8 11h11.5m0 0-3-3m3 3-3 3M20 17.5H8.5m0 0 3-3m-3 3 3 3" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Harfio</span><span class="tag">Beta</span></a>
     <nav aria-label="Sections">
       <a href="/#how"><span class="en">How it works</span><span class="he">איך זה עובד</span></a>
       <a href="/#accuracy"><span class="en">Accuracy</span><span class="he">דיוק</span></a>
@@ -53,13 +53,13 @@
       <dt>Team ID</dt><dd><code>29DJ3AH8CK</code></dd>
       <dt>Bundle ID</dt><dd><code>com.assafkazakov.reverseai</code></dd>
       <dt>Distribution</dt><dd>Notarized by Apple, ticket stapled to the app, the .dmg and the .pkg; hardened runtime; no entitlements; not sandboxed (the App Store sandbox doesn't allow the Accessibility permission this kind of app needs)</dd>
-      <dt>Installer</dt><dd><a href="https://github.com/kazakov100/reverse-ai/releases/latest/download/Typeslip-mac.pkg">Typeslip-mac.pkg</a> (0.1.8 and later): a flat package signed with Developer ID Installer: Assaf Kazakov (<code>29DJ3AH8CK</code>), notarized. It installs only <code>/Applications/Typeslip.app</code>, has no install scripts, and its package ID is <code>com.assafkazakov.reverseai</code>.</dd>
+      <dt>Installer</dt><dd><a href="https://github.com/kazakov100/reverse-ai/releases/latest/download/Harfio-mac.pkg">Harfio-mac.pkg</a> (0.1.8 and later): a flat package signed with Developer ID Installer: Assaf Kazakov (<code>29DJ3AH8CK</code>), notarized. It installs only <code>/Applications/Harfio.app</code>, has no install scripts, and its package ID is <code>com.assafkazakov.reverseai</code>.</dd>
       <dt>Requirements</dt><dd>Apple silicon (M1 or newer), macOS 14 or later</dd>
       <dt>Official download</dt><dd><a href="https://github.com/kazakov100/reverse-ai/releases">github.com/kazakov100/reverse-ai/releases</a>, which <a href="/get">reverseai.vercel.app/get</a> links to</dd>
     </dl>
     <p>Designated code requirement (for allowlists and the PPPC profile):</p>
     <pre><code>identifier "com.assafkazakov.reverseai" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = "29DJ3AH8CK"</code></pre>
-    <p>To check a copy: <code>codesign -dr - /Applications/Typeslip.app</code> and <code>spctl -a -vv /Applications/Typeslip.app</code> (expect "Notarized Developer ID"). For the installer: <code>pkgutil --check-signature Typeslip-mac.pkg</code> and <code>spctl -a -vv -t install Typeslip-mac.pkg</code>.</p>
+    <p>To check a copy: <code>codesign -dr - /Applications/Harfio.app</code> and <code>spctl -a -vv /Applications/Harfio.app</code> (expect "Notarized Developer ID"). For the installer: <code>pkgutil --check-signature Harfio-mac.pkg</code> and <code>spctl -a -vv -t install Harfio-mac.pkg</code>.</p>
 
     <h2>2. What it does, and why it needs Accessibility</h2>
     <ul>
@@ -70,13 +70,13 @@
       <li><strong>Leaves alone:</strong> password fields (macOS Secure Event Input and secure text fields), apps on its exclusion list (password managers by default), and words containing digits.</li>
       <li><strong>Starts at login</strong> as a standard login item (<code>SMAppService</code>); macOS shows the usual "added a login item" notice, and the user can turn it off.</li>
       <li><strong>Permissions:</strong> only Accessibility is required. In rare cases macOS still refuses the keyboard event tap after Accessibility is on; the setup window then also asks the user to allow Input Monitoring. It never needs Screen Recording, Full Disk Access, Automation or any other permission.</li>
-      <li><strong>Other processes:</strong> it starts none in normal use. Only when the user clicks <strong>Reset and add again</strong> in the setup window does it run <code>/usr/bin/tccutil reset Accessibility</code> and <code>tccutil reset ListenEvent</code>, for its own bundle ID only. (Before 0.1.8 it also ran that Accessibility reset by itself at launch while it wasn't approved.) <strong>Restart Typeslip</strong> reopens the app through Launch Services, without a shell. The setup buttons open System Settings at the right privacy page, closing it first if it's open so that the list refreshes.</li>
+      <li><strong>Other processes:</strong> it starts none in normal use. Only when the user clicks <strong>Reset and add again</strong> in the setup window does it run <code>/usr/bin/tccutil reset Accessibility</code> and <code>tccutil reset ListenEvent</code>, for its own bundle ID only. (Before 0.1.8 it also ran that Accessibility reset by itself at launch while it wasn't approved.) <strong>Restart Harfio</strong> reopens the app through Launch Services, without a shell. The setup buttons open System Settings at the right privacy page, closing it first if it's open so that the list refreshes.</li>
     </ul>
 
     <h2>3. Data handling</h2>
     <ul>
       <li><strong>In memory only:</strong> the line currently being typed, and the previous line for one minute so the user can report it (not kept when reports are turned off). Never written to disk.</li>
-      <li><strong>On disk:</strong> the user's settings (<code>~/Library/Preferences/com.assafkazakov.reverseai.plist</code>) and, only if the user turns it on, a diagnostic log for 24 hours (<code>~/Library/Logs/reverse.ai</code>) with states and counts, never typed text. The log is deleted 7 days after it was last written. Signed language-file updates, when there are any, are kept in <code>~/Library/Application Support/Typeslip/updates</code>.</li>
+      <li><strong>On disk:</strong> the user's settings (<code>~/Library/Preferences/com.assafkazakov.reverseai.plist</code>) and, only if the user turns it on, a diagnostic log for 24 hours (<code>~/Library/Logs/reverse.ai</code>) with states and counts, never typed text. The log is deleted 7 days after it was last written. Signed language-file updates, when there are any, are kept in <code>~/Library/Application Support/Harfio/updates</code>.</li>
       <li><strong>Language processing</strong>, including the small built-in AI model, runs entirely on the device. Nothing is sent to an AI service.</li>
       <li>Details: <a href="/privacy">Privacy Policy</a>.</li>
     </ul>
@@ -89,16 +89,16 @@
       <tbody>
         <tr><td><code>GET https://reverseai.vercel.app/update.json</code></td><td>Once a day, and on "Check for updates now". The user can turn the daily check off; <code>DisableUpdateCheck</code> turns off both (section 5).</td><td>Nothing about the user or device; the reply is the latest version number.</td></tr>
         <tr><td><code>GET https://reverseai.vercel.app/model/manifest.json</code> and <code>manifest.sig</code>, then only the files a new manifest lists, under <code>/model/</code></td><td>With the daily check, while automatic checks are on (0.1.13 and later). <code>DisableUpdateCheck</code> turns it off (section 5).</td><td>Nothing about the user or device. The files are word lists, model weights and tuning values: data, never code. The app uses them only if the manifest's ECDSA P-256 signature matches the public key built into the app and every file matches its SHA-256 in the manifest.</td></tr>
-        <tr><td><code>POST https://reverseai.vercel.app/api/report</code></td><td>Only when the user clicks Report. The first time it shows what's included; every report can be undone for 4 seconds. <code>DisableReports</code> removes the option (section 5).</td><td>The reported words and what Typeslip changed them to, the keyboard languages, the app's name, the Typeslip and OS versions, its settings, and an optional note. No user, account or device identifiers.</td></tr>
+        <tr><td><code>POST https://reverseai.vercel.app/api/report</code></td><td>Only when the user clicks Report. The first time it shows what's included; every report can be undone for 4 seconds. <code>DisableReports</code> removes the option (section 5).</td><td>The reported words and what Harfio changed them to, the keyboard languages, the app's name, the Harfio and OS versions, its settings, and an optional note. No user, account or device identifiers.</td></tr>
         <tr><td><code>POST https://reverseai.vercel.app/api/report</code> ("Report a problem…")</td><td>Only when the user sends the "Report a problem…" window (0.1.13 and later), which shows everything included first. <code>DisableReports</code> removes it.</td><td>The user's description and any words they enter, optionally their email address for an answer, the app's setup (keyboards, language-file version, permissions, on the Mac whether Secure Input is on and which app holds it, settings, apps it's turned off in, the app in front) and, if the user leaves it ticked, the end of the diagnostic log. No device identifiers.</td></tr>
-        <tr><td><code>POST https://api.polar.sh/v1/customer-portal/license-keys/activate</code>, <code>…/validate</code> and <code>…/deactivate</code></td><td>Paid copies only: once when the user activates a license key, once a day to check it (independent of the update check), and once when the user removes the license from the computer.</td><td>The license key, our organization ID at Polar, and the activation ID Polar gave the key on this computer (when activating: a label naming only the platform, "Typeslip for Mac" or "Typeslip for Windows", instead). Nothing about the user, the device or what is typed. If this host is blocked, a license stays valid for 30 days after its last successful check; then the app returns to the free mode (bubble fixes only, 5 a day).</td></tr>
+        <tr><td><code>POST https://api.polar.sh/v1/customer-portal/license-keys/activate</code>, <code>…/validate</code> and <code>…/deactivate</code></td><td>Paid copies only: once when the user activates a license key, once a day to check it (independent of the update check), and once when the user removes the license from the computer.</td><td>The license key, our organization ID at Polar, and the activation ID Polar gave the key on this computer (when activating: a label naming only the platform, "Harfio for Mac" or "Harfio for Windows", instead). Nothing about the user, the device or what is typed. If this host is blocked, a license stays valid for 30 days after its last successful check; then the app returns to the free mode (bubble fixes only, 5 a day).</td></tr>
       </tbody>
     </table>
-    <p>All use HTTPS with no cookies. The app never downloads or installs code: language-file updates are signed data, "Download version …" opens the website in the user's browser, and the Buy button in the "Get Typeslip…" window opens Polar's checkout there too. There are no other connections. For paid copies behind a firewall, allow <code>api.polar.sh</code> (HTTPS).</p>
+    <p>All use HTTPS with no cookies. The app never downloads or installs code: language-file updates are signed data, "Download version …" opens the website in the user's browser, and the Buy button in the "Get Harfio…" window opens Polar's checkout there too. There are no other connections. For paid copies behind a firewall, allow <code>api.polar.sh</code> (HTTPS).</p>
 
     <h2>5. Approving it with device management (macOS)</h2>
     <ul>
-      <li><strong>Install:</strong> deploy <code>Typeslip-mac.pkg</code> (section 1) as a package in Jamf, Kandji or Munki, or as a line-of-business macOS app (PKG) in Intune. The <code>.dmg</code> also works with Intune's "macOS app (DMG)" type.</li>
+      <li><strong>Install:</strong> deploy <code>Harfio-mac.pkg</code> (section 1) as a package in Jamf, Kandji or Munki, or as a line-of-business macOS app (PKG) in Intune. The <code>.dmg</code> also works with Intune's "macOS app (DMG)" type.</li>
       <li><strong>Allow the app:</strong> by Team ID <code>29DJ3AH8CK</code>, or by the code requirement above, in your allowlisting tool. In Santa: <code>santactl rule --allow --signingid --identifier 29DJ3AH8CK:com.assafkazakov.reverseai</code> (or <code>--teamid --identifier 29DJ3AH8CK</code>).</li>
       <li><strong>Pre-approve Accessibility</strong> with a Privacy Preferences Policy Control (PPPC) payload, so users need no admin password:
         <dl>
@@ -122,18 +122,18 @@
         </table>
         <pre><code>&lt;key&gt;DisableReports&lt;/key&gt;&lt;true/&gt;
 &lt;key&gt;DisableUpdateCheck&lt;/key&gt;&lt;true/&gt;</code></pre>
-        With both set, Typeslip makes no network connections at all, except the license check in paid copies (section 4).
+        With both set, Harfio makes no network connections at all, except the license check in paid copies (section 4).
       </li>
-      <li><strong>Endpoint security tools</strong> may flag any app that monitors the keyboard. Some osquery-based checks, for example, report every keyboard event tap from software not made by Apple. This page documents exactly what Typeslip does, so you can allow it by Team ID, signing ID (<code>29DJ3AH8CK:com.assafkazakov.reverseai</code>) or code requirement.</li>
+      <li><strong>Endpoint security tools</strong> may flag any app that monitors the keyboard. Some osquery-based checks, for example, report every keyboard event tap from software not made by Apple. This page documents exactly what Harfio does, so you can allow it by Team ID, signing ID (<code>29DJ3AH8CK:com.assafkazakov.reverseai</code>) or code requirement.</li>
     </ul>
 
     <h2>6. Windows</h2>
     <ul>
-      <li><strong>File:</strong> a single <code>Typeslip.exe</code> from the same GitHub releases. The Windows build isn't code-signed yet, so SmartScreen shows "Windows protected your PC" until it's allowed.</li>
+      <li><strong>File:</strong> a single <code>Harfio.exe</code> from the same GitHub releases. The Windows build isn't code-signed yet, so SmartScreen shows "Windows protected your PC" until it's allowed.</li>
       <li><strong>Runs per user,</strong> with no installer, administrator rights, services or drivers.</li>
       <li><strong>Keyboard and mouse:</strong> low-level hooks (<code>WH_KEYBOARD_LL</code>, <code>WH_MOUSE_LL</code>) for the same purpose as on the Mac; it types corrections with synthetic keystrokes.</li>
       <li><strong>Files:</strong> settings in <code>%APPDATA%\reverse.ai\settings.json</code>; working data and the optional log in <code>%LOCALAPPDATA%\reverse.ai</code>.</li>
-      <li><strong>Startup:</strong> a <code>Typeslip</code> value under <code>HKCU\Software\Microsoft\Windows\CurrentVersion\Run</code>, which the user can turn off.</li>
+      <li><strong>Startup:</strong> a <code>Harfio</code> value under <code>HKCU\Software\Microsoft\Windows\CurrentVersion\Run</code>, which the user can turn off.</li>
       <li><strong>Network:</strong> the same requests as on the Mac, and nothing else.</li>
     </ul>
 
@@ -163,13 +163,13 @@
       <dt>Team ID</dt><dd><code>29DJ3AH8CK</code></dd>
       <dt>Bundle ID</dt><dd><code>com.assafkazakov.reverseai</code></dd>
       <dt>הפצה</dt><dd>מאושרת (notarized) על ידי אפל, עם האישור מוצמד לאפליקציה ולקבצי ה-dmg וה-pkg; hardened runtime; בלי entitlements; לא ב-sandbox (ה-sandbox של ה-App Store לא מאפשר את הרשאת הנגישות שאפליקציה כזו צריכה)</dd>
-      <dt>חבילת התקנה</dt><dd><a href="https://github.com/kazakov100/reverse-ai/releases/latest/download/Typeslip-mac.pkg">Typeslip-mac.pkg</a> (מגרסה 0.1.8): חבילה שטוחה (flat) חתומה ב-Developer ID Installer: Assaf Kazakov (<code>29DJ3AH8CK</code>) ומאושרת על ידי אפל. היא מתקינה רק את <code>/Applications/Typeslip.app</code>, בלי סקריפטים, ומזהה החבילה הוא <code>com.assafkazakov.reverseai</code>.</dd>
+      <dt>חבילת התקנה</dt><dd><a href="https://github.com/kazakov100/reverse-ai/releases/latest/download/Harfio-mac.pkg">Harfio-mac.pkg</a> (מגרסה 0.1.8): חבילה שטוחה (flat) חתומה ב-Developer ID Installer: Assaf Kazakov (<code>29DJ3AH8CK</code>) ומאושרת על ידי אפל. היא מתקינה רק את <code>/Applications/Harfio.app</code>, בלי סקריפטים, ומזהה החבילה הוא <code>com.assafkazakov.reverseai</code>.</dd>
       <dt>דרישות</dt><dd>שבב של אפל (M1 ומעלה), macOS 14 ומעלה</dd>
       <dt>הורדה רשמית</dt><dd><a href="https://github.com/kazakov100/reverse-ai/releases">github.com/kazakov100/reverse-ai/releases</a>, שאליו מפנה <a href="/get">reverseai.vercel.app/get</a></dd>
     </dl>
     <p>דרישת הקוד (designated requirement), לרשימות היתרים ולפרופיל PPPC:</p>
     <pre><code>identifier "com.assafkazakov.reverseai" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = "29DJ3AH8CK"</code></pre>
-    <p>לבדיקת עותק: <code>codesign -dr - /Applications/Typeslip.app</code> ו-<code>spctl -a -vv /Applications/Typeslip.app</code> (התוצאה הצפויה: "Notarized Developer ID"). לחבילת ההתקנה: <code>pkgutil --check-signature Typeslip-mac.pkg</code> ו-<code>spctl -a -vv -t install Typeslip-mac.pkg</code>.</p>
+    <p>לבדיקת עותק: <code>codesign -dr - /Applications/Harfio.app</code> ו-<code>spctl -a -vv /Applications/Harfio.app</code> (התוצאה הצפויה: "Notarized Developer ID"). לחבילת ההתקנה: <code>pkgutil --check-signature Harfio-mac.pkg</code> ו-<code>spctl -a -vv -t install Harfio-mac.pkg</code>.</p>
 
     <h2>2. מה היא עושה, ולמה היא צריכה נגישות</h2>
     <ul>
@@ -180,13 +180,13 @@
       <li><strong>לא נוגעת ב:</strong> שדות סיסמה (Secure Event Input ושדות טקסט מאובטחים), אפליקציות ברשימת ההחרגה (מנהלי סיסמאות כברירת מחדל), ומילים שיש בהן ספרות.</li>
       <li><strong>עולה בכניסה למחשב</strong> כפריט התחברות רגיל (<code>SMAppService</code>). macOS מציג את ההודעה הרגילה על פריט התחברות שנוסף, והמשתמש יכול לכבות אותו.</li>
       <li><strong>הרשאות:</strong> נדרשת רק הרשאת נגישות. במקרים נדירים macOS עדיין לא מאפשר את ה-event tap של המקלדת גם אחרי שהנגישות הופעלה; אז חלון ההגדרה מבקש מהמשתמש לאשר גם ניטור קלט (Input Monitoring). היא אף פעם לא צריכה הקלטת מסך, גישה מלאה לדיסק, אוטומציה או כל הרשאה אחרת.</li>
-      <li><strong>תהליכים אחרים:</strong> בשימוש רגיל היא לא מפעילה אף תהליך. רק כשהמשתמש לוחץ <strong>Reset and add again</strong> בחלון ההגדרה, היא מריצה <code>/usr/bin/tccutil reset Accessibility</code> ו-<code>tccutil reset ListenEvent</code>, ורק עבור מזהה האפליקציה שלה. (לפני גרסה 0.1.8 היא הריצה את איפוס הנגישות הזה גם לבד בהפעלה, כל עוד לא אושרה.) <strong>Restart Typeslip</strong> פותח את האפליקציה מחדש דרך Launch Services, בלי shell. כפתורי ההגדרה פותחים את הגדרות המערכת בעמוד הפרטיות הנכון, וסוגרים אותן קודם אם הן פתוחות, כדי שהרשימה תתעדכן.</li>
+      <li><strong>תהליכים אחרים:</strong> בשימוש רגיל היא לא מפעילה אף תהליך. רק כשהמשתמש לוחץ <strong>Reset and add again</strong> בחלון ההגדרה, היא מריצה <code>/usr/bin/tccutil reset Accessibility</code> ו-<code>tccutil reset ListenEvent</code>, ורק עבור מזהה האפליקציה שלה. (לפני גרסה 0.1.8 היא הריצה את איפוס הנגישות הזה גם לבד בהפעלה, כל עוד לא אושרה.) <strong>Restart Harfio</strong> פותח את האפליקציה מחדש דרך Launch Services, בלי shell. כפתורי ההגדרה פותחים את הגדרות המערכת בעמוד הפרטיות הנכון, וסוגרים אותן קודם אם הן פתוחות, כדי שהרשימה תתעדכן.</li>
     </ul>
 
     <h2>3. טיפול במידע</h2>
     <ul>
       <li><strong>רק בזיכרון:</strong> השורה שמקלידים כרגע, והשורה הקודמת למשך דקה כדי שאפשר יהיה לדווח עליה (לא נשמרת כשהדיווחים כבויים). אף פעם לא נכתבות לדיסק.</li>
-      <li><strong>בדיסק:</strong> הגדרות המשתמש (<code>~/Library/Preferences/com.assafkazakov.reverseai.plist</code>), ורק אם המשתמש מפעיל אותו, יומן אבחון ל-24 שעות (<code>~/Library/Logs/reverse.ai</code>) עם מצבים וספירות, אף פעם לא טקסט שהוקלד. היומן נמחק 7 ימים אחרי הכתיבה האחרונה. עדכונים חתומים של קובצי השפה, כשיש כאלה, נשמרים ב-<code>~/Library/Application Support/Typeslip/updates</code>.</li>
+      <li><strong>בדיסק:</strong> הגדרות המשתמש (<code>~/Library/Preferences/com.assafkazakov.reverseai.plist</code>), ורק אם המשתמש מפעיל אותו, יומן אבחון ל-24 שעות (<code>~/Library/Logs/reverse.ai</code>) עם מצבים וספירות, אף פעם לא טקסט שהוקלד. היומן נמחק 7 ימים אחרי הכתיבה האחרונה. עדכונים חתומים של קובצי השפה, כשיש כאלה, נשמרים ב-<code>~/Library/Application Support/Harfio/updates</code>.</li>
       <li><strong>עיבוד השפה,</strong> כולל מודל הבינה המלאכותית הקטן המובנה, רץ כולו על המכשיר. שום דבר לא נשלח לשירות AI.</li>
       <li>פרטים: <a href="/privacy">מדיניות הפרטיות</a>.</li>
     </ul>
@@ -199,16 +199,16 @@
       <tbody>
         <tr><td><code>GET https://reverseai.vercel.app/update.json</code></td><td>פעם ביום, וכשבוחרים "Check for updates now". המשתמש יכול לכבות את הבדיקה היומית; <code>DisableUpdateCheck</code> מכבה את שתיהן (סעיף 5).</td><td>שום מידע על המשתמש או המכשיר. התשובה היא מספר הגרסה האחרונה.</td></tr>
         <tr><td><code>GET https://reverseai.vercel.app/model/manifest.json</code> ו-<code>manifest.sig</code>, ואז רק הקבצים שמניפסט חדש מונה, תחת <code>/model/</code></td><td>עם הבדיקה היומית, כשהבדיקות האוטומטיות פועלות (מגרסה 0.1.13). <code>DisableUpdateCheck</code> מכבה אותה (סעיף 5).</td><td>שום מידע על המשתמש או המכשיר. הקבצים הם רשימות מילים, משקולות של מודל וערכי כיול: נתונים, אף פעם לא קוד. האפליקציה משתמשת בהם רק אם חתימת ה-ECDSA P-256 של המניפסט תואמת למפתח הציבורי שמובנה באפליקציה, וכל קובץ תואם ל-SHA-256 שלו במניפסט.</td></tr>
-        <tr><td><code>POST https://reverseai.vercel.app/api/report</code></td><td>רק כשהמשתמש לוחץ Report. בפעם הראשונה מוצג מה נכלל, וכל דיווח אפשר לבטל תוך 4 שניות. <code>DisableReports</code> מסיר את האפשרות (סעיף 5).</td><td>המילים שדווחו ולמה Typeslip שינה אותן, שפות המקלדת, שם האפליקציה, גרסאות Typeslip ומערכת ההפעלה, ההגדרות, והערה אופציונלית. בלי מזהי משתמש, חשבון או מכשיר.</td></tr>
+        <tr><td><code>POST https://reverseai.vercel.app/api/report</code></td><td>רק כשהמשתמש לוחץ Report. בפעם הראשונה מוצג מה נכלל, וכל דיווח אפשר לבטל תוך 4 שניות. <code>DisableReports</code> מסיר את האפשרות (סעיף 5).</td><td>המילים שדווחו ולמה Harfio שינה אותן, שפות המקלדת, שם האפליקציה, גרסאות Harfio ומערכת ההפעלה, ההגדרות, והערה אופציונלית. בלי מזהי משתמש, חשבון או מכשיר.</td></tr>
         <tr><td><code>POST https://reverseai.vercel.app/api/report</code> ("Report a problem…")</td><td>רק כשהמשתמש שולח את החלון "Report a problem…" (מגרסה 0.1.13), שמציג קודם את כל מה שנכלל. <code>DisableReports</code> מסיר אותו.</td><td>התיאור של המשתמש וכל מילה שהזין, ואם רצה גם כתובת מייל לתשובה, פרטי ההתקנה של האפליקציה (מקלדות, גרסת קובצי השפה, הרשאות, במק גם האם Secure Input פועל ואיזו אפליקציה מחזיקה בו, הגדרות, אפליקציות שבהן היא כבויה, האפליקציה שבחזית), ואם התיבה נשארה מסומנת, גם סוף יומן האבחון. בלי מזהי מכשיר.</td></tr>
-        <tr><td><code>POST https://api.polar.sh/v1/customer-portal/license-keys/activate</code>, <code>…/validate</code> ו-<code>…/deactivate</code></td><td>רק בעותקים בתשלום: פעם אחת כשהמשתמש מפעיל מפתח רישיון, פעם ביום כדי לבדוק אותו (בלי קשר לבדיקת העדכונים), ופעם אחת כשהמשתמש מסיר את הרישיון מהמחשב.</td><td>מפתח הרישיון, מזהה הארגון שלנו ב-Polar, ומזהה ההפעלה ש-Polar נתנה למפתח במחשב הזה (בהפעלה: במקומו תווית שמציינת רק את הפלטפורמה, "Typeslip for Mac" או "Typeslip for Windows"). שום מידע על המשתמש, על המכשיר או על מה שמוקלד. אם הכתובת חסומה, רישיון נשאר בתוקף 30 יום אחרי הבדיקה המוצלחת האחרונה; אחר כך האפליקציה חוזרת למצב החינמי (תיקונים מהבועה בלבד, 5 ביום).</td></tr>
+        <tr><td><code>POST https://api.polar.sh/v1/customer-portal/license-keys/activate</code>, <code>…/validate</code> ו-<code>…/deactivate</code></td><td>רק בעותקים בתשלום: פעם אחת כשהמשתמש מפעיל מפתח רישיון, פעם ביום כדי לבדוק אותו (בלי קשר לבדיקת העדכונים), ופעם אחת כשהמשתמש מסיר את הרישיון מהמחשב.</td><td>מפתח הרישיון, מזהה הארגון שלנו ב-Polar, ומזהה ההפעלה ש-Polar נתנה למפתח במחשב הזה (בהפעלה: במקומו תווית שמציינת רק את הפלטפורמה, "Harfio for Mac" או "Harfio for Windows"). שום מידע על המשתמש, על המכשיר או על מה שמוקלד. אם הכתובת חסומה, רישיון נשאר בתוקף 30 יום אחרי הבדיקה המוצלחת האחרונה; אחר כך האפליקציה חוזרת למצב החינמי (תיקונים מהבועה בלבד, 5 ביום).</td></tr>
       </tbody>
     </table>
-    <p>כולן ב-HTTPS ובלי עוגיות. האפליקציה אף פעם לא מורידה או מתקינה קוד: עדכוני קובצי השפה הם נתונים חתומים, "Download version …" פותח את האתר בדפדפן של המשתמש, וכפתור הקנייה בחלון "Get Typeslip…" פותח שם את דף התשלום של Polar. אין חיבורים נוספים. כדי שעותקים בתשלום יעבדו מאחורי חומת אש, אשרו את <code>api.polar.sh</code> (HTTPS).</p>
+    <p>כולן ב-HTTPS ובלי עוגיות. האפליקציה אף פעם לא מורידה או מתקינה קוד: עדכוני קובצי השפה הם נתונים חתומים, "Download version …" פותח את האתר בדפדפן של המשתמש, וכפתור הקנייה בחלון "Get Harfio…" פותח שם את דף התשלום של Polar. אין חיבורים נוספים. כדי שעותקים בתשלום יעבדו מאחורי חומת אש, אשרו את <code>api.polar.sh</code> (HTTPS).</p>
 
     <h2>5. אישור דרך ניהול מכשירים (macOS)</h2>
     <ul>
-      <li><strong>התקנה:</strong> הפיצו את <code>Typeslip-mac.pkg</code> (סעיף 1) כחבילה ב-Jamf, Kandji או Munki, או כ-line-of-business macOS app (PKG) ב-Intune. גם ה-<code>.dmg</code> עובד, עם הסוג "macOS app (DMG)" של Intune.</li>
+      <li><strong>התקנה:</strong> הפיצו את <code>Harfio-mac.pkg</code> (סעיף 1) כחבילה ב-Jamf, Kandji או Munki, או כ-line-of-business macOS app (PKG) ב-Intune. גם ה-<code>.dmg</code> עובד, עם הסוג "macOS app (DMG)" של Intune.</li>
       <li><strong>אישור האפליקציה:</strong> לפי Team ID <code>29DJ3AH8CK</code>, או לפי דרישת הקוד שבסעיף 1, בכלי רשימת ההיתרים שלכם. ב-Santa: <code>santactl rule --allow --signingid --identifier 29DJ3AH8CK:com.assafkazakov.reverseai</code> (או <code>--teamid --identifier 29DJ3AH8CK</code>).</li>
       <li><strong>אישור מראש של נגישות</strong> ב-payload של Privacy Preferences Policy Control (PPPC), כך שהמשתמש לא יצטרך סיסמת מנהל:
         <dl>
@@ -232,18 +232,18 @@
         </table>
         <pre><code>&lt;key&gt;DisableReports&lt;/key&gt;&lt;true/&gt;
 &lt;key&gt;DisableUpdateCheck&lt;/key&gt;&lt;true/&gt;</code></pre>
-        כששני המפתחות מוגדרים, Typeslip לא יוצרת שום חיבור רשת, חוץ מבדיקת הרישיון בעותקים בתשלום (סעיף 4).
+        כששני המפתחות מוגדרים, Harfio לא יוצרת שום חיבור רשת, חוץ מבדיקת הרישיון בעותקים בתשלום (סעיף 4).
       </li>
-      <li><strong>כלי אבטחה בקצה (EDR)</strong> עשויים לסמן כל אפליקציה שמנטרת את המקלדת. למשל, חלק מהבדיקות שמבוססות על osquery מדווחות על כל event tap של מקלדת מתוכנה שלא של אפל. העמוד הזה מתעד בדיוק מה Typeslip עושה, כדי שתוכלו לאשר אותה לפי Team ID, לפי signing ID (<code>29DJ3AH8CK:com.assafkazakov.reverseai</code>) או לפי דרישת קוד.</li>
+      <li><strong>כלי אבטחה בקצה (EDR)</strong> עשויים לסמן כל אפליקציה שמנטרת את המקלדת. למשל, חלק מהבדיקות שמבוססות על osquery מדווחות על כל event tap של מקלדת מתוכנה שלא של אפל. העמוד הזה מתעד בדיוק מה Harfio עושה, כדי שתוכלו לאשר אותה לפי Team ID, לפי signing ID (<code>29DJ3AH8CK:com.assafkazakov.reverseai</code>) או לפי דרישת קוד.</li>
     </ul>
 
     <h2>6. ווינדוס</h2>
     <ul>
-      <li><strong>קובץ:</strong> <code>Typeslip.exe</code> יחיד מאותו דף גרסאות ב-GitHub. גרסת הווינדוס עדיין לא חתומה, ולכן SmartScreen מציג "Windows protected your PC" עד שמאשרים אותה.</li>
+      <li><strong>קובץ:</strong> <code>Harfio.exe</code> יחיד מאותו דף גרסאות ב-GitHub. גרסת הווינדוס עדיין לא חתומה, ולכן SmartScreen מציג "Windows protected your PC" עד שמאשרים אותה.</li>
       <li><strong>רצה לכל משתמש בנפרד,</strong> בלי התקנה, הרשאות מנהל, שירותים או דרייברים.</li>
       <li><strong>מקלדת ועכבר:</strong> hooks ברמה נמוכה (<code>WH_KEYBOARD_LL</code>, <code>WH_MOUSE_LL</code>) לאותה מטרה כמו במק; התיקון מוקלד בהקשות מדומות.</li>
       <li><strong>קבצים:</strong> הגדרות ב-<code>%APPDATA%\reverse.ai\settings.json</code>; נתוני עבודה והיומן האופציונלי ב-<code>%LOCALAPPDATA%\reverse.ai</code>.</li>
-      <li><strong>הפעלה עם ווינדוס:</strong> ערך <code>Typeslip</code> תחת <code>HKCU\Software\Microsoft\Windows\CurrentVersion\Run</code>, שהמשתמש יכול לכבות.</li>
+      <li><strong>הפעלה עם ווינדוס:</strong> ערך <code>Harfio</code> תחת <code>HKCU\Software\Microsoft\Windows\CurrentVersion\Run</code>, שהמשתמש יכול לכבות.</li>
       <li><strong>רשת:</strong> אותן בקשות כמו במק, ותו לא.</li>
     </ul>
 
@@ -256,7 +256,7 @@
   <div class="wrap">
     <div class="fgrid">
       <div>
-        <a class="brand" href="/"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7.5" fill="var(--accent)"/><path d="M8 11h11.5m0 0-3-3m3 3-3 3M20 17.5H8.5m0 0 3-3m-3 3 3 3" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Typeslip</span></a>
+        <a class="brand" href="/"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7.5" fill="var(--accent)"/><path d="M8 11h11.5m0 0-3-3m3 3-3 3M20 17.5H8.5m0 0 3-3m-3 3 3 3" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Harfio</span></a>
         <p class="small" style="max-width:300px;margin-top:14px"><span class="en">Fixes text typed on the wrong keyboard, as you type. Made in Israel.</span><span class="he">מתקן טקסט שהוקלד במקלדת הלא נכונה, תוך כדי הקלדה. נוצר בישראל.</span></p>
       </div>
       <div><h4><span class="en">Product</span><span class="he">המוצר</span></h4><ul>
