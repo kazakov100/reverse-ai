@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>reverse.ai — download</title>
-<meta property="og:title" content="reverse.ai — download (Mac / Windows)">
+<title>Typeslip — download for Mac and Windows</title>
+<meta property="og:title" content="Typeslip — download (Mac / Windows)">
 <meta property="og:description" content="Fixes Hebrew ⇄ English typed in the wrong keyboard. Free beta.">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
@@ -28,8 +28,8 @@ a:hover { text-decoration-color: currentColor; }
 <main>
   <svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7.5" fill="var(--accent)"/><path d="M8 11h11.5m0 0-3-3m3 3-3 3M20 17.5H8.5m0 0 3-3m-3 3 3 3" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
   <div id="msg">
-    <p><b>reverse.ai</b></p>
-    <p class="muted"><a href="https://github.com/kazakov100/reverse-ai/releases/latest/download/reverse.ai-mac.dmg">Mac</a> · <a href="https://github.com/kazakov100/reverse-ai/releases/latest/download/reverse.ai-windows.zip">Windows</a></p>
+    <p><b>Typeslip</b></p>
+    <p class="muted"><a href="https://github.com/kazakov100/reverse-ai/releases/latest/download/Typeslip-mac.dmg">Mac</a> · <a href="https://github.com/kazakov100/reverse-ai/releases/latest/download/Typeslip-windows.zip">Windows</a></p>
   </div>
 </main>
 <script>
@@ -39,21 +39,23 @@ a:hover { text-decoration-color: currentColor; }
   var os = /Windows/.test(ua) ? 'win'
          : (/iPhone|iPad|iPod|Android/.test(ua) || (/Macintosh/.test(ua) && touch)) ? 'phone'
          : /Macintosh|Mac OS X/.test(ua) ? 'mac' : 'other';
-  var links = '<a href="' + R + 'reverse.ai-mac.dmg">Mac</a> · <a href="' + R + 'reverse.ai-windows.zip">Windows</a>';
+  var links = '<a href="' + R + 'Typeslip-mac.dmg">Mac</a> · <a href="' + R + 'Typeslip-windows.zip">Windows</a>';
+  var OLD = '<p class="muted">Had reverse.ai? It is now Typeslip. Quit the old one from the menu bar (Mac) or tray (Windows) and move it to the Trash before you open this one.</p>' +
+            '<p class="muted" dir="rtl">הייתה לכם reverse.ai? היא נקראת עכשיו Typeslip. סגרו את הישנה מסרגל התפריט (מק) או מהמגש (ווינדוס) והעבירו אותה לפח לפני שפותחים את החדשה.</p>';
   var msg = document.getElementById('msg');
   if (os === 'phone') {
-    msg.innerHTML = '<p><b>reverse.ai</b></p><p>Open this link on your computer (Mac or Windows)</p><p class="muted">פתחו את הקישור במחשב (מק או ווינדוס)</p>';
+    msg.innerHTML = '<p><b>Typeslip</b></p><p>Open this link on your computer (Mac or Windows)</p><p class="muted">פתחו את הקישור במחשב (מק או ווינדוס)</p>';
     return;
   }
   if (os === 'mac' || os === 'win') {
     var mac = os === 'mac';
-    location.href = R + (mac ? 'reverse.ai-mac.dmg' : 'reverse.ai-windows.zip');
-    msg.innerHTML = '<p><b>reverse.ai</b> — ' + (mac ? 'downloading for Mac…' : 'downloading for Windows…') + '</p>' +
+    location.href = R + (mac ? 'Typeslip-mac.dmg' : 'Typeslip-windows.zip');
+    msg.innerHTML = '<p><b>Typeslip</b> — ' + (mac ? 'downloading for Mac…' : 'downloading for Windows…') + '</p>' +
       '<p class="muted" dir="rtl">' + (mac ? 'ההורדה למק התחילה' : 'ההורדה לווינדוס התחילה') + '</p>' +
-      '<p class="muted">Didn’t start? ' + links + '</p>';
+      '<p class="muted">Didn’t start? ' + links + '</p>' + OLD;
     return;
   }
-  msg.innerHTML = '<p><b>reverse.ai</b></p><p class="muted">' + links + '</p>';
+  msg.innerHTML = '<p><b>Typeslip</b></p><p class="muted">' + links + '</p>';
 })();
 </script>
 </body>

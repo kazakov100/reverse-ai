@@ -1,4 +1,4 @@
-# reverse.ai
+# Typeslip
 
 Fixes Hebrew ⇄ English typed in the wrong keyboard. Free beta for Mac and Windows.
 
