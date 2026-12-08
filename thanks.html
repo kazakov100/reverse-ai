@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thank you · reverse.ai</title>
+<meta name="description" content="Your reverse.ai license key.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='7.5' fill='%232b59ff'/%3E%3Cpath d='M8 11h11.5m0 0-3-3m3 3-3 3M20 17.5H8.5m0 0 3-3m-3 3 3 3' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+/* the page shows one state at a time (waiting, ready, timeout, notfound, missing); the script picks it */
+[hidden] { display: none !important; }
+.doc a.btn { color: var(--bg); text-decoration: none; }
+.keybox { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; direction: ltr; margin: 18px 0; padding: 14px 16px; border: 1px solid var(--line2); border-radius: 12px; background: var(--soft); }
+.keybox .key { flex: 1 1 auto; min-width: 0; font: 600 17px/1.5 var(--mono); color: var(--ink); background: none; border: 0; padding: 0; overflow-wrap: anywhere; -webkit-user-select: all; user-select: all; }
+.copy .did, .copy.done .idle { display: none; }
+.copy.done .did { display: inline; }
+.actions { margin: 22px 0 8px; }
+.spin { display: inline-block; width: 16px; height: 16px; margin-inline-end: 10px; vertical-align: -2px; border: 2px solid var(--line2); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <div class="wrap">
+    <a class="brand" href="/"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7.5" fill="var(--accent)"/><path d="M8 11h11.5m0 0-3-3m3 3-3 3M20 17.5H8.5m0 0 3-3m-3 3 3 3" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>reverse.ai</span><span class="tag">Beta</span></a>
+    <nav aria-label="Sections">
+      <a href="/#how"><span class="en">How it works</span><span class="he">איך זה עובד</span></a>
+      <a href="/#accuracy"><span class="en">Accuracy</span><span class="he">דיוק</span></a>
+      <a href="/#privacy"><span class="en">Privacy</span><span class="he">פרטיות</span></a>
+      <a href="/#help"><span class="en">Help</span><span class="he">עזרה</span></a>
+    </nav>
+    <button class="langbtn" id="lang" type="button"><span class="en">עברית</span><span class="he">English</span></button>
+    <a class="btn sm" href="/#install"><span class="en">Download</span><span class="he">הורדה</span></a>
+  </div>
+</div>
+
+<main class="doc">
+  <article class="en" lang="en" dir="ltr">
+    <noscript><h1>Thank you!</h1><p>This page needs JavaScript to show your license key. The key is also in the email from Polar and in Polar's customer portal. Need help? Write to <a href="mailto:kazakov100+reverseai@gmail.com">kazakov100+reverseai@gmail.com</a>.</p></noscript>
+
+    <div data-show="waiting" hidden>
+      <h1>Thank you!</h1>
+      <p role="status"><span class="spin" aria-hidden="true"></span>Getting your license key from Polar. This takes a few seconds…</p>
+    </div>
+
+    <div data-show="ready" hidden>
+      <h1>Thank you!</h1>
+      <p>Here is your reverse.ai license key. It works on up to 3 computers.</p>
+      <div class="keybox"><code class="key" translate="no"></code><button class="btn sm ghost copy" type="button"><span class="idle">Copy</span><span class="did">Copied</span></button></div>
+      <p class="actions"><a class="btn open" href="#">Open in reverse.ai</a></p>
+      <p>The button opens reverse.ai on this computer and activates the key. If nothing happens, or to use the key on another computer:</p>
+      <ol>
+        <li>Open the reverse.ai menu (its icon in the menu bar on a Mac, or in the tray on Windows).</li>
+        <li>Choose <b>Get reverse.ai…</b></li>
+        <li>Paste the key into the license key field.</li>
+        <li>Click <b>Activate</b>.</li>
+      </ol>
+      <p>The key is also in the email from Polar and in Polar's customer portal, where you can also manage or cancel your subscription.</p>
+    </div>
+
+    <div data-show="timeout" hidden>
+      <h1>Thank you!</h1>
+      <p>Your key is taking longer than usual to arrive. Polar also sends it by email, so please look for the email from Polar (and check your spam folder). The key is in Polar's customer portal too.</p>
+      <p class="actions"><button class="btn sm ghost retry" type="button">Try again</button></p>
+      <p>Can't find it? Write to <a href="mailto:kazakov100+reverseai@gmail.com">kazakov100+reverseai@gmail.com</a> and we'll help.</p>
+    </div>
+
+    <div data-show="notfound" hidden>
+      <h1>We couldn't find this purchase</h1>
+      <p>If you paid, your license key is in the email from Polar and in Polar's customer portal. Can't find it? Write to <a href="mailto:kazakov100+reverseai@gmail.com">kazakov100+reverseai@gmail.com</a> and we'll help.</p>
+    </div>
+
+    <div data-show="missing" hidden>
+      <h1>Your license key</h1>
+      <p>This page shows your license key right after you buy reverse.ai, but the link you followed doesn't include a purchase. Your key is in the email from Polar and in Polar's customer portal. Need help? Write to <a href="mailto:kazakov100+reverseai@gmail.com">kazakov100+reverseai@gmail.com</a>.</p>
+    </div>
+  </article>
+
+  <article class="he" lang="he" dir="rtl">
+    <noscript><h1>תודה רבה!</h1><p>כדי להציג את מפתח הרישיון, העמוד הזה צריך JavaScript. המפתח נמצא גם במייל מ-Polar ובפורטל הלקוחות של Polar. צריכים עזרה? כתבו לנו ל-<a href="mailto:kazakov100+reverseai@gmail.com">kazakov100+reverseai@gmail.com</a>.</p></noscript>
+
+    <div data-show="waiting" hidden>
+      <h1>תודה רבה!</h1>
+      <p role="status"><span class="spin" aria-hidden="true"></span>מביאים את מפתח הרישיון שלכם מ-Polar. זה לוקח כמה שניות…</p>
+    </div>
+
+    <div data-show="ready" hidden>
+      <h1>תודה רבה!</h1>
+      <p>זה מפתח הרישיון שלכם ל-reverse.ai. הוא עובד בעד 3 מחשבים.</p>
+      <div class="keybox"><code class="key" translate="no"></code><button class="btn sm ghost copy" type="button"><span class="idle">העתקה</span><span class="did">הועתק</span></button></div>
+      <p class="actions"><a class="btn open" href="#">פתיחה ב-reverse.ai</a></p>
+      <p>הכפתור פותח את reverse.ai במחשב הזה ומפעיל את המפתח. אם שום דבר לא קורה, או כדי להשתמש במפתח במחשב אחר:</p>
+      <ol>
+        <li>פתחו את התפריט של reverse.ai (הסמל שלו בשורת התפריטים במק, או במגש המערכת בווינדוס).</li>
+        <li>בחרו <b dir="ltr">Get reverse.ai…</b></li>
+        <li>הדביקו את המפתח בשדה של מפתח הרישיון.</li>
+        <li>לחצו <b>Activate</b>.</li>
+      </ol>
+      <p>המפתח נמצא גם במייל מ-Polar ובפורטל הלקוחות של Polar, שבו אפשר גם לנהל את המנוי או לבטל אותו.</p>
+    </div>
+
+    <div data-show="timeout" hidden>
+      <h1>תודה רבה!</h1>
+      <p>המפתח מתעכב יותר מהרגיל. Polar שולחת אותו גם במייל, אז כדאי לחפש את המייל מ-Polar (וגם לבדוק בתיקיית הספאם). המפתח נמצא גם בפורטל הלקוחות של Polar.</p>
+      <p class="actions"><button class="btn sm ghost retry" type="button">לנסות שוב</button></p>
+      <p>לא מוצאים? כתבו לנו ל-<a href="mailto:kazakov100+reverseai@gmail.com">kazakov100+reverseai@gmail.com</a> ונעזור.</p>
+    </div>
+
+    <div data-show="notfound" hidden>
+      <h1>לא מצאנו את הרכישה הזו</h1>
+      <p>אם שילמתם, מפתח הרישיון נמצא במייל מ-Polar ובפורטל הלקוחות של Polar. לא מוצאים? כתבו לנו ל-<a href="mailto:kazakov100+reverseai@gmail.com">kazakov100+reverseai@gmail.com</a> ונעזור.</p>
+    </div>
+
+    <div data-show="missing" hidden>
+      <h1>מפתח הרישיון שלכם</h1>
+      <p>העמוד הזה מציג את מפתח הרישיון מיד אחרי שקונים את reverse.ai, אבל בקישור שהגעתם ממנו אין פרטי רכישה. המפתח נמצא במייל מ-Polar ובפורטל הלקוחות של Polar. צריכים עזרה? כתבו לנו ל-<a href="mailto:kazakov100+reverseai@gmail.com">kazakov100+reverseai@gmail.com</a>.</p>
+    </div>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div>
+        <a class="brand" href="/"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7.5" fill="var(--accent)"/><path d="M8 11h11.5m0 0-3-3m3 3-3 3M20 17.5H8.5m0 0 3-3m-3 3 3 3" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>reverse.ai</span></a>
+        <p class="small" style="max-width:300px;margin-top:14px"><span class="en">Fixes text typed on the wrong keyboard, as you type. Made in Israel.</span><span class="he">מתקן טקסט שהוקלד במקלדת הלא נכונה, תוך כדי הקלדה. נוצר בישראל.</span></p>
+      </div>
+      <div><h4><span class="en">Product</span><span class="he">המוצר</span></h4><ul>
+        <li><a href="/#how"><span class="en">How it works</span><span class="he">איך זה עובד</span></a></li>
+        <li><a href="/#accuracy"><span class="en">Accuracy</span><span class="he">דיוק</span></a></li>
+        <li><a href="/#languages"><span class="en">Languages</span><span class="he">שפות</span></a></li>
+        <li><a href="/#install"><span class="en">Install</span><span class="he">התקנה</span></a></li>
+      </ul></div>
+      <div><h4><span class="en">Trust</span><span class="he">אמון</span></h4><ul>
+        <li><a href="/privacy"><span class="en">Privacy Policy</span><span class="he">מדיניות פרטיות</span></a></li>
+        <li><a href="/terms"><span class="en">Terms of Use</span><span class="he">תנאי שימוש</span></a></li>
+        <li><a href="/it"><span class="en">For IT teams</span><span class="he">לצוותי IT</span></a></li>
+      </ul></div>
+      <div><h4><span class="en">Help</span><span class="he">עזרה</span></h4><ul>
+        <li><a href="/#help"><span class="en">Report a problem</span><span class="he">דיווח על בעיה</span></a></li>
+        <li><a href="/#questions"><span class="en">Questions</span><span class="he">שאלות</span></a></li>
+        <li><a href="mailto:kazakov100+reverseai@gmail.com"><span class="en">Contact</span><span class="he">יצירת קשר</span></a></li>
+      </ul></div>
+    </div>
+    <div class="fnote"><span>© 2026 Assaf Kazakov</span><span dir="ltr">Beta · Mac (Apple M1+, macOS 14+) · Windows 10/11 64-bit</span></div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  function setLang(l) { root.lang = l; root.dir = l === 'he' ? 'rtl' : 'ltr'; try { localStorage.setItem('lang', l); } catch (e) {} }
+  var saved = null; try { saved = localStorage.getItem('lang'); } catch (e) {}
+  setLang(saved === 'he' ? 'he' : 'en');
+  document.getElementById('lang').onclick = function () { setLang(root.lang === 'he' ? 'en' : 'he'); };
+})();
+</script>
+<script>
+// Polar sends the buyer here with ?checkout_id=…; ask our server for the key every 2 s for up to 40 s.
+// The key is shown on this page only: it isn't stored, and the no-referrer policy keeps the checkout ID in this tab.
+(function () {
+  var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  var EVERY = 2000, LIMIT = 40000;
+  var id = '', started = 0;
+  try { id = new URLSearchParams(location.search).get('checkout_id') || ''; } catch (e) {}
+
+  function each(selector, f) { Array.prototype.forEach.call(document.querySelectorAll(selector), f); }
+  function show(state) { each('[data-show]', function (el) { el.hidden = el.getAttribute('data-show') !== state; }); }
+
+  function copy(key, button) {
+    function done() {
+      button.classList.add('done');
+      setTimeout(function () { button.classList.remove('done'); }, 2000);
+    }
+    function select() {
+      var range = document.createRange(), sel = window.getSelection();
+      range.selectNodeContents(button.parentNode.querySelector('.key'));
+      sel.removeAllRanges(); sel.addRange(range);
+      try { if (document.execCommand('copy')) done(); } catch (e) {}
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(key).then(done, select);
+    else select();
+  }
+
+  function ready(key) {
+    each('.key', function (el) { el.textContent = key; });
+    each('a.open', function (a) { a.href = 'reverseai://license?key=' + encodeURIComponent(key); });
+    each('button.copy', function (b) { b.onclick = function () { copy(key, b); }; });
+    show('ready');
+  }
+
+  function later() {
+    if (Date.now() - started + EVERY > LIMIT) show('timeout');
+    else setTimeout(ask, EVERY);
+  }
+
+  function ask() {
+    fetch('/api/license/claim?checkout_id=' + encodeURIComponent(id), { cache: 'no-store', credentials: 'omit' })
+      .then(function (res) {
+        if (res.status === 200) return res.json().then(function (body) {
+          if (body && typeof body.key === 'string' && body.key) ready(body.key); else later();
+        });
+        if (res.status === 404) return show('notfound');
+        if (res.status === 400) return show('missing');
+        later();   // 202 (not ready yet), 429, 5xx: ask again
+      })
+      .catch(later);
+  }
+
+  function start() { started = Date.now(); show('waiting'); ask(); }
+
+  each('button.retry', function (b) { b.onclick = start; });
+  if (UUID.test(id)) start(); else show('missing');
+})();
+</script>
+</body>
+</html>
