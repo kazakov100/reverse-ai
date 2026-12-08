@@ -57,7 +57,7 @@ test('without the header: 401, nothing forwarded', async () => {
 });
 
 test('too big: 413', async () => {
-  assert.equal((await send({ ...good, note: 'x'.repeat(5000) })).status, 413);
+  assert.equal((await send({ ...good, note: 'x'.repeat(70000) })).status, 413);
   assert.equal(calls.length, 0);
 });
 
@@ -72,9 +72,75 @@ test('malformed reports: 400', async () => {
     { ...good, typed: 42 },
     { ...good, app: 'a'.repeat(81) },
     { ...good, typed: 'line\nbreak' },
+    { ...good, note: 'tab\tinside' },
+    { ...good, note: 'n'.repeat(1001) },
+    { ...good, details: 'only with a problem' },
+    { ...good, topic: 'other' },
   ];
   for (const body of bad) assert.equal((await send(body)).status, 400, JSON.stringify(body));
   assert.equal(calls.length, 0);
+});
+
+// a problem from the "Report a problem…" window
+const problem = {
+  kind: 'problem', why: '', topic: 'other', typed: '', from: '', to: '', result: '', app: 'Slack', version: '0.1.13',
+  system: 'Mac 15.6', settings: 'Strict · Smart on · Auto-fix on', note: 'The bubble never came\nin Chrome',
+  details: 'reverse.ai 0.1.13\nSecure Input: on, held by Google Chrome', contact: 'friend@example.com',
+  log: '10:00 keys seen: 1\n10:01 word ended',
+};
+
+test('a problem is forwarded with its topic, details, contact and log', async () => {
+  assert.equal((await send(problem)).status, 200);
+  const sent = JSON.parse(calls[0].init.body);
+  assert.deepEqual(sent.row, {
+    report: 'Problem', happened: 'Something else', why: '', typed: '', from: '', to: '', result: '', app: 'Slack',
+    version: '0.1.13', system: 'Mac 15.6', settings: 'Strict · Smart on · Auto-fix on',
+    note: 'The bubble never came\nin Chrome', details: 'reverse.ai 0.1.13\nSecure Input: on, held by Google Chrome',
+    contact: 'friend@example.com', log: '10:00 keys seen: 1\n10:01 word ended',
+  });
+});
+
+test('every topic maps to What happened', () => {
+  const topics = { missed: 'Not fixed', wrong: 'Fixed wrongly', other: 'Something else' };
+  for (const [topic, happened] of Object.entries(topics)) assert.equal(parse(JSON.stringify({ ...problem, topic })).happened, happened);
+});
+
+test('a problem needs a description or typed words; email and the rest are optional', async () => {
+  assert.equal((await send({ ...problem, note: '', typed: 'akuo ugkn', topic: 'missed' })).status, 200);
+  const minimal = { kind: 'problem', topic: 'other', version: '0.1.13', system: 'Windows 11', note: 'Nothing happens' };
+  assert.equal((await send(minimal)).status, 200);
+  assert.equal(JSON.parse(calls[1].init.body).row.contact, '');
+});
+
+test('malformed problems: 400', async () => {
+  const bad = [
+    { ...problem, note: '', typed: '' },
+    { ...problem, note: '  \n ' , typed: '' },
+    { ...problem, topic: 'bubble' },
+    { ...problem, topic: undefined },
+    { ...problem, topic: 'constructor' },
+    { ...problem, contact: 'not an email' },
+    { ...problem, contact: 'a@b' },
+    { ...problem, contact: 'line@break.com\n' },
+    { ...problem, details: 'd'.repeat(2001) },
+    { ...problem, log: 'l'.repeat(4001) },
+    { ...problem, log: 'bell\u0007' },
+    { ...problem, version: '' },
+    { ...problem, screenshot: 'x' },
+  ];
+  for (const body of bad) assert.equal((await send(body)).status, 400, JSON.stringify(body));
+  assert.equal(calls.length, 0);
+});
+
+test('a problem with every field full is accepted', async () => {
+  const full = {
+    ...problem, typed: '中'.repeat(500), result: '<'.repeat(500), note: '"'.repeat(1000), details: '中'.repeat(2000),
+    log: '\n<'.repeat(2000), app: '中'.repeat(80), from: '中'.repeat(30), to: '中'.repeat(30), version: '中'.repeat(20),
+    system: '中'.repeat(60), settings: '中'.repeat(120), contact: `${'a'.repeat(100)}@example.com`,
+  };
+  const body = JSON.stringify(full).replaceAll('<', '\\u003C');   // as .NET writes it, the longest way
+  assert.ok(Buffer.byteLength(body) < 65536);
+  assert.equal((await send(body)).status, 200);
 });
 
 test('a formula-looking report is still accepted (the sheet stores it as text)', async () => {

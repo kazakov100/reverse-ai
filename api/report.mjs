@@ -1,20 +1,31 @@
-// POST /api/report: a report the reverse.ai app sends when a friend clicks Report.
+// POST /api/report: a report the reverse.ai app sends when a friend clicks Report, or sends the "Report a problem…"
+// window (kind "problem": a description, optional email, the app's details and the diagnostic log's end).
 // Checks it, then hands it to the Apps Script attached to the developer's Google Sheet, which adds one row
 // (sheet/Code.gs). Nothing is logged or stored here. IP addresses are only hashed in memory, for the rate limit.
 import { createHash, randomBytes } from 'node:crypto';
 
-const MAX_BYTES = 4096;
+// every field full of the characters JSON writes longest is about 51 KB (the apps check this)
+const MAX_BYTES = 65536;
 // what the app sends -> the sheet's "Report" and "What happened" columns
 const KINDS = {
   suggestion: ['Wrong suggestion', 'Suggested in the bubble'],
   auto: ['Wrong fix', 'Fixed automatically'],
   missed: ['Missed fix', 'Not fixed'],
+  problem: ['Problem', ''],
 };
+// a problem's answer to "What happened?" -> "What happened"
+const TOPICS = { missed: 'Not fixed', wrong: 'Fixed wrongly', other: 'Something else' };
 const WHY = { sure: 'Word lists, sure', less_sure: 'Word lists, less sure', smart: 'Smart mode', '': '' };
 // free-text fields and their maximum lengths
-const TEXT = { typed: 500, result: 500, note: 500, from: 30, to: 30, app: 80, version: 20, system: 60, settings: 120 };
+const TEXT = { typed: 500, result: 500, note: 1000, from: 30, to: 30, app: 80, version: 20, system: 60, settings: 120 };
+// sent only with a problem
+const PROBLEM = { details: 2000, contact: 120, log: 4000 };
+// these may hold line breaks
+const MULTILINE = new Set(['note', 'details', 'log']);
 const REQUIRED = ['typed', 'from', 'to', 'version', 'system'];
 const CONTROL = /[\u0000-\u001f\u007f]/;
+const CONTROL_BUT_NEWLINE = /[\u0000-\u0009\u000b-\u001f\u007f]/;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // rate limit, per instance: 20 reports an hour per address, 300 an hour in all
 const WINDOW_MS = 3_600_000, PER_ADDRESS = 20, PER_INSTANCE = 300;
@@ -59,16 +70,30 @@ export function parse(raw) {
   let body;
   try { body = JSON.parse(raw); } catch { return null; }
   if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
-  for (const key of Object.keys(body)) if (key !== 'kind' && key !== 'why' && !(key in TEXT)) return null;
+  const problem = body.kind === 'problem';
+  for (const key of Object.keys(body)) {
+    if (key === 'kind' || key === 'why' || key in TEXT) continue;
+    if (problem && (key === 'topic' || key in PROBLEM)) continue;
+    return null;
+  }
   const kind = KINDS[body.kind], why = WHY[body.why ?? ''];
   if (!kind || why === undefined) return null;
   const row = { report: kind[0], happened: kind[1], why };
-  for (const [key, max] of Object.entries(TEXT)) {
+  if (problem) {
+    if (!Object.hasOwn(TOPICS, body.topic)) return null;
+    row.happened = TOPICS[body.topic];
+  }
+  const fields = problem ? { ...TEXT, ...PROBLEM } : TEXT;
+  for (const [key, max] of Object.entries(fields)) {
     const value = body[key] ?? '';
-    if (typeof value !== 'string' || value.length > max || CONTROL.test(value)) return null;
+    if (typeof value !== 'string' || value.length > max) return null;
+    if ((MULTILINE.has(key) ? CONTROL_BUT_NEWLINE : CONTROL).test(value)) return null;
     row[key] = value.trim();
   }
-  if (REQUIRED.some(key => row[key] === '')) return null;
+  if (problem) {
+    if (row.version === '' || row.system === '' || (row.note === '' && row.typed === '')) return null;
+    if (row.contact !== '' && !EMAIL.test(row.contact)) return null;
+  } else if (REQUIRED.some(key => row[key] === '')) return null;
   return row;
 }
 
