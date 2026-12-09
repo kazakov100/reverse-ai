@@ -132,7 +132,8 @@ Optional, both languages: the footer's "Cancel subscription" / "ביטול מנ�
 >
 > - Our server looks them up in Polar, our reseller, to find your purchase: the order, the subscription, the amount paid,
 >   the billing country and whether you consented at checkout to the license starting at once. It then asks Polar to
->   refund and end the subscription. **Polar's records of the order, refund and subscription are the master record.**
+>   refund and end the subscription or, if nothing is due, to stop the renewal at the end of the period you paid for.
+>   **Polar's records of the order, refund and subscription are the master record.**
 > - It sends our Google Apps Script your name, email address, what you entered, the time of your notice and the outcome
 >   (order number, amount, country, the rule applied), and the script emails you a receipt and the result from our
 >   Google account. We get a copy of every notice when it arrives and of every result, and an alert when something
@@ -156,7 +157,8 @@ Optional, both languages: the footer's "Cancel subscription" / "ביטול מנ�
 > אנחנו משתמשים בהם רק כדי לטפל בביטול:
 >
 > - השרת שלנו מחפש אותם ב-Polar, המשווקת שלנו, כדי למצוא את הרכישה: ההזמנה, המנוי, הסכום ששולם, מדינת החיוב והאם
->   הסכמתם בדף התשלום שהרישיון יופעל מיד. אחר כך הוא מבקש מ-Polar לבצע את ההחזר ולסיים את המנוי. **הרישומים של Polar
+>   הסכמתם בדף התשלום שהרישיון יופעל מיד. אחר כך הוא מבקש מ-Polar לבצע את ההחזר ולסיים את המנוי, או, אם אין מה להחזיר, לעצור את החידוש בסוף
+>   התקופה ששולמה. **הרישומים של Polar
 >   על ההזמנה, ההחזר והמנוי הם הרישום הקובע.**
 > - הוא שולח ל-Google Apps Script שלנו את השם, כתובת המייל, מה שהזנתם, מועד ההודעה והתוצאה (מספר הזמנה, סכום, מדינה,
 >   הכלל שהוחל), והסקריפט שולח לכם אישור קבלה ואת התוצאה מחשבון Google שלנו. אנחנו מקבלים עותק של כל הודעה כשהיא מגיעה
