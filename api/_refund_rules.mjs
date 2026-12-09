@@ -1,5 +1,5 @@
 // The automatic-refund rules (table v1, 2026-12-09) and decide(): may this payment be refunded, and how much?
-// Spec: ~/projects/Language.ai/reverse-ai-subscription-rules-by-market.md, "Automatic refunds: rules table".
+// Spec: ~/Personal/harfio/legal/memos/reverse-ai-subscription-rules-by-market.md, "Automatic refunds: rules table".
 // Not legal advice; counsel should read the table before the first EU, UK or Israeli sale.
 // Pure: no I/O, no clock (the caller passes the notice time). The leading underscore keeps Vercel from serving it.
 //
