@@ -29,16 +29,17 @@
 <main class="doc">
   <article class="en" lang="en" dir="ltr">
     <h1>Privacy Policy</h1>
-    <p class="updated">Last updated: 8 December 2026</p>
+    <p class="updated">Last updated: 9 December 2026</p>
 
     <div class="box">
       <h2>The short version</h2>
       <ul>
         <li><strong>What you type stays on your computer.</strong> Harfio reads your typing to spot text typed in the wrong keyboard. It keeps only the line you're typing (and, for one minute, the line before it), in memory. It never saves it, and sends it only if you click Report.</li>
-        <li><strong>No account, no ads, no analytics, no tracking.</strong> We don't sell or share personal information.</li>
+        <li><strong>No account, no ads, no tracking.</strong> We don't sell or share personal information.</li>
         <li><strong>One daily update check.</strong> Once a day the app asks our website whether a newer version exists, and downloads improved language files when there are new ones. The request carries nothing about you or your typing, but like any web request it shows your IP address to the website's host. You can turn it off.</li>
         <li><strong>Paying, if you choose to.</strong> The free trial is counted only on your computer. If you buy a license, Polar, our reseller, handles the payment, and a paid copy checks its license key with Polar once a day. Nothing about your typing is involved.</li>
         <li><strong>Reports only when you click.</strong> If Harfio gets something wrong, Report sends us those words and a few technical details, with no name or identifier unless you add your email address for an answer. Nothing is sent unless you click it.</li>
+        <li><strong>Usage counts, only if you say yes.</strong> If you agree, once a day Harfio sends counts from your recent days (lines it followed, fixes made, bubbles shown and declined, fixes undone), with the app and system version, your keyboard languages, two settings, your test group, whether you're on the trial, free or licensed, and a random ID made on your computer. Never what you type, app names or websites. You can turn it off, reset the ID or delete what was sent from the app's menu.</li>
       </ul>
     </div>
 
@@ -61,8 +62,9 @@
       <li>A diagnostic log, only if you turn it on (the app's menu → "Keep a diagnostic log"), for example to report a problem. It stays on for 24 hours and records events, counts and the name of the app you were typing in (for example, "bubble shown for 3 words in WhatsApp"), never the text. It's saved on your computer only (Mac: <code>~/Library/Logs/reverse.ai</code>; Windows: <code>%LOCALAPPDATA%\reverse.ai\log.txt</code>), reaches us only if you choose to send it, and is deleted 7 days after it was last written.</li>
       <li>Early test versions could save a short list of words you undid twice, so they wouldn't be fixed again. Current versions don't add to it, and the app's menu can clear it.</li>
       <li>The free trial's counts: the day of your first fix, how many fixes the app has made and on how many days, and how many free fixes you've used today. They're kept in the app's settings, with a copy in the Keychain (Mac) or under the app's registry key (Windows) so that reinstalling doesn't restart the trial. They never leave your computer.</li>
-      <li>A random number made the first time the app runs, used only to choose which of our prices the app shows you. It never leaves your computer.</li>
+      <li>A random number made the first time the app runs, used only to pick your group in our small tests (section 4g), such as which of our prices the app shows you. It never leaves your computer.</li>
       <li>If you buy a license: the license key and its activation ID (section 4e), in the Keychain (Mac) or in a file encrypted for your Windows account.</li>
+      <li>If you share usage counts: the counts of today and of up to 3 finished days waiting to be sent, the random usage ID (and up to 10 earlier ones, kept only so you can delete what was sent with them), and the version of the question you answered. Nothing is counted while sharing is off.</li>
     </ul>
     <p>Uninstalling the app (and, on Windows, deleting its <code>Harfio</code> folders) removes this data, except the copy of the trial counts and, on a Mac, the license: these stay in the Keychain (the items "Harfio usage" and "Harfio license" in Keychain Access) or, on Windows, under <code>HKCU\Software\Harfio</code>, until you delete them.</p>
 
@@ -80,19 +82,28 @@
     <p>The report passes through our website host, Vercel, which sees your IP address in transit. We don't record the address: to stop floods of reports (at most 20 an hour from one address), our server turns it into a one-way code mixed with a random value, keeps that code only in its memory and never writes it down. The report is stored as a row in a Google Sheets spreadsheet in our Google account (Google LLC, USA). Only we can open it. We keep reports to fix and improve Harfio. To have your report deleted, write to us with the words and roughly when you sent it.</p>
 
     <h3>e. Buying a license, and checking it</h3>
-    <p>The free trial and the free daily fixes are counted only on your computer; nothing is sent to count them.</p>
-    <p><strong>Buying.</strong> Harfio is sold by Polar Software, Inc. (USA, "Polar", polar.sh), our reseller and the merchant of record: Polar is the seller of record, takes the payment, handles VAT and sales tax, and issues invoices and refunds. The checkout page is Polar's, and what you give there (such as your name, email address, billing address and card details) is handled by Polar and its payment processors under Polar's own privacy policy. Polar lets us see what a seller needs: your name and email address, your country, what you bought and when, and the amounts. It never shows us your card details. We use this only to answer you, to sort out problems with a purchase and to keep our accounts.</p>
-    <p><strong>The thank-you page.</strong> After you pay, Polar sends you to our page <code>reverseai.vercel.app/thanks</code> with the checkout's ID in its address. The page asks our server for your license key; our server asks Polar for it with that ID and passes it on to your browser. Our server stores nothing: not the key, not the ID. As with reports, it turns your IP address into a one-way code kept only in memory, to limit repeated requests (at most 30 a minute from one address).</p>
-    <p><strong>Activating and checking.</strong> When you activate a key (from the thank-you page or the app's menu), the app sends Polar's API (<code>api.polar.sh</code>) the key, our account ID at Polar and a label that names only the platform ("Harfio for Mac" or "Harfio for Windows"); Polar answers with an activation ID. After that, once a day, a paid copy sends the key and its activation ID to Polar to check that the license is still valid, and it sends them once more if you remove the license from that computer. Nothing about your typing, your computer or how you use the app is sent. Like any web request, these show your IP address to Polar, which handles it under its own privacy policy. The check runs only in paid copies and doesn't depend on "Check for updates automatically". If Polar can't be reached for 30 days, the app returns to the free mode until the next successful check.</p>
+    <p>The free trial and the free daily fixes are counted only on your computer; nothing is sent to count them (if you share usage counts, the daily request says whether you're on the trial, free or licensed).</p>
+    <p><strong>Buying.</strong> Harfio is sold by Polar Software, Inc. (USA, "Polar", polar.sh), our reseller and the merchant of record: Polar is the seller, takes the payment, handles VAT and sales tax, issues invoices and processes refunds. The checkout page is Polar's, and what you give there (such as your name, email address, billing address and card details) is handled by Polar and its payment processors under Polar's own privacy policy. Polar lets us see what a seller needs: your name and email address, your country, what you bought and when, and the amounts. It never shows us your card details. We use this only to answer you, to sort out problems with a purchase and to keep our accounts. <!-- owner/counsel to confirm retention -->Polar keeps its own records under its own policy. The records we can see in Polar (name, email address, country, what you bought and when, and the amounts) are kept as long as tax and accounting law requires (in Israel, 7 years).</p>
+    <p><strong>The thank-you page.</strong> After you pay, Polar sends you to our page <code>reverseai.vercel.app/thanks</code> with the checkout's ID in its address. The page asks our server for your license key; our server asks Polar for it with that ID and passes it on to your browser. Our code stores neither the key nor the ID. Like every request, the page's requests, and the ID in their address, appear in our host's request logs: the request logs we can see in Vercel are kept for one hour (section 4b). As with reports, our server turns your IP address into a one-way code kept only in memory, to limit repeated requests (at most 30 a minute from one address).</p>
+    <p><strong>Activating and checking.</strong> When you activate a key (from the thank-you page or the app's menu), the app sends Polar's API (<code>api.polar.sh</code>) the key, our account ID at Polar and a label that names only the platform ("Harfio for Mac" or "Harfio for Windows"); Polar answers with an activation ID. After that, once a day, a paid copy sends the key and its activation ID to Polar to check that the license is still valid, and it sends them once more if you remove the license from that computer. These requests send nothing about your typing, your computer or how you use the app. Like any web request, these show your IP address to Polar, which handles it under its own privacy policy. The check runs only in paid copies and doesn't depend on "Check for updates automatically". If Polar can't be reached for 30 days, the app returns to the free mode until the next successful check.</p>
+
+    <h3>f. Usage counts (only if you agree)</h3>
+    <p>After Harfio's first fix, a small window asks once whether you'd like to share usage counts; closing it counts as no. Nothing is counted until you say yes. If you agree, the app sends our server one request for each finished day, at most one an hour; if your computer was offline, it catches up on up to 3 earlier days, and older days are dropped unsent. A request holds the day; how many lines Harfio followed, fixes it made by itself and from the bubble, bubbles it showed and you declined, fixes you undid and reports you sent; the Harfio and system versions and the platform (Mac or Windows); your keyboard languages; two settings (automatic fixes and Smart mode); your test group (section 4g); whether you're on the trial, free or licensed; and a random usage ID. Never what you type, app names or websites. The window's "See exactly what is sent" link shows the exact request. If we change what is sent or why, sending stops and the app asks again.</p>
+    <p>The usage ID is made on your computer when you say yes. It isn't the ID that picks your test group and price (section 3), which never leaves your computer; the group itself does go with the counts. The request goes to our server, hosted by Vercel, and is stored in our database at Neon (Postgres, EU region, Frankfurt): one row per usage ID and day, with exactly the fields above. Nobody else receives it. Our code stores no IP address, user agent or time of receipt. Vercel sees your IP address in transit, and the request logs we can see in Vercel are kept for one hour; otherwise, as with reports, our server only turns the address into a one-way code kept in memory, to limit repeated requests. We look at the counts only as totals, for example per test group and per trial, free or licensed state. Rows are deleted after 6 months.</p>
+    <p>To stop, turn off "Share usage counts" in the app's menu: nothing more is counted or sent, and the counts not yet sent are deleted from your computer. "Reset usage ID" gives the days that follow a new ID. "Delete my usage data…" deletes every day stored under your current usage ID and up to 10 earlier ones (those replaced by "Reset usage ID"); turning sharing off keeps the ID on your computer, so this still works later. If you reinstall the app or erase its settings, the IDs are lost and we can't find those rows, because they aren't tied to a name or email address; they're deleted after 6 months anyway. Deleted rows may stay for a short time in Neon's backups. Sharing is voluntary: the app works the same if you say no.</p>
+
+    <h3>g. Small tests</h3>
+    <p>Some settings, such as how long the app waits after you stop typing, and the price offered, can differ between copies so we can learn what works better. The group is picked at random on your computer, from an ID that never leaves it; if you share usage counts, the group you're in goes with them. The price the app shows you is the price at checkout. We never set prices by country, language or device.</p>
 
     <h2>5. What we don't do</h2>
-    <p>No account or sign-up with us. No analytics or telemetry. No advertising. No selling or "sharing" of personal information, as those terms are defined in California law. No tracking across websites or apps. Because we don't track you, browser "Do Not Track" signals don't change anything.</p>
+    <p>No account or sign-up with us. No analytics or telemetry, except the daily usage counts if you agree to share them. No advertising. No selling or "sharing" of personal information, as those terms are defined in California law. No tracking across websites or apps. Because we don't track you, browser "Do Not Track" signals don't change anything.</p>
 
     <h2>6. Why we process this information</h2>
     <ul>
       <li>The update check and the website: our legitimate interest in delivering, maintaining and securing the app. You can turn the update check off.</li>
       <li>Emails and log files you send: to handle your request.</li>
       <li>Reports you send: your choice to send them, to fix and improve the app and, if you give your email address, to answer you.</li>
+      <li>Usage counts: your consent, which you can withdraw at any time from the app's menu ("Share usage counts").</li>
       <li>Buying, activating and checking a license, and the thank-you page: to perform our contract with you (the license you bought). Polar handles the payment under its own terms and privacy policy.</li>
       <li>The permissions on your computer: your consent, which you can withdraw at any time in your system settings.</li>
     </ul>
@@ -107,13 +118,13 @@
       <li><strong>United States:</strong> depending on your state (for example, California), you may have rights to know, delete and correct personal information and to opt out of its sale or sharing. We don't sell or share it, and we won't treat you differently for using your rights.</li>
       <li><strong>EU and UK:</strong> if the GDPR applies, you also have rights of access, rectification, erasure, restriction, objection and portability, and you may complain to your local data protection authority.</li>
     </ul>
-    <p>In practice we hold almost nothing about you; if you bought a license, Polar holds the purchase records, and we can see them as described in section 4e. To use any of these rights, email <a href="mailto:kazakov100+reverseai@gmail.com">kazakov100+reverseai@gmail.com</a>.</p>
+    <p>In practice we hold almost nothing about you. If you share usage counts, we hold their daily rows for 6 months under a random ID, with no name or email address, so we can't find them from your name or email: to delete them, use "Delete my usage data…" in the app's menu (section 4f). If you bought a license, Polar holds the purchase records, and we can see them as described in section 4e. To use any of these rights, email <a href="mailto:kazakov100+reverseai@gmail.com">kazakov100+reverseai@gmail.com</a>.</p>
 
     <h2>9. Children</h2>
-    <p>Harfio isn't directed to children under 13, and we don't knowingly collect their personal information. If you believe a child has sent us personal information, contact us and we'll delete it.</p>
+    <p>Harfio isn't directed to children under 13, and we don't knowingly collect their personal information. If you believe a child has sent us personal information, contact us and we'll delete it. If you're under 16, ask a parent before you share usage counts.</p>
 
     <h2>10. International transfers</h2>
-    <p>Our service providers (Vercel, GitHub and Google) and our reseller Polar are based in the United States and may process data there, under their own safeguards (Polar names the EU Standard Contractual Clauses for transfers from the EU and UK). Sending a purchase or a license check to Polar in the United States is needed to sell you the license and to check it.</p>
+    <p>Our service providers (Vercel, GitHub, Google and Neon) and our reseller Polar are based in the United States and may process data there, under their own safeguards (Polar names the EU Standard Contractual Clauses for transfers from the EU and UK). Sending a purchase or a license check to Polar in the United States is needed to sell you the license and to check it. Usage counts, if you share them, pass through our server on Vercel and are stored in the EU (Neon, Frankfurt); Neon's safeguards also cover access to that data from outside the EU.</p>
 
     <h2>11. Changes to this policy</h2>
     <p>We'll post any change on this page with a new date. For important changes, we'll also say so on the website or in the app.</p>
@@ -124,16 +135,17 @@
 
   <article class="he" lang="he" dir="rtl">
     <h1>מדיניות פרטיות</h1>
-    <p class="updated">עדכון אחרון: 8 בדצמבר 2026</p>
+    <p class="updated">עדכון אחרון: 9 בדצמבר 2026</p>
 
     <div class="box">
       <h2>בקצרה</h2>
       <ul>
         <li><strong>מה שמקלידים נשאר במחשב.</strong> Harfio קורא את ההקלדה כדי לזהות טקסט שנכתב בשפת מקלדת לא נכונה. הוא שומר רק את השורה שמקלידים כרגע (ולמשך דקה גם את השורה שלפניה), בזיכרון. הוא לעולם לא שומר אותה, ושולח אותה רק אם לוחצים Report.</li>
-        <li><strong>בלי חשבון, בלי פרסומות, בלי אנליטיקה, בלי מעקב.</strong> אנחנו לא מוכרים ולא משתפים מידע אישי.</li>
+        <li><strong>בלי חשבון, בלי פרסומות, בלי מעקב.</strong> אנחנו לא מוכרים ולא משתפים מידע אישי.</li>
         <li><strong>בדיקת עדכונים אחת ביום.</strong> פעם ביום האפליקציה שואלת את האתר שלנו אם יש גרסה חדשה, ומורידה קובצי שפה משופרים כשיש חדשים. הבקשה לא כוללת שום מידע עליכם או על מה שאתם מקלידים, אבל כמו כל בקשה באינטרנט, היא חושפת את כתובת ה-IP שלכם לחברה שמארחת את האתר. אפשר לכבות אותה.</li>
         <li><strong>תשלום, אם תבחרו לשלם.</strong> תקופת הניסיון החינמית נספרת רק במחשב שלכם. אם קונים רישיון, Polar, המשווקת שלנו, מטפלת בתשלום, ועותק בתשלום בודק את מפתח הרישיון שלו מול Polar פעם ביום. שום דבר ממה שאתם מקלידים לא מעורב בזה.</li>
         <li><strong>דיווח רק כשלוחצים.</strong> אם Harfio טועה, הכפתור Report שולח לנו את המילים האלה וכמה פרטים טכניים, בלי שם ובלי מזהה, אלא אם מוסיפים כתובת מייל כדי לקבל תשובה. שום דבר לא נשלח בלי שלוחצים עליו.</li>
+        <li><strong>ספירות שימוש, רק אם תסכימו.</strong> אם תסכימו, פעם ביום Harfio שולח ספירות מהימים האחרונים (כמה שורות הוא עקב אחריהן, כמה תיקונים עשה, כמה בועות הוצגו וכמה מהן נדחו, כמה תיקונים בוטלו), יחד עם גרסת האפליקציה ומערכת ההפעלה, שפות המקלדת שלכם, שתי הגדרות, קבוצת הניסוי שלכם, האם אתם בתקופת הניסיון, במצב החינמי או עם רישיון, ומזהה אקראי שנוצר במחשב שלכם. אף פעם לא מה שמקלידים, שמות של אפליקציות או אתרים. אפשר לכבות את זה, לאפס את המזהה או למחוק את מה שנשלח, מתפריט האפליקציה.</li>
       </ul>
     </div>
 
@@ -156,8 +168,9 @@
       <li>יומן אבחון, רק אם תפעילו אותו (תפריט האפליקציה ← "Keep a diagnostic log"), למשל כדי לדווח על תקלה. הוא פועל 24 שעות ורושם אירועים, ספירות ואת שם האפליקציה שבה הקלדתם (למשל "בועה הוצגה ל-3 מילים בוואטסאפ"), אף פעם לא את הטקסט. הוא נשמר רק במחשב שלכם (במק: <code>~/Library/Logs/reverse.ai</code>; בווינדוס: <code>%LOCALAPPDATA%\reverse.ai\log.txt</code>), מגיע אלינו רק אם תבחרו לשלוח אותו, ונמחק 7 ימים אחרי הכתיבה האחרונה אליו.</li>
       <li>גרסאות ניסיון מוקדמות יכלו לשמור רשימה קצרה של מילים שביטלתם את תיקונן פעמיים, כדי שלא יתוקנו שוב. גרסאות נוכחיות לא מוסיפות לה, ואפשר לנקות אותה מתפריט האפליקציה.</li>
       <li>הספירות של תקופת הניסיון: היום של התיקון הראשון, כמה תיקונים האפליקציה עשתה ובכמה ימים, וכמה תיקונים חינמיים כבר ניצלתם היום. הן נשמרות בהגדרות האפליקציה, ועותק שלהן נשמר ב-Keychain (במק) או תחת מפתח הרישום של האפליקציה (בווינדוס), כדי שהתקנה מחדש לא תתחיל את תקופת הניסיון מההתחלה. הן אף פעם לא יוצאות מהמחשב.</li>
-      <li>מספר אקראי שנוצר בהפעלה הראשונה של האפליקציה, ומשמש רק כדי לבחור איזה מהמחירים שלנו האפליקציה מציגה לכם. הוא אף פעם לא יוצא מהמחשב.</li>
+      <li>מספר אקראי שנוצר בהפעלה הראשונה של האפליקציה, ומשמש רק כדי לבחור את הקבוצה שלכם בניסויים הקטנים שלנו (סעיף 4ז), למשל איזה מהמחירים שלנו האפליקציה מציגה לכם. הוא אף פעם לא יוצא מהמחשב.</li>
       <li>אם קניתם רישיון: מפתח הרישיון ומזהה ההפעלה שלו (סעיף 4ה), ב-Keychain (במק) או בקובץ שמוצפן לחשבון ה-Windows שלכם.</li>
+      <li>אם אתם משתפים ספירות שימוש: הספירות של היום ושל עד 3 ימים שהסתיימו ומחכים לשליחה, מזהה השימוש האקראי (ועד 10 מזהים קודמים, שנשמרים רק כדי שתוכלו למחוק את מה שנשלח איתם), והגרסה של השאלה שעניתם עליה. כשהשיתוף כבוי, שום דבר לא נספר.</li>
     </ul>
     <p>הסרת האפליקציה (ובווינדוס גם מחיקת תיקיות ה-<code>Harfio</code> שלה) מוחקת את המידע הזה, חוץ מהעותק של ספירות תקופת הניסיון, ובמק גם הרישיון: הם נשארים ב-Keychain (הפריטים "Harfio usage" ו-"Harfio license" ב-Keychain Access) או, בווינדוס, תחת <code>HKCU\Software\Harfio</code>, עד שתמחקו אותם.</p>
 
@@ -175,19 +188,28 @@
     <p>הדיווח עובר דרך החברה שמארחת את האתר שלנו, Vercel, שרואה את כתובת ה-IP בזמן ההעברה. אנחנו לא שומרים את הכתובת: כדי למנוע הצפה של דיווחים (עד 20 בשעה מכתובת אחת), השרת שלנו הופך אותה לקוד חד-כיווני מעורבב בערך אקראי, שומר את הקוד רק בזיכרון ואף פעם לא כותב אותו. הדיווח נשמר כשורה בגיליון Google Sheets בחשבון Google שלנו (Google LLC, ארה"ב). רק אנחנו יכולים לפתוח אותו. אנחנו שומרים דיווחים כדי לתקן ולשפר את Harfio. כדי שנמחק דיווח שלכם, כתבו לנו את המילים ובערך מתי שלחתם אותו.</p>
 
     <h3>ה. קניית רישיון ובדיקתו</h3>
-    <p>תקופת הניסיון והתיקונים החינמיים היומיים נספרים רק במחשב שלכם; שום דבר לא נשלח כדי לספור אותם.</p>
-    <p><strong>קנייה.</strong> את Harfio מוכרת Polar Software, Inc. (ארה"ב, "Polar", ‏polar.sh), המשווקת שלנו וה-merchant of record: Polar היא המוכרת הרשומה, והיא גובה את התשלום, מטפלת במע"מ ובמסי מכירה, ומנפיקה חשבוניות והחזרים. דף התשלום הוא של Polar, ומה שמוסרים בו (כמו שם, כתובת מייל, כתובת לחיוב ופרטי כרטיס) מטופל על ידי Polar וחברות הסליקה שלה לפי מדיניות הפרטיות של Polar. Polar מאפשרת לנו לראות את מה שמוכר צריך: שם וכתובת מייל, מדינה, מה קניתם ומתי, והסכומים. היא אף פעם לא מציגה לנו את פרטי הכרטיס. אנחנו משתמשים בזה רק כדי לענות לכם, לטפל בבעיות ברכישה ולנהל את החשבונות שלנו.</p>
-    <p><strong>עמוד התודה.</strong> אחרי התשלום, Polar מעבירה אתכם לעמוד שלנו <code>reverseai.vercel.app/thanks</code>, עם מזהה הרכישה (checkout) בכתובת העמוד. העמוד מבקש מהשרת שלנו את מפתח הרישיון; השרת מבקש אותו מ-Polar לפי המזהה הזה ומעביר אותו לדפדפן שלכם. השרת שלנו לא שומר כלום: לא את המפתח ולא את המזהה. כמו בדיווחים, הוא הופך את כתובת ה-IP לקוד חד-כיווני שנשמר רק בזיכרון, כדי להגביל בקשות חוזרות (עד 30 בדקה מכתובת אחת).</p>
-    <p><strong>הפעלה ובדיקה.</strong> כשמפעילים מפתח (מעמוד התודה או מתפריט האפליקציה), האפליקציה שולחת ל-API של Polar (<code>api.polar.sh</code>) את המפתח, את מזהה החשבון שלנו ב-Polar ותווית שמציינת רק את הפלטפורמה ("Harfio for Mac" או "Harfio for Windows"); Polar עונה עם מזהה הפעלה. מאז, פעם ביום, עותק בתשלום שולח ל-Polar את המפתח ואת מזהה ההפעלה כדי לבדוק שהרישיון עדיין בתוקף, ושולח אותם פעם נוספת אם מסירים את הרישיון מהמחשב. שום דבר על מה שאתם מקלידים, על המחשב שלכם או על אופן השימוש שלכם באפליקציה לא נשלח. כמו כל בקשה באינטרנט, הבקשות האלה חושפות את כתובת ה-IP שלכם ל-Polar, שמטפלת בה לפי מדיניות הפרטיות שלה. הבדיקה רצה רק בעותקים בתשלום, והיא לא תלויה בהגדרה "Check for updates automatically". אם אין גישה ל-Polar במשך 30 יום, האפליקציה חוזרת למצב החינמי עד הבדיקה המוצלחת הבאה.</p>
+    <p>תקופת הניסיון והתיקונים החינמיים היומיים נספרים רק במחשב שלכם; שום דבר לא נשלח כדי לספור אותם (אם אתם משתפים ספירות שימוש, הבקשה היומית מציינת אם אתם בתקופת הניסיון, במצב החינמי או עם רישיון).</p>
+    <p><strong>קנייה.</strong> את Harfio מוכרת Polar Software, Inc. (ארה"ב, "Polar", ‏polar.sh), המשווקת שלנו וה-merchant of record: Polar היא המוכרת, והיא גובה את התשלום, מטפלת במע"מ ובמסי מכירה, מנפיקה חשבוניות ומבצעת החזרים. דף התשלום הוא של Polar, ומה שמוסרים בו (כמו שם, כתובת מייל, כתובת לחיוב ופרטי כרטיס) מטופל על ידי Polar וחברות הסליקה שלה לפי מדיניות הפרטיות של Polar. Polar מאפשרת לנו לראות את מה שמוכר צריך: שם וכתובת מייל, מדינה, מה קניתם ומתי, והסכומים. היא אף פעם לא מציגה לנו את פרטי הכרטיס. אנחנו משתמשים בזה רק כדי לענות לכם, לטפל בבעיות ברכישה ולנהל את החשבונות שלנו. <!-- owner/counsel to confirm retention -->Polar שומרת את הרשומות שלה לפי המדיניות שלה. הרשומות שאנחנו רואים ב-Polar (שם, כתובת מייל, מדינה, מה קניתם ומתי, והסכומים) נשמרות כל עוד דיני המס והחשבונאות מחייבים (בישראל, 7 שנים).</p>
+    <p><strong>עמוד התודה.</strong> אחרי התשלום, Polar מעבירה אתכם לעמוד שלנו <code>reverseai.vercel.app/thanks</code>, עם מזהה הרכישה (checkout) בכתובת העמוד. העמוד מבקש מהשרת שלנו את מפתח הרישיון; השרת מבקש אותו מ-Polar לפי המזהה הזה ומעביר אותו לדפדפן שלכם. הקוד שלנו לא שומר את המפתח ולא את המזהה. כמו כל בקשה, הבקשות של העמוד, והמזהה שבכתובת שלהן, מופיעים ביומני הבקשות של החברה שמארחת את האתר: יומני הבקשות שאנחנו רואים ב-Vercel נשמרים שעה אחת (סעיף 4ב). כמו בדיווחים, השרת שלנו הופך את כתובת ה-IP לקוד חד-כיווני שנשמר רק בזיכרון, כדי להגביל בקשות חוזרות (עד 30 בדקה מכתובת אחת).</p>
+    <p><strong>הפעלה ובדיקה.</strong> כשמפעילים מפתח (מעמוד התודה או מתפריט האפליקציה), האפליקציה שולחת ל-API של Polar (<code>api.polar.sh</code>) את המפתח, את מזהה החשבון שלנו ב-Polar ותווית שמציינת רק את הפלטפורמה ("Harfio for Mac" או "Harfio for Windows"); Polar עונה עם מזהה הפעלה. מאז, פעם ביום, עותק בתשלום שולח ל-Polar את המפתח ואת מזהה ההפעלה כדי לבדוק שהרישיון עדיין בתוקף, ושולח אותם פעם נוספת אם מסירים את הרישיון מהמחשב. הבקשות האלה לא שולחות שום דבר על מה שאתם מקלידים, על המחשב שלכם או על אופן השימוש שלכם באפליקציה. כמו כל בקשה באינטרנט, הבקשות האלה חושפות את כתובת ה-IP שלכם ל-Polar, שמטפלת בה לפי מדיניות הפרטיות שלה. הבדיקה רצה רק בעותקים בתשלום, והיא לא תלויה בהגדרה "Check for updates automatically". אם אין גישה ל-Polar במשך 30 יום, האפליקציה חוזרת למצב החינמי עד הבדיקה המוצלחת הבאה.</p>
+
+    <h3>ו. ספירות שימוש (רק אם תסכימו)</h3>
+    <p>אחרי התיקון הראשון של Harfio, חלון קטן שואל פעם אחת אם תרצו לשתף ספירות שימוש; סגירת החלון נחשבת כסירוב. שום דבר לא נספר לפני שאתם מסכימים. אם תסכימו, האפליקציה שולחת לשרת שלנו בקשה אחת לכל יום שהסתיים, לכל היותר אחת בשעה; אם המחשב היה מנותק, היא משלימה עד 3 ימים קודמים, וימים ישנים יותר לא נשלחים. בקשה כוללת את התאריך; כמה שורות Harfio עקב אחריהן, כמה תיקונים עשה לבד וכמה מהבועה, כמה בועות הציג וכמה מהן דחיתם, כמה תיקונים ביטלתם וכמה דיווחים שלחתם; את גרסת Harfio ומערכת ההפעלה ואת הפלטפורמה (מק או ווינדוס); את שפות המקלדת שלכם; שתי הגדרות (תיקון אוטומטי ומצב חכם); את קבוצת הניסוי שלכם (סעיף 4ז); האם אתם בתקופת הניסיון, במצב החינמי או עם רישיון; ומזהה שימוש אקראי. אף פעם לא מה שמקלידים, שמות של אפליקציות או אתרים. הקישור "See exactly what is sent" בחלון מציג את הבקשה המדויקת. אם נשנה את מה שנשלח או את המטרה, השליחה תיפסק והאפליקציה תשאל שוב.</p>
+    <p>מזהה השימוש נוצר במחשב שלכם כשאתם מסכימים. הוא לא המזהה שבוחר את קבוצת הניסוי ואת המחיר (סעיף 3), שאף פעם לא יוצא מהמחשב; אבל הקבוצה עצמה כן נשלחת עם הספירות. הבקשה מגיעה לשרת שלנו, שמתארח ב-Vercel, ונשמרת במסד הנתונים שלנו ב-Neon (Postgres, באזור האיחוד האירופי, פרנקפורט): שורה אחת לכל מזהה שימוש ויום, עם השדות שלמעלה בדיוק. אף אחד אחר לא מקבל אותה. הקוד שלנו לא שומר כתובת IP, סוכן משתמש (user agent) או את שעת הקבלה. Vercel רואה את כתובת ה-IP בזמן ההעברה, ויומני הבקשות שאנחנו רואים ב-Vercel נשמרים שעה אחת; מעבר לזה, כמו בדיווחים, השרת שלנו רק הופך את הכתובת לקוד חד-כיווני שנשמר בזיכרון, כדי להגביל בקשות חוזרות. אנחנו מסתכלים על הספירות רק כסיכומים, למשל לפי קבוצת ניסוי ולפי מצב: ניסיון, חינם או רישיון. השורות נמחקות אחרי 6 חודשים.</p>
+    <p>כדי להפסיק, כבו את "Share usage counts" בתפריט האפליקציה: שום דבר נוסף לא נספר או נשלח, והספירות שעוד לא נשלחו נמחקות מהמחשב. "Reset usage ID" נותן לימים הבאים מזהה חדש. "Delete my usage data…" מוחק כל יום שנשמר תחת מזהה השימוש הנוכחי שלכם ותחת עד 10 מזהים קודמים (אלה שהוחלפו ב-"Reset usage ID"); כיבוי השיתוף משאיר את המזהה במחשב, כך שהמחיקה עובדת גם אחר כך. אם מתקינים את האפליקציה מחדש או מוחקים את ההגדרות שלה, המזהים אובדים ואנחנו לא יכולים למצוא את השורות האלה, כי הן לא קשורות לשם או לכתובת מייל; הן נמחקות ממילא אחרי 6 חודשים. שורות שנמחקו עשויות להישאר זמן קצר בגיבויים של Neon. שיתוף הספירות הוא וולונטרי: האפליקציה עובדת אותו דבר גם אם לא מסכימים.</p>
+
+    <h3>ז. ניסויים קטנים</h3>
+    <p>חלק מההגדרות, כמו כמה זמן האפליקציה מחכה אחרי שמפסיקים להקליד, והמחיר שמוצע, יכולים להיות שונים בין עותקים, כדי שנלמד מה עובד טוב יותר. הקבוצה נבחרת באקראי במחשב שלכם, לפי מזהה שאף פעם לא יוצא ממנו; אם אתם משתפים ספירות שימוש, הקבוצה שלכם נשלחת איתן. המחיר שהאפליקציה מציגה לכם הוא המחיר בדף התשלום. אנחנו אף פעם לא קובעים מחירים לפי מדינה, שפה או מכשיר.</p>
 
     <h2>5. מה אנחנו לא עושים</h2>
-    <p>אין חשבון או הרשמה אצלנו. אין אנליטיקה או טלמטריה. אין פרסום. אין מכירה או "שיתוף" של מידע אישי, כהגדרתם בדין בקליפורניה. אין מעקב בין אתרים או אפליקציות. מכיוון שאיננו עוקבים אחריכם, אותות "Do Not Track" בדפדפן לא משנים דבר.</p>
+    <p>אין חשבון או הרשמה אצלנו. אין אנליטיקה או טלמטריה, חוץ מספירות השימוש היומיות אם הסכמתם לשתף אותן. אין פרסום. אין מכירה או "שיתוף" של מידע אישי, כהגדרתם בדין בקליפורניה. אין מעקב בין אתרים או אפליקציות. מכיוון שאיננו עוקבים אחריכם, אותות "Do Not Track" בדפדפן לא משנים דבר.</p>
 
     <h2>6. למה אנחנו מעבדים את המידע הזה</h2>
     <ul>
       <li>בדיקת העדכונים והאתר: האינטרס הלגיטימי שלנו לספק, לתחזק ולאבטח את האפליקציה. אפשר לכבות את בדיקת העדכונים.</li>
       <li>מיילים וקובצי יומן שאתם שולחים: כדי לטפל בפנייה שלכם.</li>
       <li>דיווחים שאתם שולחים: הבחירה שלכם לשלוח אותם, כדי לתקן ולשפר את האפליקציה, ואם נתתם כתובת מייל, כדי לענות לכם.</li>
+      <li>ספירות שימוש: ההסכמה שלכם, שאפשר לבטל בכל עת מתפריט האפליקציה ("Share usage counts").</li>
       <li>קנייה, הפעלה ובדיקה של רישיון, ועמוד התודה: כדי לקיים את החוזה שלנו איתכם (הרישיון שקניתם). Polar מטפלת בתשלום לפי התנאים ומדיניות הפרטיות שלה.</li>
       <li>ההרשאות במחשב: ההסכמה שלכם, שאפשר לבטל בכל עת בהגדרות המערכת.</li>
     </ul>
@@ -202,13 +224,13 @@
       <li><strong>ארצות הברית:</strong> בהתאם למדינה שבה אתם גרים (למשל קליפורניה), ייתכן שיש לכם זכות לדעת, למחוק ולתקן מידע אישי ולבקש שלא יימכר או ישותף. אנחנו לא מוכרים ולא משתפים אותו, ולא נתייחס אליכם אחרת אם תממשו את זכויותיכם.</li>
       <li><strong>האיחוד האירופי ובריטניה:</strong> אם חל עליכם ה-GDPR, יש לכם גם זכויות עיון, תיקון, מחיקה, הגבלה, התנגדות וניוד, ואתם רשאים להתלונן לרשות להגנת המידע במדינתכם.</li>
     </ul>
-    <p>בפועל, אנחנו מחזיקים עליכם כמעט כלום; אם קניתם רישיון, רשומות הרכישה נמצאות אצל Polar, ואנחנו יכולים לראות אותן כמתואר בסעיף 4ה. למימוש כל אחת מהזכויות: <a href="mailto:kazakov100+reverseai@gmail.com">kazakov100+reverseai@gmail.com</a>.</p>
+    <p>בפועל, אנחנו מחזיקים עליכם כמעט כלום. אם אתם משתפים ספירות שימוש, אנחנו שומרים את השורות היומיות שלהן 6 חודשים תחת מזהה אקראי, בלי שם ובלי כתובת מייל, ולכן איננו יכולים למצוא אותן לפי השם או המייל שלכם: כדי למחוק אותן, השתמשו ב-"Delete my usage data…" בתפריט האפליקציה (סעיף 4ו). אם קניתם רישיון, רשומות הרכישה נמצאות אצל Polar, ואנחנו יכולים לראות אותן כמתואר בסעיף 4ה. למימוש כל אחת מהזכויות: <a href="mailto:kazakov100+reverseai@gmail.com">kazakov100+reverseai@gmail.com</a>.</p>
 
     <h2>9. ילדים</h2>
-    <p>Harfio לא מיועד לילדים מתחת לגיל 13, ואיננו אוספים ביודעין מידע אישי עליהם. אם אתם סבורים שילד שלח לנו מידע אישי, פנו אלינו ונמחק אותו.</p>
+    <p>Harfio לא מיועד לילדים מתחת לגיל 13, ואיננו אוספים ביודעין מידע אישי עליהם. אם אתם סבורים שילד שלח לנו מידע אישי, פנו אלינו ונמחק אותו. אם אתם מתחת לגיל 16, בקשו רשות מהורה לפני שאתם משתפים ספירות שימוש.</p>
 
     <h2>10. העברה לחו"ל</h2>
-    <p>נותני השירות שלנו (Vercel,‏ GitHub ו-Google) והמשווקת שלנו Polar נמצאים בארצות הברית ועשויים לעבד שם מידע, לפי אמצעי ההגנה שלהם (Polar מציינת את הסעיפים החוזיים התקניים של האיחוד האירופי, SCC, להעברות מהאיחוד ומבריטניה). שליחת רכישה או בדיקת רישיון ל-Polar בארצות הברית נדרשת כדי למכור לכם את הרישיון ולבדוק אותו.</p>
+    <p>נותני השירות שלנו (Vercel,‏ GitHub,‏ Google ו-Neon) והמשווקת שלנו Polar נמצאים בארצות הברית ועשויים לעבד שם מידע, לפי אמצעי ההגנה שלהם (Polar מציינת את הסעיפים החוזיים התקניים של האיחוד האירופי, SCC, להעברות מהאיחוד ומבריטניה). שליחת רכישה או בדיקת רישיון ל-Polar בארצות הברית נדרשת כדי למכור לכם את הרישיון ולבדוק אותו. ספירות השימוש, אם אתם משתפים אותן, עוברות דרך השרת שלנו ב-Vercel ונשמרות באיחוד האירופי (Neon, פרנקפורט); אמצעי ההגנה של Neon חלים גם על גישה למידע הזה מחוץ לאיחוד.</p>
 
     <h2>11. שינויים במדיניות</h2>
     <p>כל שינוי יפורסם בעמוד זה עם תאריך חדש. על שינויים מהותיים נודיע גם באתר או באפליקציה.</p>
@@ -240,6 +262,7 @@
         <li><a href="/#help"><span class="en">Report a problem</span><span class="he">דיווח על בעיה</span></a></li>
         <li><a href="/#questions"><span class="en">Questions</span><span class="he">שאלות</span></a></li>
         <li><a href="mailto:kazakov100+reverseai@gmail.com"><span class="en">Contact</span><span class="he">יצירת קשר</span></a></li>
+        <li><a href="/manage"><span class="en">Cancel subscription</span><span class="he">ביטול מנוי</span></a></li>
       </ul></div>
     </div>
     <div class="fnote"><span>© 2026 Assaf Kazakov</span><span dir="ltr">Beta · Mac (Apple M1+, macOS 14+) · Windows 10/11 64-bit</span></div>

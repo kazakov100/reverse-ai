@@ -41,7 +41,7 @@
         <li><strong>What it is:</strong> a small menu-bar (Mac) or tray (Windows) app that notices text typed with the wrong keyboard layout (Hebrew, Russian, Ukrainian, Greek or Arabic ⇄ English and other Latin-alphabet languages, e.g. <code>akuo</code> instead of שלום) and offers to retype it.</li>
         <li><strong>Who makes it:</strong> Assaf Kazakov, an individual developer in Israel. The Mac app is signed with Apple Developer ID team <code>29DJ3AH8CK</code> and notarized by Apple.</li>
         <li><strong>Keystrokes:</strong> read to detect the wrong layout, processed in memory on the device, never written to disk and never sent anywhere. Password fields are ignored.</li>
-        <li><strong>Network:</strong> one daily check for a new version and for updated language files (signed data, never code), plus a report only when the user sends one, and, in paid copies only, a daily license check with Polar (<code>api.polar.sh</code>). You can turn off the first two centrally (section 5). No accounts, analytics, telemetry or third-party SDKs.</li>
+        <li><strong>Network:</strong> one daily check for a new version and for updated language files (signed data, never code), plus a report only when the user sends one, daily usage counts only if the user agrees to share them (opt-in), and, in paid copies only, a daily license check with Polar (<code>api.polar.sh</code>). On a Mac you can turn off the first three centrally (section 5); on Windows the usage counts can be turned off only per user (section 6). No accounts or third-party SDKs, and no analytics or telemetry other than the opt-in usage counts.</li>
         <li><strong>Permission:</strong> macOS Accessibility (it can be pre-approved with a PPPC profile, below).</li>
         <li><strong>Deployment:</strong> a signed, notarized <code>.pkg</code> for Jamf, Intune, Kandji or Munki, or the <code>.dmg</code>.</li>
       </ul>
@@ -77,6 +77,7 @@
     <ul>
       <li><strong>In memory only:</strong> the line currently being typed, and the previous line for one minute so the user can report it (not kept when reports are turned off). Never written to disk.</li>
       <li><strong>On disk:</strong> the user's settings (<code>~/Library/Preferences/com.assafkazakov.reverseai.plist</code>) and, only if the user turns it on, a diagnostic log for 24 hours (<code>~/Library/Logs/reverse.ai</code>) with states and counts, never typed text. The log is deleted 7 days after it was last written. Signed language-file updates, when there are any, are kept in <code>~/Library/Application Support/Harfio/updates</code>.</li>
+      <li><strong>Usage counts (opt-in):</strong> only while the user shares them, the settings also hold today's counts, up to 3 finished days waiting to be sent, and the random usage ID (plus up to 10 earlier ones, kept only so the user can delete what was sent with them). Nothing is counted while sharing is off.</li>
       <li><strong>Language processing</strong>, including the small built-in AI model, runs entirely on the device. Nothing is sent to an AI service.</li>
       <li>Details: <a href="/privacy">Privacy Policy</a>.</li>
     </ul>
@@ -91,6 +92,8 @@
         <tr><td><code>GET https://reverseai.vercel.app/model/manifest.json</code> and <code>manifest.sig</code>, then only the files a new manifest lists, under <code>/model/</code></td><td>With the daily check, while automatic checks are on (0.1.13 and later). <code>DisableUpdateCheck</code> turns it off (section 5).</td><td>Nothing about the user or device. The files are word lists, model weights and tuning values: data, never code. The app uses them only if the manifest's ECDSA P-256 signature matches the public key built into the app and every file matches its SHA-256 in the manifest.</td></tr>
         <tr><td><code>POST https://reverseai.vercel.app/api/report</code></td><td>Only when the user clicks Report. The first time it shows what's included; every report can be undone for 4 seconds. <code>DisableReports</code> removes the option (section 5).</td><td>The reported words and what Harfio changed them to, the keyboard languages, the app's name, the Harfio and OS versions, its settings, and an optional note. No user, account or device identifiers.</td></tr>
         <tr><td><code>POST https://reverseai.vercel.app/api/report</code> ("Report a problem…")</td><td>Only when the user sends the "Report a problem…" window (0.1.13 and later), which shows everything included first. <code>DisableReports</code> removes it.</td><td>The user's description and any words they enter, optionally their email address for an answer, the app's setup (keyboards, language-file version, permissions, on the Mac whether Secure Input is on and which app holds it, settings, apps it's turned off in, the app in front) and, if the user leaves it ticked, the end of the diagnostic log. No device identifiers.</td></tr>
+        <tr><td><code>POST https://reverseai.vercel.app/api/v1/daily</code></td><td>Opt-in: only if the user agreed to share usage counts (asked once after the first fix; "Share usage counts" in the menu turns it on or off). One request per finished day, at most one an hour; after time offline it catches up on up to 3 earlier days. <code>DisableUsageCounts</code> turns it off (sections 5 and 6).</td><td>One day's counts (lines followed, automatic and bubble fixes, bubbles shown and declined, fixes undone, reports sent), the Harfio and OS versions and platform, the keyboard languages, two settings (automatic fixes, Smart mode), the test group, whether the copy is on the trial, free or licensed, and a random usage ID made when the user said yes. That ID isn't the install ID that picks the test group, which never leaves the device. Never typed text, app names or websites. Stored by us in a Neon database in the EU (Frankfurt) for 6 months, with no IP address, user agent or time of receipt (our host, Vercel, sees the IP address in transit; the request logs we can see are kept for one hour). No third parties.</td></tr>
+        <tr><td><code>POST https://reverseai.vercel.app/api/v1/daily/delete</code></td><td>Only when the user chooses "Delete my usage data…": one request for the current usage ID and one for each of up to 10 earlier ones ("Reset usage ID").</td><td>One usage ID. The server deletes every day stored under it.</td></tr>
         <tr><td><code>POST https://api.polar.sh/v1/customer-portal/license-keys/activate</code>, <code>…/validate</code> and <code>…/deactivate</code></td><td>Paid copies only: once when the user activates a license key, once a day to check it (independent of the update check), and once when the user removes the license from the computer.</td><td>The license key, our organization ID at Polar, and the activation ID Polar gave the key on this computer (when activating: a label naming only the platform, "Harfio for Mac" or "Harfio for Windows", instead). Nothing about the user, the device or what is typed. If this host is blocked, a license stays valid for 30 days after its last successful check; then the app returns to the free mode (bubble fixes only, 5 a day).</td></tr>
       </tbody>
     </table>
@@ -118,11 +121,13 @@
           <tbody>
             <tr><td><code>DisableReports</code></td><td>Boolean</td><td>No Report button or report menu items, nothing is ever sent, and the previous line isn't kept in memory.</td></tr>
             <tr><td><code>DisableUpdateCheck</code></td><td>Boolean</td><td>Never contacts <code>update.json</code> or the language files under <code>/model/</code>, automatically or from the menu. The menu says updates are managed by your organization.</td></tr>
+            <tr><td><code>DisableUsageCounts</code></td><td>Boolean</td><td>Never asks to share usage counts, no usage-count menu items, nothing counted or sent.</td></tr>
           </tbody>
         </table>
         <pre><code>&lt;key&gt;DisableReports&lt;/key&gt;&lt;true/&gt;
-&lt;key&gt;DisableUpdateCheck&lt;/key&gt;&lt;true/&gt;</code></pre>
-        With both set, Harfio makes no network connections at all, except the license check in paid copies (section 4).
+&lt;key&gt;DisableUpdateCheck&lt;/key&gt;&lt;true/&gt;
+&lt;key&gt;DisableUsageCounts&lt;/key&gt;&lt;true/&gt;</code></pre>
+        With all three set, Harfio makes no network connections at all, except the license check in paid copies (section 4).
       </li>
       <li><strong>Endpoint security tools</strong> may flag any app that monitors the keyboard. Some osquery-based checks, for example, report every keyboard event tap from software not made by Apple. This page documents exactly what Harfio does, so you can allow it by Team ID, signing ID (<code>29DJ3AH8CK:com.assafkazakov.reverseai</code>) or code requirement.</li>
     </ul>
@@ -135,6 +140,7 @@
       <li><strong>Files:</strong> settings in <code>%APPDATA%\reverse.ai\settings.json</code>; working data and the optional log in <code>%LOCALAPPDATA%\reverse.ai</code>.</li>
       <li><strong>Startup:</strong> a <code>Harfio</code> value under <code>HKCU\Software\Microsoft\Windows\CurrentVersion\Run</code>, which the user can turn off.</li>
       <li><strong>Network:</strong> the same requests as on the Mac, and nothing else.</li>
+      <li><strong>Usage counts:</strong> to turn them off, set <code>"DisableUsageCounts": true</code> in each user's <code>settings.json</code> (above): no question, no usage-count menu items, nothing counted or sent. This is a per-user setting, not a policy you can enforce: the user can edit the file.</li>
     </ul>
 
     <h2>7. Contact</h2>
@@ -151,7 +157,7 @@
         <li><strong>מה זה:</strong> אפליקציה קטנה בשורת התפריטים (מק) או במגש המערכת (ווינדוס) שמזהה טקסט שהוקלד בשפת מקלדת לא נכונה (עברית, רוסית, אוקראינית, יוונית או ערבית ⇄ אנגלית ושפות נוספות באותיות לטיניות, למשל <code>akuo</code> במקום שלום) ומציעה להקליד אותו מחדש.</li>
         <li><strong>מי מפתח:</strong> אסף קזקוב, מפתח עצמאי בישראל. אפליקציית המק חתומה ב-Apple Developer ID של צוות <code>29DJ3AH8CK</code> ומאושרת (notarized) על ידי אפל.</li>
         <li><strong>הקשות:</strong> נקראות כדי לזהות שפת מקלדת שגויה, מעובדות בזיכרון על המכשיר, אף פעם לא נכתבות לדיסק ואף פעם לא נשלחות. שדות סיסמה לא נקראים.</li>
-        <li><strong>רשת:</strong> בדיקה אחת ביום של גרסה חדשה ושל קובצי שפה מעודכנים (נתונים חתומים, אף פעם לא קוד), ודיווח רק כשהמשתמש שולח אותו, ורק בעותקים בתשלום גם בדיקת רישיון יומית מול Polar (<code>api.polar.sh</code>). את שתי הראשונות אפשר לכבות באופן מרוכז (סעיף 5). בלי חשבונות, אנליטיקה, טלמטריה או ספריות צד שלישי.</li>
+        <li><strong>רשת:</strong> בדיקה אחת ביום של גרסה חדשה ושל קובצי שפה מעודכנים (נתונים חתומים, אף פעם לא קוד), דיווח רק כשהמשתמש שולח אותו, ספירות שימוש יומיות רק אם המשתמש הסכים לשתף אותן (opt-in), ורק בעותקים בתשלום גם בדיקת רישיון יומית מול Polar (<code>api.polar.sh</code>). במק אפשר לכבות את שלוש הראשונות באופן מרוכז (סעיף 5); בווינדוס את ספירות השימוש אפשר לכבות רק לכל משתמש בנפרד (סעיף 6). בלי חשבונות ובלי ספריות צד שלישי, ובלי אנליטיקה או טלמטריה מלבד ספירות השימוש שדורשות הסכמה.</li>
         <li><strong>הרשאה:</strong> נגישות (Accessibility) ב-macOS. אפשר לאשר אותה מראש בפרופיל PPPC (בהמשך).</li>
         <li><strong>הפצה:</strong> חבילת <code>.pkg</code> חתומה ומאושרת ל-Jamf, Intune, Kandji או Munki, או קובץ ה-<code>.dmg</code>.</li>
       </ul>
@@ -187,6 +193,7 @@
     <ul>
       <li><strong>רק בזיכרון:</strong> השורה שמקלידים כרגע, והשורה הקודמת למשך דקה כדי שאפשר יהיה לדווח עליה (לא נשמרת כשהדיווחים כבויים). אף פעם לא נכתבות לדיסק.</li>
       <li><strong>בדיסק:</strong> הגדרות המשתמש (<code>~/Library/Preferences/com.assafkazakov.reverseai.plist</code>), ורק אם המשתמש מפעיל אותו, יומן אבחון ל-24 שעות (<code>~/Library/Logs/reverse.ai</code>) עם מצבים וספירות, אף פעם לא טקסט שהוקלד. היומן נמחק 7 ימים אחרי הכתיבה האחרונה. עדכונים חתומים של קובצי השפה, כשיש כאלה, נשמרים ב-<code>~/Library/Application Support/Harfio/updates</code>.</li>
+      <li><strong>ספירות שימוש (opt-in):</strong> רק כל עוד המשתמש משתף אותן, ההגדרות שומרות גם את הספירות של היום, עד 3 ימים שהסתיימו ומחכים לשליחה, ואת מזהה השימוש האקראי (ועד 10 מזהים קודמים, שנשמרים רק כדי שהמשתמש יוכל למחוק את מה שנשלח איתם). כשהשיתוף כבוי, שום דבר לא נספר.</li>
       <li><strong>עיבוד השפה,</strong> כולל מודל הבינה המלאכותית הקטן המובנה, רץ כולו על המכשיר. שום דבר לא נשלח לשירות AI.</li>
       <li>פרטים: <a href="/privacy">מדיניות הפרטיות</a>.</li>
     </ul>
@@ -201,6 +208,8 @@
         <tr><td><code>GET https://reverseai.vercel.app/model/manifest.json</code> ו-<code>manifest.sig</code>, ואז רק הקבצים שמניפסט חדש מונה, תחת <code>/model/</code></td><td>עם הבדיקה היומית, כשהבדיקות האוטומטיות פועלות (מגרסה 0.1.13). <code>DisableUpdateCheck</code> מכבה אותה (סעיף 5).</td><td>שום מידע על המשתמש או המכשיר. הקבצים הם רשימות מילים, משקולות של מודל וערכי כיול: נתונים, אף פעם לא קוד. האפליקציה משתמשת בהם רק אם חתימת ה-ECDSA P-256 של המניפסט תואמת למפתח הציבורי שמובנה באפליקציה, וכל קובץ תואם ל-SHA-256 שלו במניפסט.</td></tr>
         <tr><td><code>POST https://reverseai.vercel.app/api/report</code></td><td>רק כשהמשתמש לוחץ Report. בפעם הראשונה מוצג מה נכלל, וכל דיווח אפשר לבטל תוך 4 שניות. <code>DisableReports</code> מסיר את האפשרות (סעיף 5).</td><td>המילים שדווחו ולמה Harfio שינה אותן, שפות המקלדת, שם האפליקציה, גרסאות Harfio ומערכת ההפעלה, ההגדרות, והערה אופציונלית. בלי מזהי משתמש, חשבון או מכשיר.</td></tr>
         <tr><td><code>POST https://reverseai.vercel.app/api/report</code> ("Report a problem…")</td><td>רק כשהמשתמש שולח את החלון "Report a problem…" (מגרסה 0.1.13), שמציג קודם את כל מה שנכלל. <code>DisableReports</code> מסיר אותו.</td><td>התיאור של המשתמש וכל מילה שהזין, ואם רצה גם כתובת מייל לתשובה, פרטי ההתקנה של האפליקציה (מקלדות, גרסת קובצי השפה, הרשאות, במק גם האם Secure Input פועל ואיזו אפליקציה מחזיקה בו, הגדרות, אפליקציות שבהן היא כבויה, האפליקציה שבחזית), ואם התיבה נשארה מסומנת, גם סוף יומן האבחון. בלי מזהי מכשיר.</td></tr>
+        <tr><td><code>POST https://reverseai.vercel.app/api/v1/daily</code></td><td>רק בהסכמה: רק אם המשתמש הסכים לשתף ספירות שימוש (נשאל פעם אחת אחרי התיקון הראשון; "Share usage counts" בתפריט מפעיל ומכבה). בקשה אחת לכל יום שהסתיים, לכל היותר אחת בשעה; אחרי זמן בלי רשת היא משלימה עד 3 ימים קודמים. <code>DisableUsageCounts</code> מכבה אותה (סעיפים 5 ו-6).</td><td>הספירות של יום אחד (שורות שנעקבו, תיקונים אוטומטיים ומהבועה, בועות שהוצגו ושנדחו, תיקונים שבוטלו, דיווחים שנשלחו), גרסאות Harfio ומערכת ההפעלה והפלטפורמה, שפות המקלדת, שתי הגדרות (תיקון אוטומטי, Smart mode), קבוצת הניסוי, האם העותק בתקופת הניסיון, במצב החינמי או עם רישיון, ומזהה שימוש אקראי שנוצר כשהמשתמש הסכים. המזהה הזה הוא לא מזהה ההתקנה שבוחר את קבוצת הניסוי, שאף פעם לא יוצא מהמכשיר. אף פעם לא טקסט שהוקלד, שמות של אפליקציות או אתרים. נשמר אצלנו במסד נתונים של Neon באיחוד האירופי (פרנקפורט) 6 חודשים, בלי כתובת IP, סוכן משתמש (user agent) או שעת קבלה (החברה שמארחת אותנו, Vercel, רואה את כתובת ה-IP בזמן ההעברה; יומני הבקשות שאנחנו רואים נשמרים שעה אחת). בלי צדדים שלישיים.</td></tr>
+        <tr><td><code>POST https://reverseai.vercel.app/api/v1/daily/delete</code></td><td>רק כשהמשתמש בוחר "Delete my usage data…": בקשה אחת למזהה השימוש הנוכחי ואחת לכל אחד מעד 10 מזהים קודמים ("Reset usage ID").</td><td>מזהה שימוש אחד. השרת מוחק כל יום שנשמר תחתיו.</td></tr>
         <tr><td><code>POST https://api.polar.sh/v1/customer-portal/license-keys/activate</code>, <code>…/validate</code> ו-<code>…/deactivate</code></td><td>רק בעותקים בתשלום: פעם אחת כשהמשתמש מפעיל מפתח רישיון, פעם ביום כדי לבדוק אותו (בלי קשר לבדיקת העדכונים), ופעם אחת כשהמשתמש מסיר את הרישיון מהמחשב.</td><td>מפתח הרישיון, מזהה הארגון שלנו ב-Polar, ומזהה ההפעלה ש-Polar נתנה למפתח במחשב הזה (בהפעלה: במקומו תווית שמציינת רק את הפלטפורמה, "Harfio for Mac" או "Harfio for Windows"). שום מידע על המשתמש, על המכשיר או על מה שמוקלד. אם הכתובת חסומה, רישיון נשאר בתוקף 30 יום אחרי הבדיקה המוצלחת האחרונה; אחר כך האפליקציה חוזרת למצב החינמי (תיקונים מהבועה בלבד, 5 ביום).</td></tr>
       </tbody>
     </table>
@@ -228,11 +237,13 @@
           <tbody>
             <tr><td><code>DisableReports</code></td><td>Boolean</td><td>אין כפתור Report ואין פריטי דיווח בתפריט, שום דבר לא נשלח, והשורה הקודמת לא נשמרת בזיכרון.</td></tr>
             <tr><td><code>DisableUpdateCheck</code></td><td>Boolean</td><td>לא פונה ל-<code>update.json</code> ולא לקובצי השפה תחת <code>/model/</code>, לא אוטומטית ולא מהתפריט. בתפריט כתוב שהעדכונים מנוהלים על ידי הארגון.</td></tr>
+            <tr><td><code>DisableUsageCounts</code></td><td>Boolean</td><td>לא שואלת אם לשתף ספירות שימוש, אין פריטי ספירות שימוש בתפריט, ושום דבר לא נספר או נשלח.</td></tr>
           </tbody>
         </table>
         <pre><code>&lt;key&gt;DisableReports&lt;/key&gt;&lt;true/&gt;
-&lt;key&gt;DisableUpdateCheck&lt;/key&gt;&lt;true/&gt;</code></pre>
-        כששני המפתחות מוגדרים, Harfio לא יוצרת שום חיבור רשת, חוץ מבדיקת הרישיון בעותקים בתשלום (סעיף 4).
+&lt;key&gt;DisableUpdateCheck&lt;/key&gt;&lt;true/&gt;
+&lt;key&gt;DisableUsageCounts&lt;/key&gt;&lt;true/&gt;</code></pre>
+        כששלושת המפתחות מוגדרים, Harfio לא יוצרת שום חיבור רשת, חוץ מבדיקת הרישיון בעותקים בתשלום (סעיף 4).
       </li>
       <li><strong>כלי אבטחה בקצה (EDR)</strong> עשויים לסמן כל אפליקציה שמנטרת את המקלדת. למשל, חלק מהבדיקות שמבוססות על osquery מדווחות על כל event tap של מקלדת מתוכנה שלא של אפל. העמוד הזה מתעד בדיוק מה Harfio עושה, כדי שתוכלו לאשר אותה לפי Team ID, לפי signing ID (<code>29DJ3AH8CK:com.assafkazakov.reverseai</code>) או לפי דרישת קוד.</li>
     </ul>
@@ -245,6 +256,7 @@
       <li><strong>קבצים:</strong> הגדרות ב-<code>%APPDATA%\reverse.ai\settings.json</code>; נתוני עבודה והיומן האופציונלי ב-<code>%LOCALAPPDATA%\reverse.ai</code>.</li>
       <li><strong>הפעלה עם ווינדוס:</strong> ערך <code>Harfio</code> תחת <code>HKCU\Software\Microsoft\Windows\CurrentVersion\Run</code>, שהמשתמש יכול לכבות.</li>
       <li><strong>רשת:</strong> אותן בקשות כמו במק, ותו לא.</li>
+      <li><strong>ספירות שימוש:</strong> כדי לכבות אותן, הגדירו <code>"DisableUsageCounts": true</code> בקובץ <code>settings.json</code> של כל משתמש (למעלה): בלי שאלה, בלי פריטי ספירות שימוש בתפריט, ושום דבר לא נספר או נשלח. זו הגדרה לכל משתמש, לא מדיניות שאפשר לאכוף: המשתמש יכול לערוך את הקובץ.</li>
     </ul>
 
     <h2>7. יצירת קשר</h2>
@@ -274,6 +286,7 @@
         <li><a href="/#help"><span class="en">Report a problem</span><span class="he">דיווח על בעיה</span></a></li>
         <li><a href="/#questions"><span class="en">Questions</span><span class="he">שאלות</span></a></li>
         <li><a href="mailto:kazakov100+reverseai@gmail.com"><span class="en">Contact</span><span class="he">יצירת קשר</span></a></li>
+        <li><a href="/manage"><span class="en">Cancel subscription</span><span class="he">ביטול מנוי</span></a></li>
       </ul></div>
     </div>
     <div class="fnote"><span>© 2026 Assaf Kazakov</span><span dir="ltr">Beta · Mac (Apple M1+, macOS 14+) · Windows 10/11 64-bit</span></div>

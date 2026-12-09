@@ -1,4 +1,7 @@
 {
   "cleanUrls": true,
-  "trailingSlash": false
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/manage", "destination": "https://sandbox.polar.sh/typeslipe/portal", "permanent": false }
+  ]
 }
