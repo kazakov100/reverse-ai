@@ -17,16 +17,24 @@ which opens the form straight away.
   finds, and:
   1. emails the buyer a receipt (only what was received and when; the notice time is the form's time);
   2. if the email and the key or order number match a purchase in Polar, decides with `api/_refund_rules.mjs`
-     (table `2026-12-09-v1`), refunds through Polar, revokes the subscription and emails the result;
+     (table `2026-12-09-v1`). Money due: refunds through Polar and revokes the subscription. No money due (a monthly
+     renewal, the period used up, a late notice): stops the renewal at period end (`PATCH` with
+     `cancel_at_period_end`), never revokes. Then emails the result;
   3. otherwise emails a confirmation link (`/withdraw-confirm#t=…`, an AES-GCM token sealed with `WITHDRAW_SECRET`,
      valid 7 days, no readable personal data). The page acts only when the buyer presses "Confirm withdrawal", which
      posts to `/api/v1/withdraw-confirm`; that finds the customer by email and settles as in step 2.
-- Never refunded or revoked automatically: late withdrawals, disputed orders, several running subscriptions,
-  sanctioned billing countries, anything the table doesn't cover. Those go to the owner as alerts.
-- The owner gets a copy of every result and an alert for every failure (`ACTION NEEDED` in the subject).
+- Both work without JavaScript: the form posts as an ordinary HTML form and gets an HTML receipt page back
+  (`api/_pages.mjs`); the confirm page then asks for the code pasted from the email (the token stays in the link's
+  fragment, which a page without JavaScript can't read, and never goes in a query string).
+- The owner gets a copy of every notice on arrival ("verified, settling", or "received, unverified (confirmation link
+  sent)" with the link's expiry to diarise), a copy of every result, and an alert for every failure (`ACTION NEEDED`
+  in the subject).
+- Never refunded or revoked automatically: disputed orders, several running subscriptions, sanctioned billing
+  countries, anything the table doesn't cover. Those go to the owner. Late notices go to the owner too, flagged.
+- Consent (the checkout checkbox) is read from the order, then the subscription, then the subscription's first order.
 
-Code: `api/_withdraw.mjs` (Polar calls, token, emails, rate limits), `api/v1/withdraw.mjs`, `api/v1/withdraw-confirm.mjs`,
-`withdraw-confirm.html`. Files starting with `_` in `api/` aren't served as functions.
+Code: `api/_withdraw.mjs` (Polar calls, token, emails, rate limits), `api/_pages.mjs` (the pages for browsers without
+JavaScript), `api/v1/withdraw.mjs`, `api/v1/withdraw-confirm.mjs`, `withdraw-confirm.html`. Files starting with `_` in `api/` aren't served as functions.
 
 ## Environment variables (Vercel)
 
@@ -50,15 +58,15 @@ Polar → Settings → Access Tokens (one token per environment). Least privileg
 | `license_keys:write` | withdraw: `POST /v1/license-keys/validate` (Polar has no read-only scope for validating) |
 | `benefits:read` | withdraw: `GET /v1/benefit-grants/` (which subscription granted the key) |
 | `customers:read` | withdraw-confirm: `GET /v1/customers/` (the customer by verified email) |
-| `subscriptions:write` | withdraw: `GET /v1/subscriptions/`, `GET /v1/subscriptions/{id}` and `DELETE /v1/subscriptions/{id}` (revoke) |
-| `orders:read` | withdraw: `GET /v1/orders/`, `GET /v1/orders/{id}` (order numbers) |
+| `subscriptions:write` | withdraw: `GET /v1/subscriptions/`, `GET /v1/subscriptions/{id}`, `DELETE /v1/subscriptions/{id}` (revoke) and `PATCH /v1/subscriptions/{id}` (cancel at period end) |
+| `orders:read` | withdraw: `GET /v1/orders/` (latest and first order), `GET /v1/orders/{id}` (order numbers) |
 | `disputes:read` | withdraw: `GET /v1/disputes/` (disputed orders go to the owner) |
 | `refunds:write` | withdraw: `POST /v1/refunds/` |
 
 ## Withdrawal emails
 
 `sheet/withdrawal-email.gs.txt` is the Apps Script side: the buyer's receipt, confirmation link and result, in English
-then Hebrew, plain text; your copy of every result; and alerts. It isn't installed: paste it into the script as its
+then Hebrew, plain text; your copy of every notice on arrival and of every result; and alerts. It isn't installed: paste it into the script as its
 header comment says, run `testWithdrawalEmails()`, then deploy a new version. It caps buyer emails at 60 a day and 6
 per address in 6 hours. The API retries each call once and alerts you when an email fails; if even that fails, the
 buyer still sees the receipt on screen.

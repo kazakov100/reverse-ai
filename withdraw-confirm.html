@@ -24,6 +24,10 @@
 .result p { margin: 0; font-size: 16px; }
 .result p + p { margin-top: 10px; }
 .result .title { font-weight: 600; color: var(--ink); }
+/* without JavaScript: paste the code from the email */
+.paste label { display: block; margin: 18px 0 0; font-size: 15px; font-weight: 600; color: var(--ink); }
+.paste .wd-hint { display: block; font-weight: 400; color: var(--muted); font-size: 14px; }
+.paste textarea { display: block; width: 100%; margin-top: 6px; padding: 10px 12px; border: 1px solid var(--line2); border-radius: 10px; background: var(--bg); color: var(--ink); font: 14px/1.4 var(--mono); direction: ltr; text-align: left; resize: vertical; overflow-wrap: anywhere; }
 </style>
 </head>
 <body>
@@ -47,9 +51,15 @@
     <h1>Confirm your withdrawal</h1>
     <p>You sent us a withdrawal declaration, and we emailed you this link to check that the email address is yours. Press the button to confirm. We then look up your purchase by this address, and email you the result.</p>
     <p>Your declaration still counts from the time you sent the form, not from now.</p>
-    <button class="btn go" type="button" data-confirm>Confirm withdrawal</button>
+    <button class="btn go" type="button" data-confirm hidden>Confirm withdrawal</button>
     <div class="result" data-lang="en" role="status" aria-live="polite"></div>
-    <noscript><p class="small">This page needs JavaScript. You can also withdraw by email: write to <a href="mailto:kazakov100+reverseai@gmail.com">kazakov100+reverseai@gmail.com</a> and say you withdraw.</p></noscript>
+    <noscript>
+      <form class="paste" method="post" action="/api/v1/withdraw-confirm">
+        <label for="code-en">Confirmation code <span class="wd-hint">Your browser runs no JavaScript, so this page can't read the link. Paste the confirmation code from the email here (the whole link works too).</span></label>
+        <textarea id="code-en" name="token" rows="5" required autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+        <button class="btn go" type="submit">Confirm withdrawal</button>
+      </form>
+    </noscript>
     <p class="small">Didn't send a declaration? Close this page: nothing happens unless you press the button.</p>
   </article>
 
@@ -57,9 +67,15 @@
     <h1>אישור ביטול העסקה</h1>
     <p>שלחתם לנו הודעת ביטול, ושלחנו לכם את הקישור הזה במייל כדי לוודא שכתובת המייל שלכם. לחצו על הכפתור כדי לאשר. אחר כך נאתר את הרכישה לפי הכתובת הזו ונשלח לכם את התוצאה במייל.</p>
     <p>ההודעה שלכם נחשבת מהמועד ששלחתם את הטופס, ולא מעכשיו.</p>
-    <button class="btn go" type="button" data-confirm>אישור ביטול העסקה</button>
+    <button class="btn go" type="button" data-confirm hidden>אישור ביטול העסקה</button>
     <div class="result" data-lang="he" role="status" aria-live="polite"></div>
-    <noscript><p class="small">העמוד צריך JavaScript. אפשר לבטל את העסקה גם במייל: כתבו ל-<a href="mailto:kazakov100+reverseai@gmail.com">kazakov100+reverseai@gmail.com</a> שאתם מבטלים את העסקה.</p></noscript>
+    <noscript>
+      <form class="paste" method="post" action="/api/v1/withdraw-confirm">
+        <label for="code-he">קוד אישור <span class="wd-hint">הדפדפן שלכם לא מריץ JavaScript, ולכן העמוד לא יכול לקרוא את הקישור. הדביקו כאן את קוד האישור מהמייל (אפשר גם את הקישור כולו).</span></label>
+        <textarea id="code-he" name="token" rows="5" required autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+        <button class="btn go" type="submit">אישור ביטול העסקה</button>
+      </form>
+    </noscript>
     <p class="small">לא שלחתם הודעת ביטול? סגרו את העמוד: שום דבר לא קורה בלי לחיצה על הכפתור.</p>
   </article>
 </main>
@@ -106,6 +122,8 @@
 <script>
 // The token sits in the address after #t=, so it never reaches a server log; only the button sends it,
 // as JSON to /api/v1/withdraw-confirm. Mail scanners that open the link don't press buttons.
+// Without JavaScript nothing can read the fragment, so the <noscript> form asks for the code pasted from the email
+// and posts it in the body (never in the address); the server answers with a page.
 (function () {
   var MAIL = 'kazakov100+reverseai@gmail.com';
   var mail = { a: 'mailto:' + MAIL, t: MAIL };
@@ -163,7 +181,8 @@
   function show(on) { each('[data-confirm]', function (b) { b.hidden = !on; }); }
   function busy(on) { each('[data-confirm]', function (b) { b.disabled = on; b.setAttribute('aria-busy', on ? 'true' : 'false'); }); }
 
-  if (!token) { show(false); render('incomplete'); return; }
+  if (!token) { render('incomplete'); return; }
+  show(true);
   Array.prototype.forEach.call(buttons, function (button) {
     button.addEventListener('click', function () {
       busy(true);

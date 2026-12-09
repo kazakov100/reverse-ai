@@ -80,8 +80,8 @@
       <section class="box" aria-labelledby="withdraw-en">
         <h2 id="withdraw-en">Withdraw, or end now</h2>
         <p>Within 14 days of your first payment, or of a yearly renewal, you can withdraw from the contract: we refund the price minus the days used, and your license ends. In Israel you can also end your subscription now, on any day, and get the unused part back.</p>
-        <p><button class="btn start" type="button" aria-controls="form-en" aria-expanded="false">Withdraw from contract here</button></p>
-        <form class="withdraw" id="form-en" method="post" data-lang="en" hidden>
+        <p data-start hidden><button class="btn start" type="button" aria-controls="form-en" aria-expanded="false">Withdraw from contract here</button></p>
+        <form class="withdraw" id="form-en" method="post" action="/api/v1/withdraw" data-lang="en">
           <label for="name-en">Your name</label>
           <input id="name-en" name="name" type="text" autocomplete="name" maxlength="100" required>
           <label for="email-en">Email address you bought with</label>
@@ -97,7 +97,6 @@
           <p class="small">Nothing is refunded or ended until we've matched your details to a purchase or you've confirmed your email address. Then your license ends.</p>
         </form>
         <div class="result" data-lang="en" role="status" aria-live="polite"></div>
-        <noscript><p class="small">This form needs JavaScript. You can also withdraw by email: write to <a href="mailto:kazakov100+reverseai@gmail.com">kazakov100+reverseai@gmail.com</a> and say you withdraw.</p></noscript>
       </section>
     </div>
 
@@ -119,8 +118,8 @@
       <section class="box" aria-labelledby="withdraw-he">
         <h2 id="withdraw-he">ביטול העסקה, או סיום עכשיו</h2>
         <p>בתוך 14 ימים מהתשלום הראשון על המנוי, או מחידוש שנתי, אפשר לבטל את העסקה: נחזיר את המחיר בניכוי החלק היחסי לימים שבהם השתמשתם, והרישיון מסתיים. בישראל אפשר גם לסיים את המנוי עכשיו, בכל יום, ולקבל בחזרה את החלק שלא נוצל.</p>
-        <p><button class="btn start" type="button" aria-controls="form-he" aria-expanded="false">ביטול העסקה כאן</button></p>
-        <form class="withdraw" id="form-he" method="post" data-lang="he" hidden>
+        <p data-start hidden><button class="btn start" type="button" aria-controls="form-he" aria-expanded="false">ביטול העסקה כאן</button></p>
+        <form class="withdraw" id="form-he" method="post" action="/api/v1/withdraw" data-lang="he">
           <label for="name-he">השם שלכם</label>
           <input id="name-he" name="name" type="text" autocomplete="name" maxlength="100" required>
           <label for="email-he">כתובת המייל שאיתה קניתם</label>
@@ -136,7 +135,6 @@
           <p class="small">שום דבר לא מוחזר ולא מסתיים עד שנתאים את הפרטים לרכישה או עד שתאשרו את כתובת המייל. אז הרישיון מסתיים.</p>
         </form>
         <div class="result" data-lang="he" role="status" aria-live="polite"></div>
-        <noscript><p class="small">הטופס צריך JavaScript. אפשר לבטל את העסקה גם במייל: כתבו ל-<a href="mailto:kazakov100+reverseai@gmail.com">kazakov100+reverseai@gmail.com</a> שאתם מבטלים את העסקה.</p></noscript>
       </section>
     </div>
 
@@ -185,8 +183,10 @@
 </script>
 <script>
 // The withdrawal form, in two steps: "Withdraw from contract here" opens it, "Confirm withdrawal" sends it.
-// It POSTs JSON to /api/v1/withdraw (never anything in the address). The server always accepts it and answers the
-// same way whatever it finds, so this page shows a receipt of what was sent and when, in both halves of the page.
+// Without JavaScript the form is simply there and posts as an ordinary form; the server answers with a receipt page.
+// With it, this script hides the form behind the first button and POSTs JSON to /api/v1/withdraw instead (never
+// anything in the address). The server always accepts it and answers the same way whatever it finds, so this page
+// shows a receipt of what was sent and when, in both halves of the page.
 (function () {
   var MAIL = 'kazakov100+reverseai@gmail.com';
   var mail = { a: 'mailto:' + MAIL, t: MAIL, ltr: true };
@@ -216,6 +216,10 @@
     // open now; move to the form after the browser's own jump to #withdraw, which would undo it
     open(false);
     window.addEventListener('load', function () { setTimeout(function () { open(true); }, 50); });
+  } else {
+    // the first step: the forms wait behind "Withdraw from contract here"
+    each('form.withdraw', function (f) { f.hidden = true; });
+    each('[data-start]', function (p) { p.hidden = false; });
   }
 
   var T = {

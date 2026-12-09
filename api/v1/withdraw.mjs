@@ -1,9 +1,12 @@
 // POST /api/v1/withdraw: the withdrawal form on /manage ("Withdraw from contract here", then "Confirm withdrawal").
-// Body: JSON {name, email, ref (license key or order number, optional), mode ('withdraw' | 'end_now')}.
+// Body: JSON {name, email, ref (license key or order number, optional), mode ('withdraw' | 'end_now')} from the
+// page's script, or the same fields as an ordinary form post (application/x-www-form-urlencoded) when the browser runs
+// no JavaScript; that one gets an HTML receipt page back instead of JSON.
 // Always accepted and acknowledged; the answer is the same whatever matched (see api/_withdraw.mjs for the flow).
 import {
-  reply, settings, matchReference, settle, report, alert, script, seal, linkFor, limiter, LINK_DAYS,
+  reply, settings, matchReference, settle, report, notice, script, seal, linkFor, limiter, LINK_DAYS,
 } from '../_withdraw.mjs';
+import { isFormPost, formFields, receiptPage, statusPage } from '../_pages.mjs';
 
 const MAX_BYTES = 2048;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -15,44 +18,58 @@ const MODES = new Set(['withdraw', 'end_now']);
 const limit = limiter(600_000, 6, 60);
 
 export async function POST(request) {
-  if (Number(request.headers.get('content-length') || 0) > MAX_BYTES) return reply(413, { status: 'invalid' });
+  const html = isFormPost(request);
+  const fail = (code, status) => (html ? statusPage(status) : reply(code, { status }));
+  if (Number(request.headers.get('content-length') || 0) > MAX_BYTES) return fail(413, 'invalid');
   const raw = await request.text();
-  if (Buffer.byteLength(raw) > MAX_BYTES) return reply(413, { status: 'invalid' });
-  const input = parse(raw);
-  if (!input) return reply(400, { status: 'invalid' });
-  if (!limit.allow(request)) return reply(429, { status: 'too_many' });
+  if (Buffer.byteLength(raw) > MAX_BYTES) return fail(413, 'invalid');
+  const input = html ? check(formFields(raw)) : parse(raw);
+  if (!input) return fail(400, 'invalid');
+  if (!limit.allow(request)) return fail(429, 'too_many');
 
   // the notice time is now, when the declaration arrives, whatever happens next
   const req = { ...input, noticeAt: new Date().toISOString() };
   const emailed = await script('receipt', req);
-  if (!emailed) await alert(req, 'receipt_failed', 'receipt email not sent');
-  await proceed(req, new URL(request.url).origin);
-  return reply(200, { status: 'received', receivedAt: req.noticeAt, submitted: input, emailed });
+  await proceed(req, new URL(request.url).origin, emailed);
+  const answer = { status: 'received', receivedAt: req.noticeAt, submitted: input, emailed };
+  return html ? receiptPage(answer) : reply(200, answer);
 }
 
-/** Verify and settle, or send the confirmation link, or hand it to the owner. Never throws. */
-async function proceed(req, origin) {
+/**
+ * Verify and settle, or send the confirmation link, or hand it to the owner; the owner gets a copy of the notice in
+ * every case (notice()). Never throws.
+ */
+async function proceed(req, origin, emailed) {
+  const failed = emailed ? {} : { failed: 'receipt email' };
   const cfg = settings();
-  if (!cfg.auto) return alert(req, 'manual', cfg.why);
+  if (!cfg.auto) return notice(req, 'manual', { reason: cfg.why, ...failed });
 
   let match = null, unreachable = false;
   if (req.ref) {
     try { match = await matchReference(cfg, req.email, req.ref); } catch { unreachable = true; }
   }
-  if (match) return report(req, await settle(cfg, req, match.customer, match.subscriptions));
+  if (match) {
+    await notice(req, 'verified', failed);
+    return report(req, await settle(cfg, req, match.customer, match.subscriptions));
+  }
 
   // no match, no reference, or Polar unreachable: prove the address first
-  if (unreachable) await alert(req, 'polar_unreachable', 'link_sent');
-  if (!cfg.secret) return alert(req, 'manual', 'no_link_secret');
+  const why = unreachable ? 'polar_unreachable' : req.ref ? 'no_match' : 'no_reference';
+  if (!cfg.secret) return notice(req, 'manual', { reason: 'no_link_secret', ...failed });
   const expires = new Date(Date.now() + LINK_DAYS * 86_400_000).toISOString();
   const sent = await script('link', { ...req, link: linkFor(origin, seal(req, cfg.secret)), expires });
-  if (!sent) await alert(req, 'manual', 'link_email_failed');
+  return notice(req, sent ? 'unverified' : 'manual', { reason: sent ? why : 'link_email_failed', expires, ...failed });
 }
 
-/** {name, email (lower case), ref, mode}, or null if anything is missing, unknown, too long or not plain text. */
+/** {name, email (lower case), ref, mode} from the script's JSON, or null if anything is wrong. */
 export function parse(raw) {
   let body;
   try { body = JSON.parse(raw); } catch { return null; }
+  return check(body);
+}
+
+/** The fields, checked: {name, email (lower case), ref, mode}, or null if anything is missing, unknown, too long or not plain text. */
+export function check(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
   if (Object.keys(body).some(k => !['name', 'email', 'ref', 'mode'].includes(k))) return null;
   const { name, email, ref = '', mode = 'withdraw' } = body;

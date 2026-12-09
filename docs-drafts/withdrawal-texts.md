@@ -10,30 +10,45 @@ Not live. This folder is in `.vercelignore`, so it never deploys. Nothing here h
   back". The button that sends it says **"Confirm withdrawal"**.
 - The moment it is sent: a **receipt** by email (and on screen) saying only what was received and when. The notice
   time is that moment, whatever happens next.
+- The form works with or without JavaScript (without it, the browser posts it normally and gets a receipt page back).
 - If the email and the key or order number match a purchase: refund through Polar, subscription revoked, a second email
   with the outcome and amount. If not, or with no key: an email with a confirmation link (valid 7 days); nothing is
-  refunded or ended until the buyer presses "Confirm" on that page. The notice time stays the form's time.
-- Not automated, sent to the owner: late notices, disputed orders, several running subscriptions, sanctioned billing
-  countries (refused, owner alerted), anything the table doesn't cover. The owner also gets a copy of every result.
+  refunded or ended until the buyer presses "Confirm" on that page (or, without JavaScript, pastes the code from the
+  email). The notice time stays the form's time.
+- **The owner gets a copy of every notice on arrival**: name, email, reference, choice and notice time, marked
+  "verified, settling" or "received, unverified (confirmation link sent)". An unverified copy also says "diarise: link
+  expires <date>; a notice in time counts even if never confirmed", so the owner follows up by hand on any link that
+  is never confirmed.
+- No money due (a monthly renewal, a period already used up, a late notice): the renewal is stopped at the end of the
+  period paid for (never revoked), and the result email says until when the license works, or that the renewal was
+  already stopped or the subscription had already ended.
+- Not automated, sent to the owner: disputed orders, several running subscriptions, sanctioned billing countries
+  (refused, owner alerted), anything the table doesn't cover. Late notices also go to the owner, flagged, after the
+  renewal is stopped. The owner gets a copy of every result.
 - Amount: the net amount actually paid (after discounts, before tax; Polar adds the matching tax back) ×
-  (1 − days used ÷ 30 or 365), days used capped at 14 for withdrawals. No consent ticked at checkout: full refund,
-  in every country. UK from 2027-01-01, and Brazil 7 / Argentina 10 / Mexico 7 / South Korea 7 days: full refund inside
-  those windows. Israel: withdrawal pro rata with no cancellation fee, or "end now" on any day of any paid period, pro
-  rata for the current period.
+  (1 − days used ÷ 30 or 365), days used capped at 14 for withdrawals. No consent ticked at checkout: full refund for a
+  withdrawal inside its window, in every country. Consent is read from the order, then the subscription, then the
+  subscription's first order (the original checkout). UK from 2027-01-01, and Brazil 7 / Argentina 10 / Mexico 7 /
+  South Korea 7 days (each plus the same one-day UTC margin): full refund inside those windows. Israel: withdrawal pro
+  rata with no cancellation fee (full without consent), or "end now" on any day of any paid period, pro rata for the
+  current period, always (consent or not).
 
 Points for the reviewer:
 
-1. **In time** means days 0 to 14 after the payment, plus all of UTC day 15 (a margin for time zones). Days are counted
-   in UTC from Polar's order date. A notice at 01:00 in Israel on day 16 (still day 15 in UTC) is in time.
+1. **In time** means days 0 to 14 after the payment, plus all of UTC day 15 (a margin for time zones); the local
+   full-refund windows (BR, AR, MX, KR) get the same margin. Days are counted in UTC from Polar's order date. A notice
+   at 01:00 in Israel on day 16 (still day 15 in UTC) is in time.
 2. **Receipt as a durable medium.** The receipt email goes out at once; if it fails, the page tells the buyer to keep
    the on-screen receipt (screenshot or print) and the owner is alerted. Is that enough?
 3. **Unverified notices.** A form whose details don't match still counts as a notice from its time, but nothing is
-   refunded until the address is confirmed. If the link expires unused, the owner is alerted and handles it by hand.
-4. **Israel, "end now" with no consent ticked** gets a full refund of the current period (the table's "consent not
-   true → full refund in every country" applied literally). Please confirm that is intended.
-5. **Outside Israel, "end now"** is treated as a withdrawal under the buyer's own rule (the form says so).
-6. **Renewals and consent.** Polar doesn't document whether checkout answers are copied to renewal orders; the code
-   also reads them from the subscription. If neither has them, the buyer gets a full refund.
+   refunded until the address is confirmed. Nothing alerts anyone when a link simply expires unused: instead the
+   owner's copy of the notice, sent on arrival, says "diarise: link expires <date>; a notice in time counts even if
+   never confirmed", and the owner follows it up by hand. (If the buyer opens an expired link and presses Confirm, the
+   owner is alerted as well.)
+4. **Outside Israel, "end now"** is treated as a withdrawal under the buyer's own rule (the form says so).
+5. **Renewals and consent.** Polar doesn't document whether checkout answers are copied to renewal orders, so the code
+   reads the order, then the subscription, then the subscription's first order. If none of them has an answer, the
+   buyer gets a full refund (for a withdrawal inside its window; never for Israel's "end now").
 
 ---
 
@@ -53,6 +68,8 @@ Proposed:
 > used until your notice, counted in calendar days (UTC) from the day of the payment. We charge no cancellation fee.
 > If the law of the country where you live gives you a longer period or a fuller refund, that right applies instead.
 > Polar pays refunds, with the matching tax, to the original payment method, and your subscription and license end.
+> If no refund is due (for example for a monthly renewal, or a notice after the 14 days), we still stop your
+> subscription from renewing, and your license works until the end of the period you paid for.
 >
 > **Buyers in Israel** can also end a subscription at any time, not only within 14 days: with the same form, choose
 > "End my subscription now and get the unused part back". We then refund the part of the current period you haven't
@@ -70,7 +87,8 @@ Proposed:
 > החידוש, והוא לא ביטול עסקה. מכיוון שביקשתם בדף התשלום שהרישיון יופעל מיד, נחזיר את המחיר ששילמתם בניכוי החלק היחסי
 > לימים שבהם השתמשתם עד ההודעה, בימים קלנדריים (לפי UTC) מיום התשלום. איננו גובים דמי ביטול. אם דין המדינה שבה אתם
 > מתגוררים מעניק לכם תקופה ארוכה יותר או החזר מלא יותר, הזכות הזו היא שתחול. Polar מבצעת את ההחזר, עם המס המתאים,
-> לאמצעי התשלום המקורי, והמנוי והרישיון מסתיימים.
+> לאמצעי התשלום המקורי, והמנוי והרישיון מסתיימים. אם לא מגיע החזר (למשל על חידוש חודשי, או בהודעה אחרי 14 הימים),
+> נעצור בכל זאת את חידוש המנוי, והרישיון יפעל עד סוף התקופה ששילמתם עליה.
 >
 > **קונים בישראל** יכולים גם לסיים מנוי בכל עת, ולא רק בתוך 14 ימים: באותו טופס, בחרו "לסיים את המנוי עכשיו ולקבל
 > בחזרה את החלק שלא נוצל". נחזיר את החלק של התקופה הנוכחית שלא נוצל, והמנוי והרישיון מסתיימים מיד. ביטול החידוש
@@ -113,11 +131,12 @@ Optional, both languages: the footer's "Cancel subscription" / "ביטול מנ�
 >   refund and end the subscription. **Polar's records of the order, refund and subscription are the master record.**
 > - It sends our Google Apps Script your name, email address, what you entered, the time of your notice and the outcome
 >   (order number, amount, country, the rule applied), and the script emails you a receipt and the result from our
->   Google account. We get a copy of every result, and an alert when something needs a person. **These emails stay in
->   our Gmail mailbox (Sent and Inbox)** <!-- owner/counsel: retention. Suggested: 13 months from the notice, longer
+>   Google account. We get a copy of every notice when it arrives and of every result, and an alert when something
+>   needs a person. **These emails stay in our Gmail mailbox (Sent and Inbox)** <!-- owner/counsel: retention. Suggested: 13 months from the notice, longer
 >   while a refund or chargeback is disputed; the Polar record is kept by Polar under its own policy. -->.
-> - If your details don't match a purchase, the email we send you holds a link to confirm your address. The link carries
->   your entries in encrypted form only; we don't store them anywhere else, and the link stops working after 7 days.
+> - If your details don't match a purchase, the email we send you holds a link to confirm your address (and the same
+>   code as text, for browsers without JavaScript). The link carries your entries in encrypted form only; we don't
+>   store them anywhere else, and the link stops working after 7 days.
 > - When an email fails, Google keeps a short error note in the script's execution log, which may include your email
 >   address <!-- owner/counsel: Google's execution-log retention; check in the Apps Script project -->.
 > - Like every request, the form's request appears in our host's request logs, which we can see for one hour
@@ -136,10 +155,11 @@ Optional, both languages: the footer's "Cancel subscription" / "ביטול מנ�
 >   הסכמתם בדף התשלום שהרישיון יופעל מיד. אחר כך הוא מבקש מ-Polar לבצע את ההחזר ולסיים את המנוי. **הרישומים של Polar
 >   על ההזמנה, ההחזר והמנוי הם הרישום הקובע.**
 > - הוא שולח ל-Google Apps Script שלנו את השם, כתובת המייל, מה שהזנתם, מועד ההודעה והתוצאה (מספר הזמנה, סכום, מדינה,
->   הכלל שהוחל), והסקריפט שולח לכם אישור קבלה ואת התוצאה מחשבון Google שלנו. אנחנו מקבלים עותק של כל תוצאה, והתראה
->   כשנדרש טיפול ידני. **המיילים האלה נשמרים בתיבת ה-Gmail שלנו (נשלחו ודואר נכנס)** <!-- owner/counsel: retention -->.
-> - אם הפרטים לא מתאימים לרכישה, המייל שנשלח לכם כולל קישור לאישור הכתובת. הקישור מכיל את מה שהזנתם בצורה מוצפנת בלבד;
->   איננו שומרים אותו בשום מקום אחר, והוא מפסיק לפעול אחרי 7 ימים.
+>   הכלל שהוחל), והסקריפט שולח לכם אישור קבלה ואת התוצאה מחשבון Google שלנו. אנחנו מקבלים עותק של כל הודעה כשהיא מגיעה
+>   ושל כל תוצאה, והתראה כשנדרש טיפול ידני. **המיילים האלה נשמרים בתיבת ה-Gmail שלנו (נשלחו ודואר נכנס)** <!-- owner/counsel: retention -->.
+> - אם הפרטים לא מתאימים לרכישה, המייל שנשלח לכם כולל קישור לאישור הכתובת (ואותו קוד גם כטקסט, לדפדפנים בלי
+>   JavaScript). הקישור מכיל את מה שהזנתם בצורה מוצפנת בלבד; איננו שומרים אותו בשום מקום אחר, והוא מפסיק לפעול אחרי 7
+>   ימים.
 > - כששליחת מייל נכשלת, Google שומרת הערת שגיאה קצרה ביומן ההרצות של הסקריפט, שעשויה לכלול את כתובת המייל שלכם.
 > - כמו כל בקשה, הבקשה של הטופס מופיעה ביומני הבקשות של החברה שמארחת את האתר, שאנחנו רואים במשך שעה אחת (סעיף 4ב).
 >   כמו בדיווחים, השרת שלנו הופך את כתובת ה-IP לקוד חד-כיווני שנשמר רק בזיכרון, כדי להגביל ניסיונות חוזרים (עד 6

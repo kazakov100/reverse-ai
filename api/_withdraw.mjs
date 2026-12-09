@@ -6,13 +6,17 @@
 // 2. Verify: email plus license key or order number against Polar (email case-insensitive). On a match: settle().
 // 3. No match, no key, or Polar unreachable: email a confirmation link (an AES-GCM token, 7 days). Opening it shows a
 //    Confirm button; its POST proves the address, then the customer is found by email in Polar and settle() runs.
-// 4. settle() decides with api/_refund_rules.mjs, refunds and revokes; then the buyer gets the result and the owner a
-//    copy. Never on an unverified request. Sanctioned countries, disputes, late or odd cases go to the owner.
+// 4. The owner gets a copy of every notice on arrival (notice()): "verified, settling", or "received, unverified
+//    (confirmation link sent)" with the link's expiry to diarise, or why it wasn't handled automatically.
+// 5. settle() decides with api/_refund_rules.mjs. Money due: refund and revoke. No money due (a monthly renewal, the
+//    period used up, a late notice): stop the renewal at period end instead, never revoke. Then the buyer gets the
+//    result and the owner a copy. Never on an unverified request. Sanctioned countries, disputes and odd cases go to
+//    the owner.
 // Answers are the same whatever matched, so the form can't be used to find out which emails or keys exist.
 // WITHDRAW_AUTO=off (the kill switch): acknowledge and alert the owner, but no lookups, refunds or revokes.
 // Nothing is logged or stored here. IP addresses are only hashed in memory, for the rate limits.
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
-import { decide, consentGiven, isSanctioned, countryCode, RULES_VERSION } from './_refund_rules.mjs';
+import { decide, consentGiven, consentAnswer, isSanctioned, countryCode, utcDay, daysBetween, RULES_VERSION, WINDOW_DAYS, GRACE_DAYS } from './_refund_rules.mjs';
 
 export const APIS = ['https://api.polar.sh', 'https://sandbox-api.polar.sh'];
 const VERSION = '2026-10';
@@ -156,12 +160,33 @@ async function latestOrder(cfg, subscriptionId, signal) {
   return mine.find(o => o.paid === true) ?? mine[0] ?? null;
 }
 
+/** The subscription's first order, from the original checkout (billing_reason subscription_create), or null. */
+async function firstOrder(cfg, subscriptionId, signal) {
+  const orders = await list(cfg, `/v1/orders/?${qs({ organization_id: cfg.org, subscription_id: subscriptionId, sorting: 'created_at', limit: '1' })}`, signal);
+  const first = orders.items[0];
+  return first?.subscription_id === subscriptionId && first.billing_reason === 'subscription_create' ? first : null;
+}
+
+/** Consent: the order, then the subscription, then (only when neither has an answer) the first order. */
+async function consentFor(cfg, order, sub, signal) {
+  if (consentAnswer(order) !== null || consentAnswer(sub) !== null || order?.billing_reason === 'subscription_create') {
+    return consentGiven(order, sub);
+  }
+  return consentGiven(order, sub, await firstOrder(cfg, sub.id, signal));
+}
+
+// no money is due for these, but the buyer asked to end the contract: the renewal is stopped at period end
+const STOP_RENEWAL = new Set(['monthly_renewal', 'nothing_to_refund', 'outside_window']);
+
 // subscriptions being settled right now in this instance: a double submit doesn't refund twice
 const busy = new Set();
 
 /**
  * Decide and act for a verified buyer. Never throws. Returns the result for the emails:
- *   outcome  refunded | partial (refund made, revoke failed) | refund_failed | not_eligible | already_done |
+ *   outcome  refunded | partial (refund made, revoke failed) | refund_failed |
+ *            renewal_stopped (no money due; the renewal is stopped, or already was: `until` says when the license
+ *            ends, `already` says it was already set) | renewal_failed (no money due; stopping the renewal failed) |
+ *            ended (the subscription has already ended) | not_eligible | already_done |
  *            manual (the owner decides) | blocked (sanctioned country: owner only) | in_progress (no email)
  */
 export async function settle(cfg, req, customer, subscriptions) {
@@ -172,13 +197,20 @@ export async function settle(cfg, req, customer, subscriptions) {
     const subs = subscriptions.filter(s => UUID.test(s?.id ?? ''));
     const live = subs.filter(s => !ended(s));
     if (live.length === 0) {
+      if (subs.length === 0) return { ...base, reason: 'no_active_subscription' };
       for (const s of subs.slice(0, 3)) {
         const o = await latestOrder(cfg, s.id, signal);
         if (o && (o.status === 'refunded' || o.status === 'partially_refunded' || o.refunded_amount > 0)) {
           return { ...base, outcome: 'already_done', reason: 'already_refunded', order: o.id, currency: o.currency ?? '', subscription: s.id };
         }
+        // ended with a payment so recent that money may be due (say the owner revoked it by hand): the owner decides
+        const paidDay = utcDay(o?.created_at), noticeDay = utcDay(req.noticeAt);
+        if (o?.paid === true && paidDay && noticeDay && daysBetween(paidDay, noticeDay) <= WINDOW_DAYS + GRACE_DAYS) {
+          return { ...base, reason: 'ended_recent_payment', order: o.id, currency: o.currency ?? '', subscription: s.id };
+        }
       }
-      return { ...base, reason: 'no_active_subscription' };
+      const last = subs[0];
+      return { ...base, outcome: 'ended', reason: 'subscription_ended', subscription: last.id, until: last.ended_at ?? last.ends_at ?? '' };
     }
     if (live.length > 1) return { ...base, reason: 'several_subscriptions' };
 
@@ -194,9 +226,11 @@ export async function settle(cfg, req, customer, subscriptions) {
 
     const count = sub.recurring_interval_count ?? 1;
     const interval = count === 1 ? sub.recurring_interval : `${count} ${sub.recurring_interval}`;
-    const d = decide({ order, interval, country, notice: req.noticeAt, consent: consentGiven(order, sub) });
+    const consent = await consentFor(cfg, order, sub, signal);
+    const d = decide({ order, interval, country, notice: req.noticeAt, consent });
     const decided = { ...info, rule: d.ruleId, basis: d.basis ?? '', daysUsed: d.daysUsed, reason: d.reason };
     if (d.reason === 'already_refunded') return { ...decided, outcome: 'already_done' };
+    if (!d.eligible && STOP_RENEWAL.has(d.reason)) return { ...decided, ...await stopRenewal(cfg, sub) };
     if (!d.eligible) return { ...decided, outcome: d.owner ? 'manual' : 'not_eligible' };
 
     if (busy.has(sub.id)) return { ...decided, outcome: 'in_progress' };
@@ -209,6 +243,21 @@ export async function settle(cfg, req, customer, subscriptions) {
   } catch {
     return { ...base, reason: 'polar_error' };
   }
+}
+
+/**
+ * No money due, but the buyer asked to end the contract: cancel at period end (PATCH, never a revoke), so the license
+ * runs to the end of the period paid for. Already set to cancel: say so. Never throws.
+ */
+async function stopRenewal(cfg, sub) {
+  const until = s => s?.ends_at || s?.current_period_end || '';
+  if (sub.cancel_at_period_end === true) return { outcome: 'renewal_stopped', already: true, until: until(sub) };
+  const res = await call(cfg, `/v1/subscriptions/${sub.id}`, AbortSignal.timeout(WRITE_MS), {
+    method: 'PATCH', body: JSON.stringify({ cancel_at_period_end: true }),
+  }).catch(() => null);
+  if (res?.ok) return { outcome: 'renewal_stopped', already: false, until: until(res.json) || until(sub) };
+  if (res?.status === 403 && res.json?.error === 'AlreadyCanceledSubscription') return { outcome: 'renewal_stopped', already: true, until: until(sub) };
+  return { outcome: 'renewal_failed', until: until(sub) };
 }
 
 async function refundAndRevoke(cfg, req, sub, order, d) {
@@ -272,6 +321,15 @@ export async function report(req, result) {
 
 /** The owner's alert for a request nobody acts on automatically. */
 export const alert = (req, outcome, reason, extra = {}) => script('alert', { ...req, outcome, reason, rulesVersion: RULES_VERSION, ...extra });
+
+/**
+ * The owner's copy of a notice on arrival (an alert-kind email): name, email, reference, choice and notice time, and
+ *   status  'verified' (matched; settling, the result follows) | 'unverified' (confirmation link sent; `expires` is
+ *           the date to diarise: a notice in time counts even if never confirmed) | 'manual' (not handled
+ *           automatically; `reason` says why).
+ * `failed` names an email to the buyer that didn't go out (the receipt).
+ */
+export const notice = (req, status, extra = {}) => script('alert', { ...req, outcome: 'notice', status, rulesVersion: RULES_VERSION, ...extra });
 
 // ---- rate limits, per instance
 
