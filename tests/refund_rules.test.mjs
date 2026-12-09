@@ -1,0 +1,185 @@
+// node --test tests/   (no dependencies; pure functions)
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  decide, ruleFor, consentGiven, daysBetween, utcDay, isSanctioned, RULES_VERSION, EU_EEA,
+} from '../api/_refund_rules.mjs';
+
+const PAID = '2026-12-01T10:00:00Z';
+// a paid first payment as Polar returns it (only the fields decide() reads): $2 a month
+const order = (over = {}) => ({
+  created_at: PAID, paid: true, status: 'paid', billing_reason: 'subscription_create',
+  net_amount: 200, refunded_amount: 0, refundable_amount: 200, ...over,
+});
+const yearly = (over = {}) => order({ net_amount: 1000, refundable_amount: 1000, ...over });
+const day = n => new Date(Date.parse('2026-12-01T12:00:00Z') + n * 86_400_000);
+const ask = (over = {}) => decide({ order: order(), interval: 'month', country: 'US', notice: day(0), consent: true, ...over });
+
+test('the table has a version', () => assert.equal(RULES_VERSION, '2026-12-09-v1'));
+
+test('R0 default: day 13 on $2 monthly = 113, on $10 yearly = 964, day 0 = full', () => {
+  assert.deepEqual(ask({ notice: day(13) }),
+    { eligible: true, amount: 113, basis: 'pro_rata', reason: 'in_time', ruleId: 'R0', daysUsed: 13, owner: false });
+  assert.equal(ask({ order: yearly(), interval: 'year', notice: day(13) }).amount, 964);
+  assert.equal(ask({ notice: '2026-12-01T23:59:59Z' }).amount, 200);
+});
+
+test('in time: day 14, and all of UTC day 15; day 16 is late and goes to the owner', () => {
+  assert.equal(ask({ notice: day(14) }).amount, 107);                       // 200 × 16/30
+  const d15 = ask({ notice: '2026-12-16T23:59:59Z' });
+  assert.equal(d15.eligible, true);
+  assert.equal(d15.daysUsed, 14);                                           // capped at 14
+  assert.equal(d15.amount, 107);
+  const d16 = ask({ notice: '2026-12-17T00:00:00Z' });
+  assert.deepEqual(d16, { eligible: false, amount: 0, basis: null, reason: 'outside_window', ruleId: 'R0', daysUsed: 16, owner: true });
+});
+
+test('the cap at 14 days used holds on a yearly plan too', () => {
+  assert.equal(ask({ order: yearly(), interval: 'year', notice: day(15) }).amount, 962);   // 1000 × 351/365
+});
+
+test('no consent (field missing, false or not exactly true): full refund, in every country', () => {
+  for (const country of ['US', 'DE', 'GB', 'IL', 'BR', null]) {
+    const d = ask({ notice: day(13), consent: false, country });
+    assert.equal(d.amount, 200, String(country));
+    assert.equal(d.basis, 'full_no_consent');
+  }
+});
+
+test('consentGiven: true only for a ticked box on the order, or on its subscription for renewals', () => {
+  assert.equal(consentGiven({ custom_field_data: { 'consent-monthly': true } }), true);
+  assert.equal(consentGiven({ custom_field_data: { 'consent-yearly': true } }), true);
+  assert.equal(consentGiven({ custom_field_data: {} }, { custom_field_data: { 'consent-yearly': true } }), true);
+  for (const v of [false, 'true', 1, null, undefined]) assert.equal(consentGiven({ custom_field_data: { 'consent-monthly': v } }), false, String(v));
+  assert.equal(consentGiven({ custom_field_data: null }), false);
+  assert.equal(consentGiven(undefined, undefined), false);
+});
+
+test('monthly renewals: nothing outside Israel; yearly renewals are covered', () => {
+  assert.deepEqual(ask({ order: order({ billing_reason: 'subscription_cycle' }), notice: day(2) }),
+    { eligible: false, amount: 0, basis: null, reason: 'monthly_renewal', ruleId: 'R0', daysUsed: null, owner: false });
+  assert.equal(ask({ order: yearly({ billing_reason: 'subscription_cycle' }), interval: 'year', notice: day(13) }).amount, 964);
+});
+
+test('R1 EU/EEA: 30 countries, same as R0', () => {
+  assert.equal(EU_EEA.length, 30);
+  for (const cc of ['DE', 'FR', 'GR', 'NO', 'IS', 'LI']) {
+    const d = ask({ country: cc, notice: day(13) });
+    assert.equal(d.ruleId, 'R1', cc);
+    assert.equal(d.amount, 113);
+  }
+  assert.equal(ask({ country: 'de', notice: day(13) }).ruleId, 'R1');
+  assert.equal(ask({ country: 'CH', notice: day(13) }).ruleId, 'R0');
+});
+
+test('R2 UK: before 2027-01-01 pro rata; from 2027-01-01 full, same window', () => {
+  const before = ask({ country: 'GB', order: order({ created_at: '2026-12-31T23:00:00Z' }), notice: '2027-01-13T09:00:00Z' });
+  assert.equal(before.ruleId, 'R2');
+  assert.equal(before.amount, 113);
+  const after = ask({ country: 'GB', order: order({ created_at: '2027-01-02T09:00:00Z' }), notice: '2027-01-12T09:00:00Z' });
+  assert.deepEqual(after, { eligible: true, amount: 200, basis: 'full_rule', reason: 'in_time', ruleId: 'R2-2027', daysUsed: 10, owner: false });
+  assert.equal(ask({ country: 'GB', order: yearly({ created_at: '2027-02-01T00:00:00Z', billing_reason: 'subscription_cycle' }),
+    interval: 'year', notice: '2027-02-14T00:00:00Z' }).amount, 1000);
+  assert.equal(ask({ country: 'GB', order: order({ created_at: '2027-01-02T09:00:00Z' }), notice: '2027-01-19T00:00:00Z' }).reason, 'outside_window');
+});
+
+test('R3a Israel: a withdrawal within 14 days is pro rata, no fee', () => {
+  const d = ask({ country: 'IL', notice: day(13) });
+  assert.deepEqual(d, { eligible: true, amount: 113, basis: 'pro_rata', reason: 'in_time', ruleId: 'R3a', daysUsed: 13, owner: false });
+  assert.equal(ask({ country: 'IL', notice: day(15) }).ruleId, 'R3a');      // day 15 still in time, 14 used
+  assert.equal(ask({ country: 'IL', notice: day(15) }).amount, 107);
+});
+
+test('R3b Israel: end now on day 200 of a yearly plan = 452 (no 14-day cap)', () => {
+  const d = ask({ country: 'IL', order: yearly(), interval: 'year', notice: day(200) });
+  assert.deepEqual(d, { eligible: true, amount: 452, basis: 'pro_rata', reason: 'end_now', ruleId: 'R3b', daysUsed: 200, owner: false });
+});
+
+test('R3b Israel: any paid period, any day; a monthly renewal too; nothing once the period is used up', () => {
+  const renewal = order({ billing_reason: 'subscription_cycle' });
+  assert.deepEqual(ask({ country: 'IL', order: renewal, notice: day(10) }),
+    { eligible: true, amount: 133, basis: 'pro_rata', reason: 'end_now', ruleId: 'R3b', daysUsed: 10, owner: false });
+  assert.equal(ask({ country: 'IL', notice: day(20) }).amount, 67);         // first payment, day 20: 200 × 10/30
+  assert.equal(ask({ country: 'IL', notice: day(30) }).reason, 'nothing_to_refund');
+  assert.equal(ask({ country: 'IL', notice: day(45) }).reason, 'nothing_to_refund');
+  assert.equal(ask({ country: 'IL', order: order({ billing_reason: 'subscription_update' }), notice: day(1) }).reason, 'not_covered');
+});
+
+test('R3b with no consent: full (the consent rule is applied literally)', () => {
+  const d = ask({ country: 'IL', order: yearly(), interval: 'year', notice: day(200), consent: false });
+  assert.equal(d.amount, 1000);
+  assert.equal(d.basis, 'full_no_consent');
+  assert.equal(d.ruleId, 'R3b');
+});
+
+test('R4 Brazil: day 6 and day 7 full, day 8 pro rata, day 16 late', () => {
+  assert.deepEqual(ask({ country: 'BR', notice: day(6) }),
+    { eligible: true, amount: 200, basis: 'full_local_window', reason: 'in_time', ruleId: 'R4-BR', daysUsed: 6, owner: false });
+  assert.equal(ask({ country: 'BR', notice: day(7) }).basis, 'full_local_window');
+  const d8 = ask({ country: 'BR', notice: day(8) });
+  assert.equal(d8.basis, 'pro_rata');
+  assert.equal(d8.amount, 147);                                             // 200 × 22/30
+  assert.equal(ask({ country: 'BR', notice: day(16) }).reason, 'outside_window');
+  assert.equal(ask({ country: 'BR', order: order({ billing_reason: 'subscription_cycle' }), notice: day(1) }).reason, 'monthly_renewal');
+});
+
+test('R4 Argentina 10, Mexico 7, South Korea 7', () => {
+  assert.equal(ask({ country: 'AR', notice: day(10) }).amount, 200);
+  assert.equal(ask({ country: 'AR', notice: day(11) }).amount, 127);        // 200 × 19/30
+  for (const cc of ['MX', 'KR']) {
+    assert.equal(ask({ country: cc, notice: day(7) }).amount, 200, cc);
+    assert.equal(ask({ country: cc, notice: day(8) }).basis, 'pro_rata', cc);
+    assert.equal(ask({ country: cc, notice: day(8) }).ruleId, `R4-${cc}`);
+  }
+  assert.equal(ask({ country: 'BR', order: yearly({ billing_reason: 'subscription_cycle' }), interval: 'year', notice: day(5) }).amount, 1000);
+});
+
+test('one refund per payment: an order with any refund is already refunded', () => {
+  for (const o of [order({ status: 'refunded', refunded_amount: 200 }), order({ status: 'partially_refunded', refunded_amount: 50 }), order({ refunded_amount: 1 })]) {
+    assert.equal(ask({ order: o, notice: day(1) }).reason, 'already_refunded');
+    assert.equal(ask({ order: o, notice: day(1), country: 'IL' }).reason, 'already_refunded');
+  }
+});
+
+test('not paid: no order, unpaid, pending, void, free, or no date', () => {
+  for (const o of [null, order({ paid: false }), order({ status: 'pending', paid: false }), order({ status: 'void' }),
+    order({ net_amount: 0 }), order({ net_amount: '200' }), order({ created_at: null })]) {
+    const d = ask({ order: o, notice: day(1) });
+    assert.equal(d.reason, 'not_paid', JSON.stringify(o));
+    assert.equal(d.eligible, false);
+    assert.equal(d.owner, false);
+  }
+});
+
+test('not covered goes to the owner: one-time purchases, plan changes, metered cycles, other intervals', () => {
+  for (const billing_reason of ['purchase', 'subscription_update', 'subscription_meter_cycle']) {
+    const d = ask({ order: order({ billing_reason }), notice: day(1) });
+    assert.equal(d.reason, 'not_covered');
+    assert.equal(d.owner, true);
+  }
+  for (const interval of ['week', 'day', '3 month', undefined]) assert.equal(ask({ interval, notice: day(1) }).reason, 'not_covered', String(interval));
+});
+
+test('the base is the net amount after discounts; never more than Polar says is refundable', () => {
+  assert.equal(ask({ order: order({ net_amount: 150, refundable_amount: 150 }), notice: day(0) }).amount, 150);
+  assert.equal(ask({ order: order({ refundable_amount: 100 }), notice: day(0) }).amount, 100);
+  assert.equal(ask({ order: order({ refundable_amount: 0 }), notice: day(0) }).reason, 'nothing_to_refund');
+});
+
+test('calendar days in UTC; a notice stamped before the payment (clock skew) is day 0', () => {
+  assert.equal(ask({ order: order({ created_at: '2026-12-01T23:30:00Z' }), notice: '2026-12-02T00:10:00Z' }).daysUsed, 1);
+  assert.equal(ask({ notice: '2026-11-30T23:59:00Z' }).amount, 200);
+  assert.equal(daysBetween('2026-12-31', '2027-01-14'), 14);
+  assert.equal(daysBetween('2027-02-20', '2027-03-06'), 14);
+  assert.equal(utcDay('2026-12-01T23:59:59-05:00'), '2026-12-02');
+  assert.equal(utcDay('nope'), null);
+});
+
+test('ruleFor and isSanctioned', () => {
+  assert.equal(ruleFor('IL', '2026-12-01').id, 'R3');
+  assert.equal(ruleFor(null, '2026-12-01').id, 'R0');
+  assert.equal(ruleFor('gb', '2027-01-01').id, 'R2-2027');
+  assert.equal(ruleFor('GB', '2026-12-31').id, 'R2');
+  for (const cc of ['IR', 'ru', 'KP', 'SY', 'CU', 'LB', 'IQ', 'BY']) assert.equal(isSanctioned(cc), true, cc);
+  for (const cc of ['IL', 'US', 'UA', '', null]) assert.equal(isSanctioned(cc), false, String(cc));
+});

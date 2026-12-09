@@ -5,6 +5,65 @@ Fixes Hebrew ⇄ English typed in the wrong keyboard. Free beta for Mac and Wind
 - Website: https://reverseai.vercel.app
 - Download (picks Mac or Windows): https://reverseai.vercel.app/get
 
-## Cancel link (/manage)
+## Manage page (/manage) and withdrawals
 
-`/manage` (the "Cancel subscription" links on the site) redirects to Polar's customer portal through `vercel.json`. It points to the **sandbox** portal (`https://sandbox.polar.sh/typeslipe/portal`); for production, change that one `destination` line to the live Polar portal.
+`/manage` is `manage.html`. Every page's footer has a "Withdraw from contract here" button to `/manage#withdraw`,
+which opens the form straight away.
+
+- **Cancel renewal** links to Polar's customer portal: the **sandbox** portal (`https://sandbox.polar.sh/typeslipe/portal`).
+  At go-live, switch the two links in `manage.html` (marked `GO-LIVE`).
+- **Withdraw, or end now** is a form (name, email, license key or order number optional, and "withdraw" or "end now",
+  the latter for Israel). It posts to `/api/v1/withdraw`, which always answers the same way ("received") whatever it
+  finds, and:
+  1. emails the buyer a receipt (only what was received and when; the notice time is the form's time);
+  2. if the email and the key or order number match a purchase in Polar, decides with `api/_refund_rules.mjs`
+     (table `2026-12-09-v1`), refunds through Polar, revokes the subscription and emails the result;
+  3. otherwise emails a confirmation link (`/withdraw-confirm#t=…`, an AES-GCM token sealed with `WITHDRAW_SECRET`,
+     valid 7 days, no readable personal data). The page acts only when the buyer presses "Confirm withdrawal", which
+     posts to `/api/v1/withdraw-confirm`; that finds the customer by email and settles as in step 2.
+- Never refunded or revoked automatically: late withdrawals, disputed orders, several running subscriptions,
+  sanctioned billing countries, anything the table doesn't cover. Those go to the owner as alerts.
+- The owner gets a copy of every result and an alert for every failure (`ACTION NEEDED` in the subject).
+
+Code: `api/_withdraw.mjs` (Polar calls, token, emails, rate limits), `api/v1/withdraw.mjs`, `api/v1/withdraw-confirm.mjs`,
+`withdraw-confirm.html`. Files starting with `_` in `api/` aren't served as functions.
+
+## Environment variables (Vercel)
+
+| Name | Used by | Value |
+| --- | --- | --- |
+| `POLAR_TOKEN` | `api/license/claim.mjs`, withdrawals | A Polar organization access token (secret). Sandbox and production tokens are separate. |
+| `POLAR_API` | same | `https://sandbox-api.polar.sh` for the sandbox; unset means production (`https://api.polar.sh`). Anything else turns withdrawals off (handled by hand). |
+| `POLAR_ORG` | withdrawals | The Polar organization ID: `db561dff-6044-4121-a7a4-c012b264a0a6` (sandbox, from the app's `Resources/config.json` → `polar.organization_id`). Change it with the token at go-live. Missing or malformed: withdrawals are handled by hand. |
+| `WITHDRAW_SECRET` | withdrawals | At least 32 random characters (secret), for the confirmation links, e.g. `openssl rand -base64 48`. Changing it voids links already sent. Missing: no links, the owner is alerted instead. |
+| `WITHDRAW_AUTO` | withdrawals | Kill switch. `off` (or `false`, `0`, `no`): every declaration is still received, acknowledged and sent to the owner, but nothing is refunded or revoked. Unset means on. |
+| `REPORT_SCRIPT_URL`, `REPORT_SECRET` | `api/report.mjs`, withdrawals | The Apps Script web app and its secret (`sheet/Code.gs`). Withdrawals need the snippet below installed. |
+
+### Scopes for `POLAR_TOKEN`
+
+Polar → Settings → Access Tokens (one token per environment). Least privilege, from each endpoint's API reference:
+
+| Scope | For |
+| --- | --- |
+| `checkouts:read` | claim: `GET /v1/checkouts/{id}` |
+| `customer_sessions:write` | claim: `POST /v1/customer-sessions/` |
+| `license_keys:write` | withdraw: `POST /v1/license-keys/validate` (Polar has no read-only scope for validating) |
+| `benefits:read` | withdraw: `GET /v1/benefit-grants/` (which subscription granted the key) |
+| `customers:read` | withdraw-confirm: `GET /v1/customers/` (the customer by verified email) |
+| `subscriptions:write` | withdraw: `GET /v1/subscriptions/`, `GET /v1/subscriptions/{id}` and `DELETE /v1/subscriptions/{id}` (revoke) |
+| `orders:read` | withdraw: `GET /v1/orders/`, `GET /v1/orders/{id}` (order numbers) |
+| `disputes:read` | withdraw: `GET /v1/disputes/` (disputed orders go to the owner) |
+| `refunds:write` | withdraw: `POST /v1/refunds/` |
+
+## Withdrawal emails
+
+`sheet/withdrawal-email.gs.txt` is the Apps Script side: the buyer's receipt, confirmation link and result, in English
+then Hebrew, plain text; your copy of every result; and alerts. It isn't installed: paste it into the script as its
+header comment says, run `testWithdrawalEmails()`, then deploy a new version. It caps buyer emails at 60 a day and 6
+per address in 6 hours. The API retries each call once and alerts you when an email fails; if even that fails, the
+buyer still sees the receipt on screen.
+
+## Tests
+
+`node --test` (no dependencies; Polar and the Apps Script are faked). `tests/refund_rules.test.mjs` covers the rules
+table, `tests/withdraw.test.mjs` the form, the link and the confirm step.

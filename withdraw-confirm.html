@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confirm your withdrawal · Harfio</title>
+<meta name="description" content="Confirm your Harfio withdrawal.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='7.5' fill='%232b59ff'/%3E%3Cpath d='M8 11h11.5m0 0-3-3m3 3-3 3M20 17.5H8.5m0 0 3-3m-3 3 3 3' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+/* Opening this page does nothing by itself (mail scanners open links): only the button acts. */
+[hidden] { display: none !important; }
+.doc a.btn { color: var(--bg); text-decoration: none; }
+.go { margin: 22px 0 8px; white-space: normal; height: auto; min-height: 46px; padding: 10px 20px; line-height: 1.3; }
+.go[disabled] { opacity: .55; cursor: progress; }
+.result { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line2); border-radius: 10px; background: var(--bg); }
+.result:empty { display: none; }
+.result.ok { border-color: var(--ok); }
+.result.warn { border-color: var(--accent); }
+.result p { margin: 0; font-size: 16px; }
+.result p + p { margin-top: 10px; }
+.result .title { font-weight: 600; color: var(--ink); }
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <div class="wrap">
+    <a class="brand" href="/"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7.5" fill="var(--accent)"/><path d="M8 11h11.5m0 0-3-3m3 3-3 3M20 17.5H8.5m0 0 3-3m-3 3 3 3" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Harfio</span><span class="tag">Beta</span></a>
+    <nav aria-label="Sections">
+      <a href="/#how"><span class="en">How it works</span><span class="he">איך זה עובד</span></a>
+      <a href="/#accuracy"><span class="en">Accuracy</span><span class="he">דיוק</span></a>
+      <a href="/#privacy"><span class="en">Privacy</span><span class="he">פרטיות</span></a>
+      <a href="/#help"><span class="en">Help</span><span class="he">עזרה</span></a>
+    </nav>
+    <button class="langbtn" id="lang" type="button"><span class="en">עברית</span><span class="he">English</span></button>
+    <a class="btn sm" href="/#install"><span class="en">Download</span><span class="he">הורדה</span></a>
+  </div>
+</div>
+
+<main class="doc">
+  <article class="en" lang="en" dir="ltr">
+    <h1>Confirm your withdrawal</h1>
+    <p>You sent us a withdrawal declaration, and we emailed you this link to check that the email address is yours. Press the button to confirm. We then look up your purchase by this address, and email you the result.</p>
+    <p>Your declaration still counts from the time you sent the form, not from now.</p>
+    <button class="btn go" type="button" data-confirm>Confirm withdrawal</button>
+    <div class="result" data-lang="en" role="status" aria-live="polite"></div>
+    <noscript><p class="small">This page needs JavaScript. You can also withdraw by email: write to <a href="mailto:kazakov100+reverseai@gmail.com">kazakov100+reverseai@gmail.com</a> and say you withdraw.</p></noscript>
+    <p class="small">Didn't send a declaration? Close this page: nothing happens unless you press the button.</p>
+  </article>
+
+  <article class="he" lang="he" dir="rtl">
+    <h1>אישור ביטול העסקה</h1>
+    <p>שלחתם לנו הודעת ביטול, ושלחנו לכם את הקישור הזה במייל כדי לוודא שכתובת המייל שלכם. לחצו על הכפתור כדי לאשר. אחר כך נאתר את הרכישה לפי הכתובת הזו ונשלח לכם את התוצאה במייל.</p>
+    <p>ההודעה שלכם נחשבת מהמועד ששלחתם את הטופס, ולא מעכשיו.</p>
+    <button class="btn go" type="button" data-confirm>אישור ביטול העסקה</button>
+    <div class="result" data-lang="he" role="status" aria-live="polite"></div>
+    <noscript><p class="small">העמוד צריך JavaScript. אפשר לבטל את העסקה גם במייל: כתבו ל-<a href="mailto:kazakov100+reverseai@gmail.com">kazakov100+reverseai@gmail.com</a> שאתם מבטלים את העסקה.</p></noscript>
+    <p class="small">לא שלחתם הודעת ביטול? סגרו את העמוד: שום דבר לא קורה בלי לחיצה על הכפתור.</p>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div>
+        <a class="brand" href="/"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7.5" fill="var(--accent)"/><path d="M8 11h11.5m0 0-3-3m3 3-3 3M20 17.5H8.5m0 0 3-3m-3 3 3 3" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Harfio</span></a>
+        <p class="small" style="max-width:300px;margin-top:14px"><span class="en">Fixes text typed on the wrong keyboard, as you type. Made in Israel.</span><span class="he">מתקן טקסט שהוקלד במקלדת הלא נכונה, תוך כדי הקלדה. נוצר בישראל.</span></p>
+      </div>
+      <div><h4><span class="en">Product</span><span class="he">המוצר</span></h4><ul>
+        <li><a href="/#how"><span class="en">How it works</span><span class="he">איך זה עובד</span></a></li>
+        <li><a href="/#accuracy"><span class="en">Accuracy</span><span class="he">דיוק</span></a></li>
+        <li><a href="/#languages"><span class="en">Languages</span><span class="he">שפות</span></a></li>
+        <li><a href="/#install"><span class="en">Install</span><span class="he">התקנה</span></a></li>
+      </ul></div>
+      <div><h4><span class="en">Trust</span><span class="he">אמון</span></h4><ul>
+        <li><a href="/privacy"><span class="en">Privacy Policy</span><span class="he">מדיניות פרטיות</span></a></li>
+        <li><a href="/terms"><span class="en">Terms of Use</span><span class="he">תנאי שימוש</span></a></li>
+        <li><a href="/it"><span class="en">For IT teams</span><span class="he">לצוותי IT</span></a></li>
+      </ul></div>
+      <div><h4><span class="en">Help</span><span class="he">עזרה</span></h4><ul>
+        <li><a href="/#help"><span class="en">Report a problem</span><span class="he">דיווח על בעיה</span></a></li>
+        <li><a href="/#questions"><span class="en">Questions</span><span class="he">שאלות</span></a></li>
+        <li><a href="mailto:kazakov100+reverseai@gmail.com"><span class="en">Contact</span><span class="he">יצירת קשר</span></a></li>
+        <li><a href="/manage"><span class="en">Cancel subscription</span><span class="he">ביטול מנוי</span></a></li>
+      </ul></div>
+    </div>
+    <div class="fwithdraw"><a class="btn sm ghost" href="/manage#withdraw"><span class="en">Withdraw from contract here</span><span class="he">ביטול העסקה כאן</span></a></div>
+    <div class="fnote"><span>© 2026 Assaf Kazakov</span><span dir="ltr">Beta · Mac (Apple M1+, macOS 14+) · Windows 10/11 64-bit</span></div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  function setLang(l) { root.lang = l; root.dir = l === 'he' ? 'rtl' : 'ltr'; try { localStorage.setItem('lang', l); } catch (e) {} }
+  var saved = null; try { saved = localStorage.getItem('lang'); } catch (e) {}
+  setLang(saved === 'he' ? 'he' : 'en');
+  document.getElementById('lang').onclick = function () { setLang(root.lang === 'he' ? 'en' : 'he'); };
+})();
+</script>
+<script>
+// The token sits in the address after #t=, so it never reaches a server log; only the button sends it,
+// as JSON to /api/v1/withdraw-confirm. Mail scanners that open the link don't press buttons.
+(function () {
+  var MAIL = 'kazakov100+reverseai@gmail.com';
+  var mail = { a: 'mailto:' + MAIL, t: MAIL };
+  var form = { a: '/manage#withdraw', en: 'send the form again', he: 'שלחו את הטופס שוב' };
+  var match = /^#t=([A-Za-z0-9_-]+)$/.exec(location.hash);
+  var token = match ? match[1] : '';
+
+  function each(selector, f) { Array.prototype.forEach.call(document.querySelectorAll(selector), f); }
+
+  var T = {
+    en: {
+      confirmed: { tone: 'ok', title: 'Thank you, confirmed.', lines: [['We\'re processing your withdrawal now and will email you the result. Please keep that email.']] },
+      expired: { tone: 'warn', title: 'This link has expired.', lines: [['Links work for 7 days. We\'ve passed your declaration on, and will handle it by hand and write to you. You don\'t need to do anything; your declaration still counts from when you sent it.']] },
+      incomplete: { tone: 'warn', title: 'This link is incomplete.', lines: [['Open the link from the email again (the whole link, including what follows #t=), or ', form, '.']] },
+      invalid: { tone: 'warn', title: 'This link doesn\'t work.', lines: [['Open the link from the email again (the whole link), or ', form, '.']] },
+      retry: { tone: 'warn', title: 'We couldn\'t finish just now.', lines: [['Please press the button again in a few minutes; the link still works. Your declaration still counts from when you sent it.']] },
+      too_many: { tone: 'warn', title: 'Too many tries.', lines: [['Please wait 10 minutes and try again, or write to ', mail, ' and say you withdraw.']] },
+      error: { tone: 'warn', title: 'Your confirmation didn\'t reach us.', lines: [['Please try again in a moment, or write to ', mail, ' and say you withdraw.']] },
+    },
+    he: {
+      confirmed: { tone: 'ok', title: 'תודה, אושר.', lines: [['אנחנו מטפלים עכשיו בביטול העסקה ונשלח לכם את התוצאה במייל. שמרו את המייל הזה.']] },
+      expired: { tone: 'warn', title: 'תוקף הקישור פג.', lines: [['הקישורים תקפים 7 ימים. העברנו את ההודעה שלכם לטיפול ידני, ונכתוב לכם. אין צורך לעשות דבר; ההודעה שלכם נחשבת מהמועד ששלחתם אותה.']] },
+      incomplete: { tone: 'warn', title: 'הקישור חסר.', lines: [['פתחו שוב את הקישור מהמייל (את כולו, כולל מה שאחרי ‎#t=‎), או ', form, '.']] },
+      invalid: { tone: 'warn', title: 'הקישור לא תקין.', lines: [['פתחו שוב את הקישור מהמייל (את כולו), או ', form, '.']] },
+      retry: { tone: 'warn', title: 'לא הצלחנו לסיים כרגע.', lines: [['לחצו שוב על הכפתור בעוד כמה דקות; הקישור עדיין תקף. ההודעה שלכם נחשבת מהמועד ששלחתם אותה.']] },
+      too_many: { tone: 'warn', title: 'יותר מדי ניסיונות.', lines: [['חכו 10 דקות ונסו שוב, או כתבו ל-', mail, ' שאתם מבטלים את העסקה.']] },
+      error: { tone: 'warn', title: 'האישור שלכם לא הגיע אלינו.', lines: [['נסו שוב בעוד רגע, או כתבו ל-', mail, ' שאתם מבטלים את העסקה.']] },
+    },
+  };
+  T.en.unavailable = T.en.error; T.he.unavailable = T.he.error;
+
+  function render(status) {
+    each('.result', function (box) {
+      var lang = box.getAttribute('data-lang'), m = T[lang][status] || T[lang].error;
+      box.textContent = '';
+      box.className = 'result ' + m.tone;
+      var title = document.createElement('p');
+      title.className = 'title'; title.textContent = m.title;
+      box.appendChild(title);
+      m.lines.forEach(function (parts) {
+        var p = document.createElement('p');
+        parts.forEach(function (part) {
+          if (typeof part === 'string') { p.appendChild(document.createTextNode(part)); return; }
+          var a = document.createElement('a');
+          a.href = part.a; a.textContent = part.t || part[lang];
+          if (part === mail) a.dir = 'ltr';
+          p.appendChild(a);
+        });
+        box.appendChild(p);
+      });
+    });
+  }
+
+  var buttons = document.querySelectorAll('[data-confirm]');
+  function show(on) { each('[data-confirm]', function (b) { b.hidden = !on; }); }
+  function busy(on) { each('[data-confirm]', function (b) { b.disabled = on; b.setAttribute('aria-busy', on ? 'true' : 'false'); }); }
+
+  if (!token) { show(false); render('incomplete'); return; }
+  Array.prototype.forEach.call(buttons, function (button) {
+    button.addEventListener('click', function () {
+      busy(true);
+      fetch('/api/v1/withdraw-confirm', {
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token: token }),
+        cache: 'no-store', credentials: 'omit',
+      })
+        .then(function (res) { return res.json().catch(function () { return {}; }); })
+        .catch(function () { return { status: 'error' }; })
+        .then(function (r) {
+          busy(false);
+          var status = r && r.status || 'error';
+          if (status === 'confirmed' || status === 'expired' || status === 'invalid') show(false);
+          render(status);
+        });
+    });
+  });
+})();
+</script>
+</body>
+</html>

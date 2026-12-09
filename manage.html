@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manage your subscription · Harfio</title>
+<meta name="description" content="Cancel your Harfio renewal, or withdraw from the contract here.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='7.5' fill='%232b59ff'/%3E%3Cpath d='M8 11h11.5m0 0-3-3m3 3-3 3M20 17.5H8.5m0 0 3-3m-3 3 3 3' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+/* two choices side by side; the withdrawal form in two steps; the on-screen receipt */
+[hidden] { display: none !important; }
+.doc a.btn { color: var(--bg); text-decoration: none; }
+.doc a.btn.ghost { color: var(--ink); }
+.intro { margin: 0 0 8px; }
+.choices { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin: 28px 0 8px; align-items: start; }
+.choices .box { margin: 0; }
+.choices .box h2 { margin: 0 0 8px; }
+.choices .box p { font-size: 16px; }
+@media (max-width: 680px) { .choices { grid-template-columns: minmax(0, 1fr); } }
+.start { width: 100%; white-space: normal; height: auto; min-height: 46px; padding: 10px 16px; line-height: 1.3; }
+.withdraw label, .withdraw legend { display: block; margin: 14px 0 0; font-size: 15px; font-weight: 600; color: var(--ink); padding: 0; }
+.withdraw .wd-hint { display: block; font-weight: 400; color: var(--muted); font-size: 14px; }
+.withdraw input[type=text], .withdraw input[type=email] { display: block; width: 100%; height: 44px; margin-top: 6px; padding: 0 12px; border: 1px solid var(--line2); border-radius: 10px; background: var(--bg); color: var(--ink); font: 16px var(--sans); }
+.withdraw input.mono { font-family: var(--mono); font-size: 15px; direction: ltr; text-align: left; }
+.withdraw input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.withdraw fieldset { border: 0; margin: 8px 0 0; padding: 0; }
+.withdraw .opt { display: flex; gap: 10px; align-items: flex-start; margin: 10px 0 0; font-weight: 400; font-size: 15.5px; color: var(--ink2); }
+.withdraw .opt input { margin-top: 5px; flex: none; accent-color: var(--accent); }
+.withdraw .go { margin-top: 18px; width: 100%; white-space: normal; height: auto; min-height: 46px; padding: 10px 16px; line-height: 1.3; }
+.withdraw .go[disabled] { opacity: .55; cursor: progress; }
+.withdraw .small { margin: 10px 0 0; }
+.result { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line2); border-radius: 10px; background: var(--bg); }
+.result:empty { display: none; }
+.result.ok { border-color: var(--ok); }
+.result.warn { border-color: var(--accent); }
+.result p { margin: 0; font-size: 15.5px; }
+.result p + p, .result dl + p, .result p + dl { margin-top: 10px; }
+.result .title { font-weight: 600; color: var(--ink); }
+.result dl { display: block; margin: 10px 0 0; font-size: 15px; }
+.result dt { padding: 9px 0 0; border-bottom: 0; }
+.result dd { padding: 2px 0 9px; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <div class="wrap">
+    <a class="brand" href="/"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7.5" fill="var(--accent)"/><path d="M8 11h11.5m0 0-3-3m3 3-3 3M20 17.5H8.5m0 0 3-3m-3 3 3 3" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Harfio</span><span class="tag">Beta</span></a>
+    <nav aria-label="Sections">
+      <a href="/#how"><span class="en">How it works</span><span class="he">איך זה עובד</span></a>
+      <a href="/#accuracy"><span class="en">Accuracy</span><span class="he">דיוק</span></a>
+      <a href="/#privacy"><span class="en">Privacy</span><span class="he">פרטיות</span></a>
+      <a href="/#help"><span class="en">Help</span><span class="he">עזרה</span></a>
+    </nav>
+    <button class="langbtn" id="lang" type="button"><span class="en">עברית</span><span class="he">English</span></button>
+    <a class="btn sm" href="/#install"><span class="en">Download</span><span class="he">הורדה</span></a>
+  </div>
+</div>
+
+<main class="doc">
+  <span id="withdraw"></span>
+  <article class="en" lang="en" dir="ltr">
+    <h1>Manage your subscription</h1>
+    <p class="intro">Two different things: stop the next renewal, or withdraw from the contract (and, in Israel, end it now) and get money back.</p>
+
+    <div class="choices">
+      <section class="box" aria-labelledby="cancel-en">
+        <h2 id="cancel-en">Cancel renewal</h2>
+        <p>Stops the next charge. Your subscription then ends on the last day of the period you paid for, and Polar's portal shows that date. No refund. You do this in Polar's customer portal, with the email address you bought with.</p>
+        <p><strong>Buying from Israel?</strong> Instead of waiting for that date, you can end your subscription now and get the unused part back: use the withdrawal form on this page.</p>
+        <!-- PORTAL (sandbox). GO-LIVE: switch both portal links on this page to the live portal, https://polar.sh/typeslipe/portal -->
+        <p><a class="btn ghost" data-portal href="https://sandbox.polar.sh/typeslipe/portal">Open Polar's portal</a></p>
+      </section>
+
+      <section class="box" aria-labelledby="withdraw-en">
+        <h2 id="withdraw-en">Withdraw, or end now</h2>
+        <p>Within 14 days of your first payment, or of a yearly renewal, you can withdraw from the contract: we refund the price minus the days used, and your license ends. In Israel you can also end your subscription now, on any day, and get the unused part back.</p>
+        <p><button class="btn start" type="button" aria-controls="form-en" aria-expanded="false">Withdraw from contract here</button></p>
+        <form class="withdraw" id="form-en" method="post" data-lang="en" hidden>
+          <label for="name-en">Your name</label>
+          <input id="name-en" name="name" type="text" autocomplete="name" maxlength="100" required>
+          <label for="email-en">Email address you bought with</label>
+          <input id="email-en" name="email" type="email" autocomplete="email" maxlength="254" required>
+          <label for="ref-en">License key or order number <span class="wd-hint">Optional. With it we can usually act at once; without it we first email you a link to confirm your address.</span></label>
+          <input id="ref-en" class="mono" name="ref" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64">
+          <fieldset>
+            <legend>What would you like?</legend>
+            <label class="opt"><input type="radio" name="mode" value="withdraw" checked> <span>Withdraw from the contract</span></label>
+            <label class="opt"><input type="radio" name="mode" value="end_now"> <span>End my subscription now and get the unused part back <span class="wd-hint">For buyers in Israel. Elsewhere we treat it as a withdrawal.</span></span></label>
+          </fieldset>
+          <button class="btn go" type="submit">Confirm withdrawal</button>
+          <p class="small">Nothing is refunded or ended until we've matched your details to a purchase or you've confirmed your email address. Then your license ends.</p>
+        </form>
+        <div class="result" data-lang="en" role="status" aria-live="polite"></div>
+        <noscript><p class="small">This form needs JavaScript. You can also withdraw by email: write to <a href="mailto:kazakov100+reverseai@gmail.com">kazakov100+reverseai@gmail.com</a> and say you withdraw.</p></noscript>
+      </section>
+    </div>
+
+    <p class="small">Prefer email? Write to <a href="mailto:kazakov100+reverseai@gmail.com">kazakov100+reverseai@gmail.com</a> and say you withdraw, or that you want to end your subscription now. The details are in our <a href="/terms">Terms of Use</a>.</p>
+  </article>
+
+  <article class="he" lang="he" dir="rtl">
+    <h1>ניהול המנוי</h1>
+    <p class="intro">שני דברים שונים: לעצור את החידוש הבא, או לבטל את העסקה (ובישראל גם לסיים את המנוי עכשיו) ולקבל כסף בחזרה.</p>
+
+    <div class="choices">
+      <section class="box" aria-labelledby="cancel-he">
+        <h2 id="cancel-he">ביטול החידוש</h2>
+        <p>עוצר את החיוב הבא. המנוי מסתיים אז ביום האחרון של התקופה ששולמה, והתאריך מופיע בפורטל של Polar. אין החזר. עושים את זה בפורטל הלקוחות של Polar, עם כתובת המייל שאיתה קניתם.</p>
+        <p><strong>קניתם מישראל?</strong> במקום לחכות לתאריך הזה, אפשר לסיים את המנוי עכשיו ולקבל בחזרה את החלק שלא נוצל: השתמשו בטופס ביטול העסקה בעמוד הזה.</p>
+        <p><a class="btn ghost" data-portal href="https://sandbox.polar.sh/typeslipe/portal">לפורטל הלקוחות של Polar</a></p>
+      </section>
+
+      <section class="box" aria-labelledby="withdraw-he">
+        <h2 id="withdraw-he">ביטול העסקה, או סיום עכשיו</h2>
+        <p>בתוך 14 ימים מהתשלום הראשון על המנוי, או מחידוש שנתי, אפשר לבטל את העסקה: נחזיר את המחיר בניכוי החלק היחסי לימים שבהם השתמשתם, והרישיון מסתיים. בישראל אפשר גם לסיים את המנוי עכשיו, בכל יום, ולקבל בחזרה את החלק שלא נוצל.</p>
+        <p><button class="btn start" type="button" aria-controls="form-he" aria-expanded="false">ביטול העסקה כאן</button></p>
+        <form class="withdraw" id="form-he" method="post" data-lang="he" hidden>
+          <label for="name-he">השם שלכם</label>
+          <input id="name-he" name="name" type="text" autocomplete="name" maxlength="100" required>
+          <label for="email-he">כתובת המייל שאיתה קניתם</label>
+          <input id="email-he" name="email" type="email" autocomplete="email" maxlength="254" dir="ltr" required>
+          <label for="ref-he">מפתח רישיון או מספר הזמנה <span class="wd-hint">לא חובה. איתו בדרך כלל אפשר לטפל מיד; בלעדיו נשלח לכם קודם קישור במייל כדי לאשר את הכתובת.</span></label>
+          <input id="ref-he" class="mono" name="ref" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64">
+          <fieldset>
+            <legend>מה תרצו לעשות?</legend>
+            <label class="opt"><input type="radio" name="mode" value="withdraw" checked> <span>לבטל את העסקה</span></label>
+            <label class="opt"><input type="radio" name="mode" value="end_now"> <span>לסיים את המנוי עכשיו ולקבל בחזרה את החלק שלא נוצל <span class="wd-hint">לקונים בישראל. מחוץ לישראל נטפל בבקשה כבביטול עסקה.</span></span></label>
+          </fieldset>
+          <button class="btn go" type="submit">אישור ביטול העסקה</button>
+          <p class="small">שום דבר לא מוחזר ולא מסתיים עד שנתאים את הפרטים לרכישה או עד שתאשרו את כתובת המייל. אז הרישיון מסתיים.</p>
+        </form>
+        <div class="result" data-lang="he" role="status" aria-live="polite"></div>
+        <noscript><p class="small">הטופס צריך JavaScript. אפשר לבטל את העסקה גם במייל: כתבו ל-<a href="mailto:kazakov100+reverseai@gmail.com">kazakov100+reverseai@gmail.com</a> שאתם מבטלים את העסקה.</p></noscript>
+      </section>
+    </div>
+
+    <p class="small">מעדיפים במייל? כתבו ל-<a href="mailto:kazakov100+reverseai@gmail.com">kazakov100+reverseai@gmail.com</a> שאתם מבטלים את העסקה, או שאתם רוצים לסיים את המנוי עכשיו. הפרטים המלאים ב<a href="/terms">תנאי השימוש</a>.</p>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div>
+        <a class="brand" href="/"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7.5" fill="var(--accent)"/><path d="M8 11h11.5m0 0-3-3m3 3-3 3M20 17.5H8.5m0 0 3-3m-3 3 3 3" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Harfio</span></a>
+        <p class="small" style="max-width:300px;margin-top:14px"><span class="en">Fixes text typed on the wrong keyboard, as you type. Made in Israel.</span><span class="he">מתקן טקסט שהוקלד במקלדת הלא נכונה, תוך כדי הקלדה. נוצר בישראל.</span></p>
+      </div>
+      <div><h4><span class="en">Product</span><span class="he">המוצר</span></h4><ul>
+        <li><a href="/#how"><span class="en">How it works</span><span class="he">איך זה עובד</span></a></li>
+        <li><a href="/#accuracy"><span class="en">Accuracy</span><span class="he">דיוק</span></a></li>
+        <li><a href="/#languages"><span class="en">Languages</span><span class="he">שפות</span></a></li>
+        <li><a href="/#install"><span class="en">Install</span><span class="he">התקנה</span></a></li>
+      </ul></div>
+      <div><h4><span class="en">Trust</span><span class="he">אמון</span></h4><ul>
+        <li><a href="/privacy"><span class="en">Privacy Policy</span><span class="he">מדיניות פרטיות</span></a></li>
+        <li><a href="/terms"><span class="en">Terms of Use</span><span class="he">תנאי שימוש</span></a></li>
+        <li><a href="/it"><span class="en">For IT teams</span><span class="he">לצוותי IT</span></a></li>
+      </ul></div>
+      <div><h4><span class="en">Help</span><span class="he">עזרה</span></h4><ul>
+        <li><a href="/#help"><span class="en">Report a problem</span><span class="he">דיווח על בעיה</span></a></li>
+        <li><a href="/#questions"><span class="en">Questions</span><span class="he">שאלות</span></a></li>
+        <li><a href="mailto:kazakov100+reverseai@gmail.com"><span class="en">Contact</span><span class="he">יצירת קשר</span></a></li>
+        <li><a href="/manage"><span class="en">Cancel subscription</span><span class="he">ביטול מנוי</span></a></li>
+      </ul></div>
+    </div>
+    <div class="fwithdraw"><a class="btn sm ghost" href="/manage#withdraw"><span class="en">Withdraw from contract here</span><span class="he">ביטול העסקה כאן</span></a></div>
+    <div class="fnote"><span>© 2026 Assaf Kazakov</span><span dir="ltr">Beta · Mac (Apple M1+, macOS 14+) · Windows 10/11 64-bit</span></div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  function setLang(l) { root.lang = l; root.dir = l === 'he' ? 'rtl' : 'ltr'; try { localStorage.setItem('lang', l); } catch (e) {} }
+  var saved = null; try { saved = localStorage.getItem('lang'); } catch (e) {}
+  setLang(saved === 'he' ? 'he' : 'en');
+  document.getElementById('lang').onclick = function () { setLang(root.lang === 'he' ? 'en' : 'he'); };
+})();
+</script>
+<script>
+// The withdrawal form, in two steps: "Withdraw from contract here" opens it, "Confirm withdrawal" sends it.
+// It POSTs JSON to /api/v1/withdraw (never anything in the address). The server always accepts it and answers the
+// same way whatever it finds, so this page shows a receipt of what was sent and when, in both halves of the page.
+(function () {
+  var MAIL = 'kazakov100+reverseai@gmail.com';
+  var mail = { a: 'mailto:' + MAIL, t: MAIL, ltr: true };
+
+  function each(selector, f) { Array.prototype.forEach.call(document.querySelectorAll(selector), f); }
+  function when(iso, lang) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return iso || '';
+    try {
+      var utc = new Intl.DateTimeFormat(lang === 'he' ? 'he-IL' : 'en-GB', { dateStyle: 'long', timeStyle: 'medium', timeZone: 'UTC' }).format(d) + ' UTC';
+      var local = new Intl.DateTimeFormat(lang === 'he' ? 'he-IL' : 'en-GB', { dateStyle: 'long', timeStyle: 'short' }).format(d);
+      return utc + (lang === 'he' ? ' (אצלכם: ' : ' (your time: ') + local + ')';
+    } catch (e) { return iso; }
+  }
+
+  function open(focus) {
+    each('form.withdraw', function (f) { f.hidden = false; });
+    each('button.start', function (b) { b.setAttribute('aria-expanded', 'true'); b.parentNode.hidden = true; });
+    if (focus) {
+      var visible = document.querySelector('article[lang="' + document.documentElement.lang + '"] form.withdraw');
+      if (visible) { visible.scrollIntoView({ block: 'center' }); visible.elements.name.focus({ preventScroll: true }); }
+    }
+  }
+  each('button.start', function (b) { b.addEventListener('click', function () { open(true); }); });
+  window.addEventListener('hashchange', function () { if (location.hash === '#withdraw') open(true); });
+  if (location.hash === '#withdraw') {
+    // open now; move to the form after the browser's own jump to #withdraw, which would undo it
+    open(false);
+    window.addEventListener('load', function () { setTimeout(function () { open(true); }, 50); });
+  }
+
+  var T = {
+    en: {
+      mode: { withdraw: 'Withdraw from the contract', end_now: 'End my subscription now and get the unused part back (buyers in Israel)' },
+      received: function (r, s) {
+        return { tone: 'ok', title: 'We received your declaration.', facts: [
+          ['Received', when(r.receivedAt, 'en')], ['Name', s.name], ['Email', s.email],
+          ['License key or order number', s.ref || 'not given'], ['Request', T.en.mode[s.mode] || s.mode]],
+          lines: [
+            r.emailed ? ['We\'ve emailed this receipt to ' + s.email + '.']
+              : ['We couldn\'t email you this receipt, so please keep this page as your receipt (take a screenshot or print it).'],
+            ['What happens next: if your details match a purchase, we process it and email you the result. If not, or if you gave no key or order number, we first email you a link to confirm your address. Either way, the time above is the time of your notice.']] };
+      },
+      invalid: { tone: 'warn', title: 'Please check the form.', lines: [['Fill in your name and email address. A license key or order number is optional, with letters, digits and dashes only.']] },
+      too_many: { tone: 'warn', title: 'Too many tries.', lines: [['Please wait 10 minutes and try again, or write to ', mail, ' and say you withdraw.']] },
+      error: { tone: 'warn', title: 'Your declaration didn\'t reach us.', lines: [['Please try again in a moment, or write to ', mail, ' and say you withdraw. An email works just as well.']] },
+    },
+    he: {
+      mode: { withdraw: 'ביטול העסקה', end_now: 'לסיים את המנוי עכשיו ולקבל בחזרה את החלק שלא נוצל (לקונים בישראל)' },
+      received: function (r, s) {
+        return { tone: 'ok', title: 'קיבלנו את ההודעה שלכם.', facts: [
+          ['התקבלה', when(r.receivedAt, 'he')], ['שם', s.name], ['מייל', s.email],
+          ['מפתח רישיון או מספר הזמנה', s.ref || 'לא צוין'], ['הבקשה', T.he.mode[s.mode] || s.mode]],
+          lines: [
+            r.emailed ? ['שלחנו את האישור הזה במייל ל-' + s.email + '.']
+              : ['לא הצלחנו לשלוח לכם את האישור במייל, לכן שמרו את העמוד הזה כאישור (צלמו מסך או הדפיסו אותו).'],
+            ['מה הלאה: אם הפרטים מתאימים לרכישה, נטפל בבקשה ונשלח לכם את התוצאה במייל. אם לא, או אם לא ציינתם מפתח או מספר הזמנה, נשלח לכם קודם קישור במייל כדי לאשר את הכתובת. בכל מקרה, המועד שלמעלה הוא מועד ההודעה שלכם.']] };
+      },
+      invalid: { tone: 'warn', title: 'בדקו את הטופס.', lines: [['מלאו שם וכתובת מייל. מפתח רישיון או מספר הזמנה אינם חובה, ויש בהם רק אותיות באנגלית, ספרות ומקפים.']] },
+      too_many: { tone: 'warn', title: 'יותר מדי ניסיונות.', lines: [['חכו 10 דקות ונסו שוב, או כתבו ל-', mail, ' שאתם מבטלים את העסקה.']] },
+      error: { tone: 'warn', title: 'ההודעה שלכם לא הגיעה אלינו.', lines: [['נסו שוב בעוד רגע, או כתבו ל-', mail, ' שאתם מבטלים את העסקה. גם מייל תקף.']] },
+    },
+  };
+
+  function paragraph(parts) {
+    var p = document.createElement('p');
+    parts.forEach(function (part) {
+      if (typeof part === 'string') { p.appendChild(document.createTextNode(part)); return; }
+      var a = document.createElement('a');
+      a.href = part.a; a.textContent = part.t;
+      if (part.ltr) a.dir = 'ltr';
+      p.appendChild(a);
+    });
+    return p;
+  }
+
+  function render(status, r, sent) {
+    each('.result', function (box) {
+      var t = T[box.getAttribute('data-lang')];
+      var m = status === 'received' ? t.received(r, sent) : (t[status] || t.error);
+      box.textContent = '';
+      box.className = 'result ' + m.tone;
+      var title = document.createElement('p');
+      title.className = 'title'; title.textContent = m.title;
+      box.appendChild(title);
+      if (m.facts) {
+        var dl = document.createElement('dl');
+        m.facts.forEach(function (f) {
+          var dt = document.createElement('dt'), dd = document.createElement('dd');
+          dt.textContent = f[0]; dd.textContent = f[1];
+          dl.appendChild(dt); dl.appendChild(dd);
+        });
+        box.appendChild(dl);
+      }
+      m.lines.forEach(function (parts) { box.appendChild(paragraph(parts)); });
+    });
+  }
+
+  function busy(on) { each('form.withdraw .go', function (b) { b.disabled = on; b.setAttribute('aria-busy', on ? 'true' : 'false'); }); }
+
+  each('form.withdraw', function (form) {
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var mode = form.querySelector('input[name=mode]:checked');
+      var sent = { name: form.elements.name.value.trim(), email: form.elements.email.value.trim(), ref: form.elements.ref.value.trim(), mode: mode ? mode.value : 'withdraw' };
+      if (!sent.name || !sent.email) { render('invalid'); return; }
+      busy(true);
+      fetch('/api/v1/withdraw', {
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(sent),
+        cache: 'no-store', credentials: 'omit',
+      })
+        .then(function (res) {
+          return res.json().catch(function () { return null; }).then(function (body) {
+            if (body && body.status === 'received') return body;
+            return { status: res.status === 429 ? 'too_many' : res.status === 400 ? 'invalid' : 'error' };
+          });
+        })
+        .catch(function () { return { status: 'error' }; })
+        .then(function (r) {
+          busy(false);
+          render(r.status, r, r.submitted || sent);
+          if (r.status === 'received') each('form.withdraw', function (f) { f.hidden = true; });
+        });
+    });
+  });
+})();
+</script>
+</body>
+</html>

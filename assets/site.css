@@ -271,6 +271,10 @@ footer { border-top: 1px solid var(--line); padding: 56px 0 40px; font-size: 15p
 .fgrid a { text-decoration: none; }
 .fgrid a:hover { text-decoration: underline; }
 .fnote { margin-top: 48px; padding-top: 22px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 14px; }
+/* the withdrawal button: in every page's footer, a button rather than a plain link */
+.fwithdraw { margin-top: 40px; }
+.fwithdraw + .fnote { margin-top: 28px; }
+footer .fwithdraw .btn { color: var(--ink); text-decoration: none; }
 @media (max-width: 760px) { .fgrid { grid-template-columns: 1fr 1fr; } .fgrid > div:first-child { grid-column: 1 / -1; } }
 
 /* ---- document pages (privacy, terms, IT) */
