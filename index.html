@@ -13,8 +13,12 @@
 <meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='7.5' fill='%232b59ff'/%3E%3Cpath d='M8 11h11.5m0 0-3-3m3 3-3 3M20 17.5H8.5m0 0 3-3m-3 3 3 3' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/assets/site.css">
+<!-- without JavaScript the switch is the label for #lang-he (see assets/site.css), not the button; here, not in site.css, because only these apply with scripts off -->
+<noscript><style>#lang { display: none; } .nav .wrap > noscript { display: contents; }</style></noscript>
 </head>
 <body>
+<!-- the language switch without JavaScript: the label in the nav ticks it; see assets/site.css -->
+<input type="checkbox" id="lang-he" class="lang-he" aria-label="Hebrew · עברית">
 
 <div class="nav">
   <div class="wrap">
@@ -26,6 +30,7 @@
       <a href="#help"><span class="en">Help</span><span class="he">עזרה</span></a>
     </nav>
     <button class="langbtn" id="lang" type="button"><span class="en">עברית</span><span class="he">English</span></button>
+    <noscript><label class="langbtn" for="lang-he"><span class="en">עברית</span><span class="he">English</span></label></noscript>
     <a class="btn sm" href="#install"><span class="en">Download</span><span class="he">הורדה</span></a>
   </div>
 </div>
@@ -374,6 +379,8 @@
     root.lang = l; root.dir = l === 'he' ? 'rtl' : 'ltr';
     try { localStorage.setItem('lang', l); } catch (e) {}
   }
+  // the no-JavaScript switch (#lang-he) stays unchecked and hidden: this script decides
+  var nojs = document.getElementById('lang-he'); if (nojs) { nojs.checked = false; nojs.hidden = true; }
   var saved = null;
   try { saved = localStorage.getItem('lang'); } catch (e) {}
   setLang(saved === 'he' ? 'he' : 'en');

@@ -1,7 +1,11 @@
-# Withdrawals: proposed wording (draft for the legal reviewer)
+# Withdrawals: wording (approved by the legal reviewer; applied 2026-12-09)
 
-Not live. This folder is in `.vercelignore`, so it never deploys. Nothing here has been applied to the texts of
-`terms.html`, `thanks.html` or `privacy.html` (their footers did get the "Withdraw from contract here" button).
+**Applied 2026-12-09**, as written below, in English and Hebrew: `terms.html` §2 "Cancelling and refunds" (section 1),
+the "14-day right to withdraw" lines in `thanks.html` (section 2), and `privacy.html` §4e/§4ה (the new "Withdrawing"
+paragraph) and §6 (the new item) (section 3). Still open, kept as visible placeholders that `scripts/site-guard.sh` (app
+repo) blocks a deploy on: the Gmail retention period in privacy §4e/§4ה ("[email retention: 13 months from the
+notice?]" / "[מיילים: תקופת השמירה, 13 חודשים מההודעה?]") and the postal address in terms. Not applied: the optional
+footer rename in section 2. This folder is in `.vercelignore`, so it never deploys.
 
 ## How it works now (rules table `2026-12-09-v1`)
 

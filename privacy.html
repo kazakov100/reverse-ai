@@ -9,8 +9,12 @@
 <meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='7.5' fill='%232b59ff'/%3E%3Cpath d='M8 11h11.5m0 0-3-3m3 3-3 3M20 17.5H8.5m0 0 3-3m-3 3 3 3' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/assets/site.css">
+<!-- without JavaScript the switch is the label for #lang-he (see assets/site.css), not the button; here, not in site.css, because only these apply with scripts off -->
+<noscript><style>#lang { display: none; } .nav .wrap > noscript { display: contents; }</style></noscript>
 </head>
 <body>
+<!-- the language switch without JavaScript: the label in the nav ticks it; see assets/site.css -->
+<input type="checkbox" id="lang-he" class="lang-he" aria-label="Hebrew · עברית">
 
 <div class="nav">
   <div class="wrap">
@@ -22,6 +26,7 @@
       <a href="/#help"><span class="en">Help</span><span class="he">עזרה</span></a>
     </nav>
     <button class="langbtn" id="lang" type="button"><span class="en">עברית</span><span class="he">English</span></button>
+    <noscript><label class="langbtn" for="lang-he"><span class="en">עברית</span><span class="he">English</span></label></noscript>
     <a class="btn sm" href="/#install"><span class="en">Download</span><span class="he">הורדה</span></a>
   </div>
 </div>
@@ -86,6 +91,15 @@
     <p><strong>Buying.</strong> Harfio is sold by Polar Software, Inc. (USA, "Polar", polar.sh), our reseller and the merchant of record: Polar is the seller, takes the payment, handles VAT and sales tax, issues invoices and processes refunds. The checkout page is Polar's, and what you give there (such as your name, email address, billing address and card details) is handled by Polar and its payment processors under Polar's own privacy policy. Polar lets us see what a seller needs: your name and email address, your country, what you bought and when, and the amounts. It never shows us your card details. We use this only to answer you, to sort out problems with a purchase and to keep our accounts. <!-- owner/counsel to confirm retention -->Polar keeps its own records under its own policy. The records we can see in Polar (name, email address, country, what you bought and when, and the amounts) are kept as long as tax and accounting law requires (in Israel, 7 years).</p>
     <p><strong>The thank-you page.</strong> After you pay, Polar sends you to our page <code>reverseai.vercel.app/thanks</code> with the checkout's ID in its address. The page asks our server for your license key; our server asks Polar for it with that ID and passes it on to your browser. Our code stores neither the key nor the ID. Like every request, the page's requests, and the ID in their address, appear in our host's request logs: the request logs we can see in Vercel are kept for one hour (section 4b). As with reports, our server turns your IP address into a one-way code kept only in memory, to limit repeated requests (at most 30 a minute from one address).</p>
     <p><strong>Activating and checking.</strong> When you activate a key (from the thank-you page or the app's menu), the app sends Polar's API (<code>api.polar.sh</code>) the key, our account ID at Polar and a label that names only the platform ("Harfio for Mac" or "Harfio for Windows"); Polar answers with an activation ID. After that, once a day, a paid copy sends the key and its activation ID to Polar to check that the license is still valid, and it sends them once more if you remove the license from that computer. These requests send nothing about your typing, your computer or how you use the app. Like any web request, these show your IP address to Polar, which handles it under its own privacy policy. The check runs only in paid copies and doesn't depend on "Check for updates automatically". If Polar can't be reached for 30 days, the app returns to the free mode until the next successful check.</p>
+    <p><strong>Withdrawing.</strong> If you use the withdrawal form (the "Withdraw from contract here" button), your browser sends our server your name, email address, the license key or order number if you give one, and your choice (withdraw, or end now), in the body of the request (never in its address). We use them only to handle your withdrawal:</p>
+    <ul>
+      <li>Our server looks them up in Polar, our reseller, to find your purchase: the order, the subscription, the amount paid, the billing country and whether you consented at checkout to the license starting at once. It then asks Polar to refund and end the subscription. <strong>Polar's records of the order, refund and subscription are the master record.</strong></li>
+      <li>It sends our Google Apps Script your name, email address, what you entered, the time of your notice and the outcome (order number, amount, country, the rule applied), and the script emails you a receipt and the result from our Google account. We get a copy of every notice when it arrives and of every result, and an alert when something needs a person. <strong>These emails stay in our Gmail mailbox (Sent and Inbox)</strong> [email retention: 13 months from the notice?].<!-- owner/counsel: retention. Suggested: 13 months from the notice, longer while a refund or chargeback is disputed; the Polar record is kept by Polar under its own policy. The bracket starts with "email" so scripts/site-guard.sh blocks a deploy until it's filled in. --></li>
+      <li>If your details don't match a purchase, the email we send you holds a link to confirm your address (and the same code as text, for browsers without JavaScript). The link carries your entries in encrypted form only; we don't store them anywhere else, and the link stops working after 7 days.</li>
+      <li>When an email fails, Google keeps a short error note in the script's execution log, which may include your email address<!-- owner/counsel: Google's execution-log retention; check in the Apps Script project -->.</li>
+      <li>Like every request, the form's request appears in our host's request logs, which we can see for one hour (section 4b). As with reports, our server turns your IP address into a one-way code kept only in memory, to limit repeated tries (at most 6 in 10 minutes from one address).</li>
+    </ul>
+    <p>Our code stores nothing else.</p>
 
     <h3>f. Usage counts (only if you agree)</h3>
     <p>After Harfio's first fix, a small window asks once whether you'd like to share usage counts; closing it counts as no. Nothing is counted until you say yes. If you agree, the app sends our server one request for each finished day, at most one an hour; if your computer was offline, it catches up on up to 3 earlier days, and older days are dropped unsent. A request holds the day; how many lines Harfio followed, fixes it made by itself and from the bubble, bubbles it showed and you declined, fixes you undid and reports you sent; the Harfio and system versions and the platform (Mac or Windows); your keyboard languages; two settings (automatic fixes and Smart mode); your test group (section 4g); whether you're on the trial, free or licensed; and a random usage ID. Never what you type, app names or websites. The window's "See exactly what is sent" link shows the exact request. If we change what is sent or why, sending stops and the app asks again.</p>
@@ -105,6 +119,7 @@
       <li>Reports you send: your choice to send them, to fix and improve the app and, if you give your email address, to answer you.</li>
       <li>Usage counts: your consent, which you can withdraw at any time from the app's menu ("Share usage counts").</li>
       <li>Buying, activating and checking a license, and the thank-you page: to perform our contract with you (the license you bought). Polar handles the payment under its own terms and privacy policy.</li>
+      <li>Withdrawing or ending a subscription with our form, and the emails about it: to meet our legal obligations under consumer-protection law (the right to withdraw and, in Israel, to end a subscription at any time), and to perform our contract with you. Keeping the emails afterwards: our legitimate interest in being able to show what you asked and what we did, should a refund or chargeback be disputed.</li>
       <li>The permissions on your computer: your consent, which you can withdraw at any time in your system settings.</li>
     </ul>
 
@@ -192,6 +207,15 @@
     <p><strong>קנייה.</strong> את Harfio מוכרת Polar Software, Inc. (ארה"ב, "Polar", ‏polar.sh), המשווקת שלנו וה-merchant of record: Polar היא המוכרת, והיא גובה את התשלום, מטפלת במע"מ ובמסי מכירה, מנפיקה חשבוניות ומבצעת החזרים. דף התשלום הוא של Polar, ומה שמוסרים בו (כמו שם, כתובת מייל, כתובת לחיוב ופרטי כרטיס) מטופל על ידי Polar וחברות הסליקה שלה לפי מדיניות הפרטיות של Polar. Polar מאפשרת לנו לראות את מה שמוכר צריך: שם וכתובת מייל, מדינה, מה קניתם ומתי, והסכומים. היא אף פעם לא מציגה לנו את פרטי הכרטיס. אנחנו משתמשים בזה רק כדי לענות לכם, לטפל בבעיות ברכישה ולנהל את החשבונות שלנו. <!-- owner/counsel to confirm retention -->Polar שומרת את הרשומות שלה לפי המדיניות שלה. הרשומות שאנחנו רואים ב-Polar (שם, כתובת מייל, מדינה, מה קניתם ומתי, והסכומים) נשמרות כל עוד דיני המס והחשבונאות מחייבים (בישראל, 7 שנים).</p>
     <p><strong>עמוד התודה.</strong> אחרי התשלום, Polar מעבירה אתכם לעמוד שלנו <code>reverseai.vercel.app/thanks</code>, עם מזהה הרכישה (checkout) בכתובת העמוד. העמוד מבקש מהשרת שלנו את מפתח הרישיון; השרת מבקש אותו מ-Polar לפי המזהה הזה ומעביר אותו לדפדפן שלכם. הקוד שלנו לא שומר את המפתח ולא את המזהה. כמו כל בקשה, הבקשות של העמוד, והמזהה שבכתובת שלהן, מופיעים ביומני הבקשות של החברה שמארחת את האתר: יומני הבקשות שאנחנו רואים ב-Vercel נשמרים שעה אחת (סעיף 4ב). כמו בדיווחים, השרת שלנו הופך את כתובת ה-IP לקוד חד-כיווני שנשמר רק בזיכרון, כדי להגביל בקשות חוזרות (עד 30 בדקה מכתובת אחת).</p>
     <p><strong>הפעלה ובדיקה.</strong> כשמפעילים מפתח (מעמוד התודה או מתפריט האפליקציה), האפליקציה שולחת ל-API של Polar (<code>api.polar.sh</code>) את המפתח, את מזהה החשבון שלנו ב-Polar ותווית שמציינת רק את הפלטפורמה ("Harfio for Mac" או "Harfio for Windows"); Polar עונה עם מזהה הפעלה. מאז, פעם ביום, עותק בתשלום שולח ל-Polar את המפתח ואת מזהה ההפעלה כדי לבדוק שהרישיון עדיין בתוקף, ושולח אותם פעם נוספת אם מסירים את הרישיון מהמחשב. הבקשות האלה לא שולחות שום דבר על מה שאתם מקלידים, על המחשב שלכם או על אופן השימוש שלכם באפליקציה. כמו כל בקשה באינטרנט, הבקשות האלה חושפות את כתובת ה-IP שלכם ל-Polar, שמטפלת בה לפי מדיניות הפרטיות שלה. הבדיקה רצה רק בעותקים בתשלום, והיא לא תלויה בהגדרה "Check for updates automatically". אם אין גישה ל-Polar במשך 30 יום, האפליקציה חוזרת למצב החינמי עד הבדיקה המוצלחת הבאה.</p>
+    <p><strong>ביטול עסקה.</strong> אם משתמשים בטופס ביטול העסקה (הכפתור "ביטול העסקה כאן"), הדפדפן שולח לשרת שלנו את השם, כתובת המייל, מפתח הרישיון או מספר ההזמנה אם מסרתם, והבחירה שלכם (ביטול עסקה או סיום עכשיו), בגוף הבקשה (ואף פעם לא בכתובת שלה). אנחנו משתמשים בהם רק כדי לטפל בביטול:</p>
+    <ul>
+      <li>השרת שלנו מחפש אותם ב-Polar, המשווקת שלנו, כדי למצוא את הרכישה: ההזמנה, המנוי, הסכום ששולם, מדינת החיוב והאם הסכמתם בדף התשלום שהרישיון יופעל מיד. אחר כך הוא מבקש מ-Polar לבצע את ההחזר ולסיים את המנוי. <strong>הרישומים של Polar על ההזמנה, ההחזר והמנוי הם הרישום הקובע.</strong></li>
+      <li>הוא שולח ל-Google Apps Script שלנו את השם, כתובת המייל, מה שהזנתם, מועד ההודעה והתוצאה (מספר הזמנה, סכום, מדינה, הכלל שהוחל), והסקריפט שולח לכם אישור קבלה ואת התוצאה מחשבון Google שלנו. אנחנו מקבלים עותק של כל הודעה כשהיא מגיעה ושל כל תוצאה, והתראה כשנדרש טיפול ידני. <strong>המיילים האלה נשמרים בתיבת ה-Gmail שלנו (נשלחו ודואר נכנס)</strong> [מיילים: תקופת השמירה, 13 חודשים מההודעה?].<!-- owner/counsel: retention (see the English) --></li>
+      <li>אם הפרטים לא מתאימים לרכישה, המייל שנשלח לכם כולל קישור לאישור הכתובת (ואותו קוד גם כטקסט, לדפדפנים בלי JavaScript). הקישור מכיל את מה שהזנתם בצורה מוצפנת בלבד; איננו שומרים אותו בשום מקום אחר, והוא מפסיק לפעול אחרי 7 ימים.</li>
+      <li>כששליחת מייל נכשלת, Google שומרת הערת שגיאה קצרה ביומן ההרצות של הסקריפט, שעשויה לכלול את כתובת המייל שלכם.</li>
+      <li>כמו כל בקשה, הבקשה של הטופס מופיעה ביומני הבקשות של החברה שמארחת את האתר, שאנחנו רואים במשך שעה אחת (סעיף 4ב). כמו בדיווחים, השרת שלנו הופך את כתובת ה-IP לקוד חד-כיווני שנשמר רק בזיכרון, כדי להגביל ניסיונות חוזרים (עד 6 בעשר דקות מכתובת אחת).</li>
+    </ul>
+    <p>הקוד שלנו לא שומר שום דבר אחר.</p>
 
     <h3>ו. ספירות שימוש (רק אם תסכימו)</h3>
     <p>אחרי התיקון הראשון של Harfio, חלון קטן שואל פעם אחת אם תרצו לשתף ספירות שימוש; סגירת החלון נחשבת כסירוב. שום דבר לא נספר לפני שאתם מסכימים. אם תסכימו, האפליקציה שולחת לשרת שלנו בקשה אחת לכל יום שהסתיים, לכל היותר אחת בשעה; אם המחשב היה מנותק, היא משלימה עד 3 ימים קודמים, וימים ישנים יותר לא נשלחים. בקשה כוללת את התאריך; כמה שורות Harfio עקב אחריהן, כמה תיקונים עשה לבד וכמה מהבועה, כמה בועות הציג וכמה מהן דחיתם, כמה תיקונים ביטלתם וכמה דיווחים שלחתם; את גרסת Harfio ומערכת ההפעלה ואת הפלטפורמה (מק או ווינדוס); את שפות המקלדת שלכם; שתי הגדרות (תיקון אוטומטי ומצב חכם); את קבוצת הניסוי שלכם (סעיף 4ז); האם אתם בתקופת הניסיון, במצב החינמי או עם רישיון; ומזהה שימוש אקראי. אף פעם לא מה שמקלידים, שמות של אפליקציות או אתרים. הקישור "See exactly what is sent" בחלון מציג את הבקשה המדויקת. אם נשנה את מה שנשלח או את המטרה, השליחה תיפסק והאפליקציה תשאל שוב.</p>
@@ -211,6 +235,7 @@
       <li>דיווחים שאתם שולחים: הבחירה שלכם לשלוח אותם, כדי לתקן ולשפר את האפליקציה, ואם נתתם כתובת מייל, כדי לענות לכם.</li>
       <li>ספירות שימוש: ההסכמה שלכם, שאפשר לבטל בכל עת מתפריט האפליקציה ("Share usage counts").</li>
       <li>קנייה, הפעלה ובדיקה של רישיון, ועמוד התודה: כדי לקיים את החוזה שלנו איתכם (הרישיון שקניתם). Polar מטפלת בתשלום לפי התנאים ומדיניות הפרטיות שלה.</li>
+      <li>ביטול עסקה או סיום מנוי בטופס שלנו, והמיילים בעניין: כדי לעמוד בחובות שדיני הגנת הצרכן מטילים עלינו (זכות הביטול, ובישראל גם סיום מנוי בכל עת), וכדי לקיים את החוזה שלנו איתכם. שמירת המיילים לאחר מכן: האינטרס הלגיטימי שלנו להראות מה ביקשתם ומה עשינו, אם יתעורר ויכוח על החזר או על ביטול חיוב.</li>
       <li>ההרשאות במחשב: ההסכמה שלכם, שאפשר לבטל בכל עת בהגדרות המערכת.</li>
     </ul>
 
@@ -274,6 +299,8 @@
 (function () {
   var root = document.documentElement;
   function setLang(l) { root.lang = l; root.dir = l === 'he' ? 'rtl' : 'ltr'; try { localStorage.setItem('lang', l); } catch (e) {} }
+  // the no-JavaScript switch (#lang-he) stays unchecked and hidden: this script decides
+  var nojs = document.getElementById('lang-he'); if (nojs) { nojs.checked = false; nojs.hidden = true; }
   var saved = null; try { saved = localStorage.getItem('lang'); } catch (e) {}
   setLang(saved === 'he' ? 'he' : 'en');
   document.getElementById('lang').onclick = function () { setLang(root.lang === 'he' ? 'en' : 'he'); };
