@@ -1,7 +1,8 @@
 // GET /api/v1/results?since=YYYY-MM-DD: the experiment results for the admin page, as aggregates only (never a usage
 // ID). Needs `Authorization: Bearer <RESULTS_SECRET>`. `since` defaults to 90 days ago (UTC).
 import { getSql } from '../_db.mjs';
-import { COUNTS, STATES, daysAgo, hasBearer, isDay, reply } from '../_shared.mjs';
+import { COUNTS, STATES, clock, daysAgo, hasBearer, isDay, reply, utcDay } from '../_shared.mjs';
+import { cutoff } from './cleanup.mjs';
 
 const DEFAULT_DAYS = 90;
 
@@ -18,7 +19,14 @@ export async function GET(request) {
     const rows = await sql`
       select usage_id, to_char(day, 'YYYY-MM-DD') as day, platform, arms, counts, state
       from daily where day >= ${since}::date`;
-    return reply(200, aggregate(rows, since));
+    // "active at 14 days": each ID's first stored day, and its rows up to day 20 after it
+    const { from, to } = cohortWindow(since, clock.now());
+    const cohortRows = await sql`
+      select d.usage_id, to_char(d.day, 'YYYY-MM-DD') as day, to_char(f.first, 'YYYY-MM-DD') as first, d.platform,
+             d.counts, d.state
+      from daily d join (select usage_id, min(day) as first from daily group by usage_id) f using (usage_id)
+      where f.first between ${from}::date and ${to}::date and d.day <= f.first + 20`;
+    return reply(200, { ...aggregate(rows, since), cohort: cohort(cohortRows, from, to) });
   } catch {
     return reply(500, { error: 'could not read the counts' });
   }
@@ -66,6 +74,50 @@ export function aggregate(rows, since) {
     experiments: nested(groups, counted),
     funnel: nested(funnel, cell => cell),
   };
+}
+
+const DAY_MS = 86_400_000;
+const PLATFORMS = ['mac', 'windows'];
+const COHORT_RULE = 'lines > 0 on days 14-20 after the first sent day';
+const dayNumber = day => Date.parse(`${day}T00:00:00Z`) / DAY_MS;
+
+/**
+ * The first sent days the "active at 14 days" cohort takes: from `since` to 21 days ago (UTC), so every ID in it has
+ * had its days 14–20. Never from before the day after the 6-month cleanup cutoff: an ID whose first days were deleted
+ * would look new there.
+ */
+export function cohortWindow(since, now) {
+  const floor = utcDay(Date.parse(`${cutoff(now)}T00:00:00Z`) + DAY_MS);
+  return { from: since > floor ? since : floor, to: utcDay(now - 21 * DAY_MS) };
+}
+
+/**
+ * "Active at 14 days" (product/metrics.md, chosen by Business 2026-12-10), from rows carrying each ID's `first` stored
+ * day: of the IDs whose first day is in [from, to], per platform, how many send a day with lines > 0 on days 14–20
+ * after it (`active`) and how many get a fix then (auto + bubble > 0, `fixes`). `by_state` splits the same three
+ * numbers by the state on the ID's last day up to day 20 (the trial is 14 days, so that's mostly free or licensed).
+ */
+export function cohort(rows, from, to) {
+  const perId = new Map();
+  for (const row of rows) {
+    const first = dayText(row.first), offset = dayNumber(dayText(row.day)) - dayNumber(first);
+    if (first < from || first > to || offset < 0 || offset > 20) continue;
+    const id = slot(perId, String(row.usage_id), () => ({ platform: row.platform, active: false, fixes: false, last: -1, state: null }));
+    const counts = json(row.counts) ?? {};
+    if (offset >= 14 && (Number(counts.lines) || 0) > 0) id.active = true;
+    if (offset >= 14 && (Number(counts.auto) || 0) + (Number(counts.bubble) || 0) > 0) id.fixes = true;
+    if (offset > id.last) { id.last = offset; id.state = row.state; }
+  }
+  const zero = () => ({ ids: 0, active: 0, fixes: 0 });
+  const add = (cell, id) => { cell.ids += 1; cell.active += id.active ? 1 : 0; cell.fixes += id.fixes ? 1 : 0; };
+  const out = { rule: COHORT_RULE, from, to };
+  for (const p of PLATFORMS) out[p] = { ...zero(), by_state: Object.fromEntries(STATES.map(s => [s, zero()])) };
+  for (const id of perId.values()) {
+    if (!PLATFORMS.includes(id.platform)) continue;
+    add(out[id.platform], id);
+    if (STATES.includes(id.state)) add(out[id.platform].by_state[id.state], id);
+  }
+  return out;
 }
 
 const emptyCell = () => ({ ids: new Set(), days: 0, undo_base: 0, ...Object.fromEntries(COUNTS.map(k => [k, 0])) });

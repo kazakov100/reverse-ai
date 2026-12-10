@@ -52,12 +52,21 @@ test('results: the right secret gets 200; since defaults to 90 days ago (UTC)', 
   const res = await askResults('', `Bearer ${RESULTS}`);
   assert.equal(res.status, 200);
   assert.equal(res.headers.get('cache-control'), 'no-store');
+  const none = () => ({ ids: 0, active: 0, fixes: 0 });
+  const empty = () => ({ ...none(), by_state: { trial: none(), free: none(), licensed: none() } });
   assert.deepEqual(await json(res), {
     since: '2026-09-09', totals: { ids: 0, rows: 0, first: null, last: null }, experiments: {}, funnel: {},
+    cohort: { rule: 'lines > 0 on days 14-20 after the first sent day', from: '2026-09-09', to: '2026-11-17',
+              mac: empty(), windows: empty() },
   });
   assert.deepEqual(queries, [{
     text: "select usage_id, to_char(day, 'YYYY-MM-DD') as day, platform, arms, counts, state from daily where day >= $1::date",
     values: ['2026-09-09'],
+  }, {
+    text: "select d.usage_id, to_char(d.day, 'YYYY-MM-DD') as day, to_char(f.first, 'YYYY-MM-DD') as first, d.platform, " +
+          'd.counts, d.state from daily d join (select usage_id, min(day) as first from daily group by usage_id) f using ' +
+          '(usage_id) where f.first between $1::date and $2::date and d.day <= f.first + 20',
+    values: ['2026-09-09', '2026-11-17'],
   }]);
   assert.equal((await askResults('', `bearer ${RESULTS}`)).status, 200);   // the scheme is case-insensitive
 });
@@ -65,10 +74,11 @@ test('results: the right secret gets 200; since defaults to 90 days ago (UTC)', 
 test('results: ?since= a real day is used; anything else is 400', async () => {
   assert.equal((await askResults('?since=2026-11-01', `Bearer ${RESULTS}`)).status, 200);
   assert.deepEqual(queries[0].values, ['2026-11-01']);
+  assert.deepEqual(queries[1].values, ['2026-11-01', '2026-11-17']);   // the cohort's first days start at since too
   for (const since of ['', '2026-9-1', '2026-02-30', '2026-13-01', 'yesterday', '2026-11-01T00:00:00Z', "2026-11-01'"]) {
     assert.equal((await askResults(`?since=${encodeURIComponent(since)}`, `Bearer ${RESULTS}`)).status, 400, since);
   }
-  assert.equal(queries.length, 1);
+  assert.equal(queries.length, 2);
 });
 
 test('results: aggregates only, never a usage ID', async () => {
