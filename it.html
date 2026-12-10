@@ -33,14 +33,14 @@
 <main class="doc">
   <article class="en" lang="en" dir="ltr">
     <h1>For IT and security teams</h1>
-    <p class="updated">Last updated: 8 December 2026 · applies to version 0.1.7 and later; the .pkg installer and managed settings need 0.1.8; language-file updates and "Report a problem…" come with 0.1.13</p>
+    <p class="updated">Last updated: 10 December 2026 · applies to version 0.1.7 and later; the .pkg installer and managed settings need 0.1.8; language-file updates and "Report a problem…" come with 0.1.13</p>
 
     <div class="box">
       <h2>At a glance</h2>
       <ul>
         <li><strong>What it is:</strong> a small menu-bar (Mac) or tray (Windows) app that notices text typed with the wrong keyboard layout (Hebrew, Russian, Ukrainian, Greek or Arabic ⇄ English and other Latin-alphabet languages, e.g. <code>akuo</code> instead of שלום) and offers to retype it.</li>
         <li><strong>Who makes it:</strong> Assaf Kazakov, an individual developer in Israel. The Mac app is signed with Apple Developer ID team <code>29DJ3AH8CK</code> and notarized by Apple.</li>
-        <li><strong>Keystrokes:</strong> read to detect the wrong layout, processed in memory on the device, never written to disk and never sent anywhere. Password fields are ignored.</li>
+        <li><strong>Keystrokes:</strong> read to detect the wrong layout, processed in memory on the device, never written to disk and never sent anywhere, except the words in a report the user chooses to send. Password fields are ignored.</li>
         <li><strong>Network:</strong> one daily check for a new version and for updated language files (signed data, never code), plus a report only when the user sends one. You can turn off both centrally (section 5). No accounts, analytics, telemetry or third-party SDKs.</li>
         <li><strong>Permission:</strong> macOS Accessibility (it can be pre-approved with a PPPC profile, below).</li>
         <li><strong>Deployment:</strong> a signed, notarized <code>.pkg</code> for Jamf, Intune, Kandji or Munki, or the <code>.dmg</code>.</li>
@@ -142,14 +142,14 @@
 
   <article class="he" lang="he" dir="rtl">
     <h1>לצוותי IT ואבטחת מידע</h1>
-    <p class="updated">עדכון אחרון: 8 בדצמבר 2026 · חל על גרסה 0.1.7 ואילך; חבילת ה-pkg וההגדרות המנוהלות דורשות 0.1.8; עדכוני קובצי השפה ו-"Report a problem…" מגיעים עם 0.1.13</p>
+    <p class="updated">עדכון אחרון: 10 בדצמבר 2026 · חל על גרסה 0.1.7 ואילך; חבילת ה-pkg וההגדרות המנוהלות דורשות 0.1.8; עדכוני קובצי השפה ו-"Report a problem…" מגיעים עם 0.1.13</p>
 
     <div class="box">
       <h2>בקצרה</h2>
       <ul>
         <li><strong>מה זה:</strong> אפליקציה קטנה בשורת התפריטים (מק) או במגש המערכת (ווינדוס) שמזהה טקסט שהוקלד בשפת מקלדת לא נכונה (עברית, רוסית, אוקראינית, יוונית או ערבית ⇄ אנגלית ושפות נוספות באותיות לטיניות, למשל <code>akuo</code> במקום שלום) ומציעה להקליד אותו מחדש.</li>
         <li><strong>מי מפתח:</strong> אסף קזקוב, מפתח עצמאי בישראל. אפליקציית המק חתומה ב-Apple Developer ID של צוות <code>29DJ3AH8CK</code> ומאושרת (notarized) על ידי אפל.</li>
-        <li><strong>הקשות:</strong> נקראות כדי לזהות שפת מקלדת שגויה, מעובדות בזיכרון על המכשיר, אף פעם לא נכתבות לדיסק ואף פעם לא נשלחות. שדות סיסמה לא נקראים.</li>
+        <li><strong>הקשות:</strong> נקראות כדי לזהות שפת מקלדת שגויה, מעובדות בזיכרון על המכשיר, אף פעם לא נכתבות לדיסק ואף פעם לא נשלחות, חוץ מהמילים בדיווח שהמשתמש בוחר לשלוח. שדות סיסמה לא נקראים.</li>
         <li><strong>רשת:</strong> בדיקה אחת ביום של גרסה חדשה ושל קובצי שפה מעודכנים (נתונים חתומים, אף פעם לא קוד), ודיווח רק כשהמשתמש שולח אותו. אפשר לכבות את שתיהן באופן מרוכז (סעיף 5). בלי חשבונות, אנליטיקה, טלמטריה או ספריות צד שלישי.</li>
         <li><strong>הרשאה:</strong> נגישות (Accessibility) ב-macOS. אפשר לאשר אותה מראש בפרופיל PPPC (בהמשך).</li>
         <li><strong>הפצה:</strong> חבילת <code>.pkg</code> חתומה ומאושרת ל-Jamf, Intune, Kandji או Munki, או קובץ ה-<code>.dmg</code>.</li>
@@ -274,6 +274,7 @@
         <li><a href="mailto:kazakov100+reverseai@gmail.com"><span class="en">Contact</span><span class="he">יצירת קשר</span></a></li>
       </ul></div>
     </div>
+    <p class="small" style="margin-top:20px"><span class="en">reverse.ai is independent and not affiliated with the companies whose products it names.</span><span class="he">reverse.ai עצמאית ואינה קשורה לחברות שהמוצרים שלהן מוזכרים בה.</span></p>
     <div class="fnote"><span>© 2026 Assaf Kazakov</span><span dir="ltr">Beta · Mac (Apple M1+, macOS 14+) · Windows 10/11 64-bit</span></div>
   </div>
 </footer>
