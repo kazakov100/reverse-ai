@@ -1,4 +1,13 @@
 {
   "cleanUrls": true,
-  "trailingSlash": false
+  "trailingSlash": false,
+  "crons": [
+    {
+      "path": "/api/v1/cleanup",
+      "schedule": "30 3 * * *"
+    }
+  ],
+  "regions": [
+    "fra1"
+  ]
 }
