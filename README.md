@@ -17,7 +17,7 @@ which opens the form straight away.
   finds, and:
   1. emails the buyer a receipt (only what was received and when; the notice time is the form's time);
   2. if the email and the key or order number match a purchase in Polar, decides with `api/_refund_rules.mjs`
-     (table `2026-12-09-v1`). Money due: refunds through Polar and revokes the subscription. No money due (a monthly
+     (table `2026-12-10-v2`). Money due: refunds through Polar and revokes the subscription. No money due (a monthly
      renewal, the period used up, a late notice): stops the renewal at period end (`PATCH` with
      `cancel_at_period_end`), never revokes. Then emails the result;
   3. otherwise emails a confirmation link (`/withdraw-confirm#t=…`, an AES-GCM token sealed with `WITHDRAW_SECRET`,

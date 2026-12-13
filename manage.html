@@ -71,7 +71,7 @@
   <span id="withdraw"></span>
   <article class="en" lang="en" dir="ltr">
     <h1>Manage your subscription</h1>
-    <p class="intro">Two different things: stop the next renewal, or withdraw from the contract (and, in Israel, end it now) and get money back.</p>
+    <p class="intro">Two different things: stop the next renewal, or withdraw from the contract (and, in Israel, end it now) and get money back where the law gives it.</p>
 
     <div class="choices">
       <section class="box" aria-labelledby="cancel-en">
@@ -84,7 +84,7 @@
 
       <section class="box" aria-labelledby="withdraw-en">
         <h2 id="withdraw-en">Withdraw, or end now</h2>
-        <p>Within 14 days of your first payment, or of a yearly renewal, you can withdraw from the contract: we refund the price minus the days used, and your license ends. In Israel you can also end your subscription now, on any day, and get the unused part back.</p>
+        <p>Within 14 days of your first payment, or of a yearly renewal, you can withdraw from the contract: we refund the price minus the days used (the full price if your billing address is in the EU, the EEA or the UK), and your license ends. In Israel you can also end your subscription now, on any day, and get the unused part back.</p>
         <p data-start hidden><button class="btn start" type="button" aria-controls="form-en" aria-expanded="false">Withdraw from contract here</button></p>
         <form class="withdraw" id="form-en" method="post" action="/api/v1/withdraw" data-lang="en">
           <label for="name-en">Your name</label>
@@ -99,7 +99,7 @@
             <label class="opt"><input type="radio" name="mode" value="end_now"> <span>End my subscription now and get the unused part back <span class="wd-hint">For buyers in Israel. Elsewhere we treat it as a withdrawal.</span></span></label>
           </fieldset>
           <button class="btn go" type="submit">Confirm withdrawal</button>
-          <p class="small">Nothing is refunded or ended until we've matched your details to a purchase or you've confirmed your email address. Then your license ends.</p>
+          <p class="small">Nothing is refunded or ended until we've matched your details to a purchase or you've confirmed your email address. Then, if money is due back, your license ends; if not, it runs to the end of the period you paid for and doesn't renew.</p>
         </form>
         <div class="result" data-lang="en" role="status" aria-live="polite"></div>
       </section>
@@ -110,7 +110,7 @@
 
   <article class="he" lang="he" dir="rtl">
     <h1>ניהול המנוי</h1>
-    <p class="intro">שני דברים שונים: לעצור את החידוש הבא, או לבטל את העסקה (ובישראל גם לסיים את המנוי עכשיו) ולקבל כסף בחזרה.</p>
+    <p class="intro">שני דברים שונים: לעצור את החידוש הבא, או לבטל את העסקה (ובישראל גם לסיים את המנוי עכשיו) ולקבל כסף בחזרה כשהחוק מקנה זאת.</p>
 
     <div class="choices">
       <section class="box" aria-labelledby="cancel-he">
@@ -122,7 +122,7 @@
 
       <section class="box" aria-labelledby="withdraw-he">
         <h2 id="withdraw-he">ביטול העסקה, או סיום עכשיו</h2>
-        <p>בתוך 14 ימים מהתשלום הראשון על המנוי, או מחידוש שנתי, אפשר לבטל את העסקה: נחזיר את המחיר בניכוי החלק היחסי לימים שבהם השתמשתם, והרישיון מסתיים. בישראל אפשר גם לסיים את המנוי עכשיו, בכל יום, ולקבל בחזרה את החלק שלא נוצל.</p>
+        <p>בתוך 14 ימים מהתשלום הראשון על המנוי, או מחידוש שנתי, אפשר לבטל את העסקה: נחזיר את המחיר בניכוי החלק היחסי לימים שבהם השתמשתם (את כל המחיר, אם כתובת החיוב באיחוד האירופי, במרחב הכלכלי האירופי או בבריטניה), והרישיון מסתיים. בישראל אפשר גם לסיים את המנוי עכשיו, בכל יום, ולקבל בחזרה את החלק שלא נוצל.</p>
         <p data-start hidden><button class="btn start" type="button" aria-controls="form-he" aria-expanded="false">ביטול העסקה כאן</button></p>
         <form class="withdraw" id="form-he" method="post" action="/api/v1/withdraw" data-lang="he">
           <label for="name-he">השם שלכם</label>
@@ -137,7 +137,7 @@
             <label class="opt"><input type="radio" name="mode" value="end_now"> <span>לסיים את המנוי עכשיו ולקבל בחזרה את החלק שלא נוצל <span class="wd-hint">לקונים בישראל. מחוץ לישראל נטפל בבקשה כבביטול עסקה.</span></span></label>
           </fieldset>
           <button class="btn go" type="submit">אישור ביטול העסקה</button>
-          <p class="small">שום דבר לא מוחזר ולא מסתיים עד שנתאים את הפרטים לרכישה או עד שתאשרו את כתובת המייל. אז הרישיון מסתיים.</p>
+          <p class="small">שום דבר לא מוחזר ולא מסתיים עד שנתאים את הפרטים לרכישה או עד שתאשרו את כתובת המייל. אחר כך, אם מגיע לכם החזר, הרישיון מסתיים; אם לא, הוא ממשיך לעבוד עד סוף התקופה ששולמה ולא מתחדש.</p>
         </form>
         <div class="result" data-lang="he" role="status" aria-live="polite"></div>
       </section>

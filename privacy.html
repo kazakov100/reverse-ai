@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy Policy · Harfio</title>
-<meta name="description" content="How Harfio handles your information: what you type stays on your computer.">
+<meta name="description" content="How Harfio handles your information: what you type stays on your computer, except reports you choose to send.">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='7.5' fill='%232b59ff'/%3E%3Cpath d='M8 11h11.5m0 0-3-3m3 3-3 3M20 17.5H8.5m0 0 3-3m-3 3 3 3' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -34,7 +34,7 @@
 <main class="doc">
   <article class="en" lang="en" dir="ltr">
     <h1>Privacy Policy</h1>
-    <p class="updated">Last updated: 9 December 2026</p>
+    <p class="updated">Last updated: 10 December 2026</p>
 
     <div class="box">
       <h2>The short version</h2>
@@ -71,7 +71,7 @@
       <li>If you buy a license: the license key and its activation ID (section 4e), in the Keychain (Mac) or in a file encrypted for your Windows account.</li>
       <li>If you share usage counts: the counts of today and of up to 3 finished days waiting to be sent, the random usage ID (and up to 10 earlier ones, kept only so you can delete what was sent with them), and the version of the question you answered. Nothing is counted while sharing is off.</li>
     </ul>
-    <p>Uninstalling the app (and, on Windows, deleting its <code>Harfio</code> folders) removes this data, except the copy of the trial counts and, on a Mac, the license: these stay in the Keychain (the items "Harfio usage" and "Harfio license" in Keychain Access) or, on Windows, under <code>HKCU\Software\Harfio</code>, until you delete them.</p>
+    <p>Uninstalling the app (and, on Windows, deleting its <code>reverse.ai</code> folders) removes this data, except the copy of the trial counts and, on a Mac, the license: these stay in the Keychain (the items "reverse.ai usage" and "reverse.ai license" in Keychain Access) or, on Windows, under <code>HKCU\Software\reverse.ai</code>, until you delete them.</p>
 
     <h2>4. What leaves your computer</h2>
     <h3>a. The daily update check</h3>
@@ -79,7 +79,7 @@
     <h3>b. Our website and downloads</h3>
     <p>When you visit our website or download the app, Vercel and GitHub Inc. (USA, which hosts the download files) receive your IP address and similar request data. The request logs we can see in Vercel are kept for one hour; Vercel's own handling of request data follows its privacy policy. The website uses the fonts already on your device, so no request goes to Google. The website remembers your language choice in your browser's local storage. It uses no cookies, analytics or advertising.</p>
     <h3>c. What you send us</h3>
-    <p>If you email us or send us a log file, we use it only to answer you and fix problems, and we delete it once it's no longer needed (within 12 months at most), or sooner if you ask.</p>
+    <p>If you email us or send us a log file, we use it only to answer you and fix problems, and we delete it once it's no longer needed (within 12 months at most; a withdrawal or cancel notice, 13 months, as in section 4e), or sooner if you ask.</p>
 
     <h3>d. Reports you choose to send</h3>
     <p>When you click Report (in the suggestion bubble or in the app's menu), the app sends us: the words in question, what Harfio changed them to or would have, which keyboard languages were involved, why the change was suggested, the name of the app you were typing in, your Harfio and operating-system versions, your Harfio settings, and anything you write in the optional note. The first time, the app shows what's included; every report waits 4 seconds so you can undo it. A report contains no name, account, email address or device identifier, so we can't tell who sent it. Please don't report text that contains personal or sensitive information. Sending a report is voluntary: the app works the same if you never send one.</p>
@@ -94,7 +94,7 @@
     <p><strong>Withdrawing.</strong> If you use the withdrawal form (the "Withdraw from contract here" button), your browser sends our server your name, email address, the license key or order number if you give one, and your choice (withdraw, or end now), in the body of the request (never in its address). We use them only to handle your withdrawal:</p>
     <ul>
       <li>Our server looks them up in Polar, our reseller, to find your purchase: the order, the subscription, the amount paid, the billing country and whether you consented at checkout to the license starting at once. It then asks Polar to refund and end the subscription or, if nothing is due, to stop the renewal at the end of the period you paid for. <strong>Polar's records of the order, refund and subscription are the master record.</strong></li>
-      <li>It sends our Google Apps Script your name, email address, what you entered, the time of your notice and the outcome (order number, amount, country, the rule applied), and the script emails you a receipt and the result from our Google account. We get a copy of every notice when it arrives and of every result, and an alert when something needs a person. <strong>These emails stay in our Gmail mailbox (Sent and Inbox)</strong> [email retention: 13 months from the notice?].<!-- owner/counsel: retention. Suggested: 13 months from the notice, longer while a refund or chargeback is disputed; the Polar record is kept by Polar under its own policy. The bracket starts with "email" so scripts/site-guard.sh blocks a deploy until it's filled in. --></li>
+      <li>It sends our Google Apps Script your name, email address, what you entered, the time of your notice and the outcome (order number, amount, country, the rule applied), and the script emails you a receipt and the result from our Google account. We get a copy of every notice when it arrives and of every result, and an alert when something needs a person. <strong>These emails stay in our Gmail mailbox (Sent and Inbox)</strong> for 13 months from your notice, as a record of what you asked and what we did; then we delete them.</li>
       <li>If your details don't match a purchase, the email we send you holds a link to confirm your address (and the same code as text, for browsers without JavaScript). The link carries your entries in encrypted form only; we don't store them anywhere else, and the link stops working after 7 days.</li>
       <li>When an email fails, Google keeps a short error note in the script's execution log, which may include your email address<!-- owner/counsel: Google's execution-log retention; check in the Apps Script project -->.</li>
       <li>Like every request, the form's request appears in our host's request logs, which we can see for one hour (section 4b). As with reports, our server turns your IP address into a one-way code kept only in memory, to limit repeated tries (at most 6 in 10 minutes from one address).</li>
@@ -125,13 +125,14 @@
 
     <h2>7. Security</h2>
     <p>We take reasonable steps to protect what we're responsible for: we build and publish the releases ourselves, the Mac app is code-signed, and the app checks for updates only against our own website. No system is perfectly secure.</p>
-    <p>The most important protection is built into the design: we don't hold your typing, so a breach of our accounts or website could not expose it. The realistic risk is a tampered copy of the app, so download Harfio only from <code>reverseai.vercel.app</code> or our official GitHub releases page. If we learn that our distribution has been compromised, we'll post a notice on the website and, where possible, through the app's update notice, and we'll notify affected users and authorities as the law requires.</p>
+    <p>The most important protection is built into the design: we hold none of your typing except the reports you choose to send (section 4d), so a breach of our accounts or website could expose only those. The realistic risk is a tampered copy of the app, so download Harfio only from <code>reverseai.vercel.app</code> or our official GitHub releases page. If we learn that our distribution has been compromised, we'll post a notice on the website and, where possible, through the app's update notice, and we'll notify affected users and authorities as the law requires.</p>
 
     <h2>8. Your rights</h2>
     <ul>
       <li><strong>Israel:</strong> you may ask to see the information we hold about you and ask us to correct or delete it (Protection of Privacy Law, sections 13–14), and you may complain to the Privacy Protection Authority.</li>
       <li><strong>United States:</strong> depending on your state (for example, California), you may have rights to know, delete and correct personal information and to opt out of its sale or sharing. We don't sell or share it, and we won't treat you differently for using your rights.</li>
-      <li><strong>EU and UK:</strong> if the GDPR applies, you also have rights of access, rectification, erasure, restriction, objection and portability, and you may complain to your local data protection authority.</li>
+      <li><strong>EU and UK:</strong> if the GDPR or the UK GDPR applies, you also have rights of access, rectification, erasure, restriction, objection and portability, and you may complain to your local data protection authority.</li>
+<li><strong>Elsewhere:</strong> if you are in Switzerland, Brazil, Canada, Indonesia or another country with its own privacy law, you have the rights that law gives you. Write to us and we will handle your request as that law requires.</li>
     </ul>
     <p>In practice we hold almost nothing about you. If you share usage counts, we hold their daily rows for 6 months under a random ID, with no name or email address, so we can't find them from your name or email: to delete them, use "Delete my usage data…" in the app's menu (section 4f). If you bought a license, Polar holds the purchase records, and we can see them as described in section 4e. To use any of these rights, email <a href="mailto:kazakov100+reverseai@gmail.com">kazakov100+reverseai@gmail.com</a>.</p>
 
@@ -139,7 +140,7 @@
     <p>Harfio isn't directed to children under 13, and we don't knowingly collect their personal information. If you believe a child has sent us personal information, contact us and we'll delete it. If you're under 16, ask a parent before you share usage counts.</p>
 
     <h2>10. International transfers</h2>
-    <p>Our service providers (Vercel, GitHub, Google and Neon) and our reseller Polar are based in the United States and may process data there, under their own safeguards (Polar names the EU Standard Contractual Clauses for transfers from the EU and UK). Sending a purchase or a license check to Polar in the United States is needed to sell you the license and to check it. Usage counts, if you share them, pass through our server on Vercel and are stored in the EU (Neon, Frankfurt); Neon's safeguards also cover access to that data from outside the EU.</p>
+    <p>Our service providers (Vercel, GitHub, Google and Neon) and our reseller Polar are based in the United States and may process data there, under their own safeguards (Polar names the EU Standard Contractual Clauses for transfers from the EU and UK). Vercel and Google say they are certified under the EU–U.S. Data Privacy Framework. Sending a purchase or a license check to Polar in the United States is needed to sell you the license and to check it. Usage counts, if you share them, pass through our server on Vercel and are stored in the EU (Neon, Frankfurt); Neon's safeguards also cover access to that data from outside the EU.</p>
 
     <h2>11. Changes to this policy</h2>
     <p>We'll post any change on this page with a new date. For important changes, we'll also say so on the website or in the app.</p>
@@ -150,22 +151,22 @@
 
   <article class="he" lang="he" dir="rtl">
     <h1>מדיניות פרטיות</h1>
-    <p class="updated">עדכון אחרון: 9 בדצמבר 2026</p>
+    <p class="updated">עדכון אחרון: 10 בדצמבר 2026</p>
 
     <div class="box">
       <h2>בקצרה</h2>
       <ul>
-        <li><strong>מה שמקלידים נשאר במחשב.</strong> Harfio קורא את ההקלדה כדי לזהות טקסט שנכתב בשפת מקלדת לא נכונה. הוא שומר רק את השורה שמקלידים כרגע (ולמשך דקה גם את השורה שלפניה), בזיכרון. הוא לעולם לא שומר אותה, ושולח אותה רק אם לוחצים Report.</li>
+        <li><strong>מה שמקלידים נשאר במחשב.</strong> הרפיו קורא את ההקלדה כדי לזהות טקסט שנכתב בשפת מקלדת לא נכונה. הוא שומר רק את השורה שמקלידים כרגע (ולמשך דקה גם את השורה שלפניה), בזיכרון. הוא לעולם לא שומר אותה, ושולח אותה רק אם לוחצים Report.</li>
         <li><strong>בלי חשבון, בלי פרסומות, בלי מעקב.</strong> אנחנו לא מוכרים ולא משתפים מידע אישי.</li>
         <li><strong>בדיקת עדכונים אחת ביום.</strong> פעם ביום האפליקציה שואלת את האתר שלנו אם יש גרסה חדשה, ומורידה קובצי שפה משופרים כשיש חדשים. הבקשה לא כוללת שום מידע עליכם או על מה שאתם מקלידים, אבל כמו כל בקשה באינטרנט, היא חושפת את כתובת ה-IP שלכם לחברה שמארחת את האתר. אפשר לכבות אותה.</li>
         <li><strong>תשלום, אם תבחרו לשלם.</strong> תקופת הניסיון החינמית נספרת רק במחשב שלכם. אם קונים רישיון, Polar, המשווקת שלנו, מטפלת בתשלום, ועותק בתשלום בודק את מפתח הרישיון שלו מול Polar פעם ביום. שום דבר ממה שאתם מקלידים לא מעורב בזה.</li>
-        <li><strong>דיווח רק כשלוחצים.</strong> אם Harfio טועה, הכפתור Report שולח לנו את המילים האלה וכמה פרטים טכניים, בלי שם ובלי מזהה, אלא אם מוסיפים כתובת מייל כדי לקבל תשובה. שום דבר לא נשלח בלי שלוחצים עליו.</li>
-        <li><strong>ספירות שימוש, רק אם תסכימו.</strong> אם תסכימו, פעם ביום Harfio שולח ספירות מהימים האחרונים (כמה שורות הוא עקב אחריהן, כמה תיקונים עשה, כמה בועות הוצגו וכמה מהן נדחו, כמה תיקונים בוטלו), יחד עם גרסת האפליקציה ומערכת ההפעלה, שפות המקלדת שלכם, שתי הגדרות, קבוצת הניסוי שלכם, האם אתם בתקופת הניסיון, במצב החינמי או עם רישיון, ומזהה אקראי שנוצר במחשב שלכם. אף פעם לא מה שמקלידים, שמות של אפליקציות או אתרים. אפשר לכבות את זה, לאפס את המזהה או למחוק את מה שנשלח, מתפריט האפליקציה.</li>
+        <li><strong>דיווח רק כשלוחצים.</strong> אם הרפיו טועה, הכפתור Report שולח לנו את המילים האלה וכמה פרטים טכניים, בלי שם ובלי מזהה, אלא אם מוסיפים כתובת מייל כדי לקבל תשובה. שום דבר לא נשלח בלי שלוחצים עליו.</li>
+        <li><strong>ספירות שימוש, רק אם תסכימו.</strong> אם תסכימו, פעם ביום הרפיו שולח ספירות מהימים האחרונים (כמה שורות הוא עקב אחריהן, כמה תיקונים עשה, כמה בועות הוצגו וכמה מהן נדחו, כמה תיקונים בוטלו), יחד עם גרסת האפליקציה ומערכת ההפעלה, שפות המקלדת שלכם, שתי הגדרות, קבוצת הניסוי שלכם, האם אתם בתקופת הניסיון, במצב החינמי או עם רישיון, ומזהה אקראי שנוצר במחשב שלכם. אף פעם לא מה שמקלידים, שמות של אפליקציות או אתרים. אפשר לכבות את זה, לאפס את המזהה או למחוק את מה שנשלח, מתפריט האפליקציה.</li>
       </ul>
     </div>
 
     <h2>1. מי אנחנו</h2>
-    <p>Harfio מפותח ומופץ על ידי אסף קזקוב, אדם פרטי בישראל ("אנחנו"). ליצירת קשר: <a href="mailto:kazakov100+reverseai@gmail.com">kazakov100+reverseai@gmail.com</a>. אנחנו אחראים למעט המידע האישי המתואר במדיניות זו, לעניין חוק הגנת הפרטיות, התשמ"א-1981, וחוקים דומים במדינות אחרות.</p>
+    <p>הרפיו (Harfio) מפותח ומופץ על ידי אסף קזקוב, אדם פרטי בישראל ("אנחנו"). ליצירת קשר: <a href="mailto:kazakov100+reverseai@gmail.com">kazakov100+reverseai@gmail.com</a>. אנחנו אחראים למעט המידע האישי המתואר במדיניות זו, לעניין חוק הגנת הפרטיות, התשמ"א-1981, וחוקים דומים במדינות אחרות.</p>
 
     <h2>2. איך האפליקציה מטפלת במה שמקלידים</h2>
     <ul>
@@ -187,7 +188,7 @@
       <li>אם קניתם רישיון: מפתח הרישיון ומזהה ההפעלה שלו (סעיף 4ה), ב-Keychain (במק) או בקובץ שמוצפן לחשבון ה-Windows שלכם.</li>
       <li>אם אתם משתפים ספירות שימוש: הספירות של היום ושל עד 3 ימים שהסתיימו ומחכים לשליחה, מזהה השימוש האקראי (ועד 10 מזהים קודמים, שנשמרים רק כדי שתוכלו למחוק את מה שנשלח איתם), והגרסה של השאלה שעניתם עליה. כשהשיתוף כבוי, שום דבר לא נספר.</li>
     </ul>
-    <p>הסרת האפליקציה (ובווינדוס גם מחיקת תיקיות ה-<code>Harfio</code> שלה) מוחקת את המידע הזה, חוץ מהעותק של ספירות תקופת הניסיון, ובמק גם הרישיון: הם נשארים ב-Keychain (הפריטים "Harfio usage" ו-"Harfio license" ב-Keychain Access) או, בווינדוס, תחת <code>HKCU\Software\Harfio</code>, עד שתמחקו אותם.</p>
+    <p>הסרת האפליקציה (ובווינדוס גם מחיקת תיקיות ה-<code>reverse.ai</code> שלה) מוחקת את המידע הזה, חוץ מהעותק של ספירות תקופת הניסיון, ובמק גם הרישיון: הם נשארים ב-Keychain (הפריטים "reverse.ai usage" ו-"reverse.ai license" ב-Keychain Access) או, בווינדוס, תחת <code>HKCU\Software\reverse.ai</code>, עד שתמחקו אותם.</p>
 
     <h2>4. מה יוצא מהמחשב שלכם</h2>
     <h3>א. בדיקת העדכונים היומית</h3>
@@ -195,22 +196,22 @@
     <h3>ב. האתר וההורדות</h3>
     <p>כשנכנסים לאתר שלנו או מורידים את האפליקציה, Vercel ו-GitHub Inc. (ארה"ב, שמארחת את קובצי ההורדה) מקבלות את כתובת ה-IP ונתוני בקשה דומים. יומני הבקשות שאנחנו רואים ב-Vercel נשמרים שעה אחת; הטיפול של Vercel עצמה בנתוני בקשות כפוף למדיניות הפרטיות שלה. האתר משתמש בגופנים שכבר נמצאים במכשיר שלכם, כך ששום בקשה לא נשלחת לגוגל. האתר זוכר את בחירת השפה שלכם באחסון המקומי של הדפדפן. הוא לא משתמש בעוגיות, באנליטיקה או בפרסום.</p>
     <h3>ג. מה ששולחים לנו</h3>
-    <p>אם תשלחו לנו מייל או קובץ יומן, נשתמש בו רק כדי לענות לכם ולתקן תקלות, ונמחק אותו כשלא יהיה בו עוד צורך (תוך 12 חודשים לכל היותר), או מוקדם יותר לבקשתכם.</p>
+    <p>אם תשלחו לנו מייל או קובץ יומן, נשתמש בו רק כדי לענות לכם ולתקן תקלות, ונמחק אותו כשלא יהיה בו עוד צורך (תוך 12 חודשים לכל היותר; הודעת ביטול, 13 חודשים, כמו בסעיף 4ה), או מוקדם יותר לבקשתכם.</p>
 
     <h3>ד. דיווחים ששולחים לנו</h3>
-    <p>כשלוחצים Report (בבועת ההצעה או בתפריט האפליקציה), האפליקציה שולחת לנו: את המילים הרלוונטיות, למה Harfio שינה אותן או היה משנה, באילו שפות מקלדת מדובר, למה השינוי הוצע, את שם האפליקציה שבה הקלדתם, את גרסת Harfio ומערכת ההפעלה, את ההגדרות שלכם ב-Harfio, וכל מה שתכתבו בהערה (אם תבחרו). בפעם הראשונה האפליקציה מציגה מה נכלל בדיווח, וכל דיווח מחכה 4 שניות כדי שאפשר יהיה לבטל אותו. דיווח לא כולל שם, חשבון, כתובת מייל או מזהה מכשיר, כך שאיננו יודעים מי שלח אותו. נא לא לדווח על טקסט שיש בו מידע אישי או רגיש. שליחת דיווח היא וולונטרית: האפליקציה עובדת אותו דבר גם אם לא שולחים אף פעם.</p>
-    <p>החלון "Report a problem…" של האפליקציה (בתפריט שלה, ובמק גם בחלון Setup &amp; help) שולח את מה שכותבים בו ואת המילים שמזינים בו, יחד עם פרטי ההתקנה של האפליקציה: המקלדות והשפות שנבחרו, הגרסה של קובצי השפה שבשימוש, האם לאפליקציה יש את ההרשאות שהיא צריכה, במק גם האם Secure Input פועל ואיזו אפליקציה הפעילה אותו, האפליקציות שבהן כיביתם את Harfio, כמה מילים ביקשתם שלא יתוקנו לעולם, האפליקציה שהייתה בחזית כשפתחתם את החלון, וההגדרות והגרסאות שלכם. החלון מציג את כל זה לפני השליחה. אם משאירים את התיבה מסומנת, נוסף גם סוף קובץ היומן (אירועים וספירות, אף פעם לא טקסט). כתובת המייל היא רשות: אם נותנים אותה, אנחנו שומרים אותה עם הדיווח ומשתמשים בה רק כדי לענות לכם. הדיווחים האלה נשלחים אלינו גם במייל, דרך אותו חשבון Google.</p>
-    <p>הדיווח עובר דרך החברה שמארחת את האתר שלנו, Vercel, שרואה את כתובת ה-IP בזמן ההעברה. אנחנו לא שומרים את הכתובת: כדי למנוע הצפה של דיווחים (עד 20 בשעה מכתובת אחת), השרת שלנו הופך אותה לקוד חד-כיווני מעורבב בערך אקראי, שומר את הקוד רק בזיכרון ואף פעם לא כותב אותו. הדיווח נשמר כשורה בגיליון Google Sheets בחשבון Google שלנו (Google LLC, ארה"ב). רק אנחנו יכולים לפתוח אותו. אנחנו שומרים דיווחים כדי לתקן ולשפר את Harfio. כדי שנמחק דיווח שלכם, כתבו לנו את המילים ובערך מתי שלחתם אותו.</p>
+    <p>כשלוחצים Report (בבועת ההצעה או בתפריט האפליקציה), האפליקציה שולחת לנו: את המילים הרלוונטיות, למה הרפיו שינה אותן או היה משנה, באילו שפות מקלדת מדובר, למה השינוי הוצע, את שם האפליקציה שבה הקלדתם, את גרסת הרפיו ומערכת ההפעלה, את ההגדרות שלכם בהרפיו, וכל מה שתכתבו בהערה (אם תבחרו). בפעם הראשונה האפליקציה מציגה מה נכלל בדיווח, וכל דיווח מחכה 4 שניות כדי שאפשר יהיה לבטל אותו. דיווח לא כולל שם, חשבון, כתובת מייל או מזהה מכשיר, כך שאיננו יודעים מי שלח אותו. נא לא לדווח על טקסט שיש בו מידע אישי או רגיש. שליחת דיווח היא וולונטרית: האפליקציה עובדת אותו דבר גם אם לא שולחים אף פעם.</p>
+    <p>החלון "Report a problem…" של האפליקציה (בתפריט שלה, ובמק גם בחלון Setup &amp; help) שולח את מה שכותבים בו ואת המילים שמזינים בו, יחד עם פרטי ההתקנה של האפליקציה: המקלדות והשפות שנבחרו, הגרסה של קובצי השפה שבשימוש, האם לאפליקציה יש את ההרשאות שהיא צריכה, במק גם האם Secure Input פועל ואיזו אפליקציה הפעילה אותו, האפליקציות שבהן כיביתם את הרפיו, כמה מילים ביקשתם שלא יתוקנו לעולם, האפליקציה שהייתה בחזית כשפתחתם את החלון, וההגדרות והגרסאות שלכם. החלון מציג את כל זה לפני השליחה. אם משאירים את התיבה מסומנת, נוסף גם סוף קובץ היומן (אירועים וספירות, אף פעם לא טקסט). כתובת המייל היא רשות: אם נותנים אותה, אנחנו שומרים אותה עם הדיווח ומשתמשים בה רק כדי לענות לכם. הדיווחים האלה נשלחים אלינו גם במייל, דרך אותו חשבון Google.</p>
+    <p>הדיווח עובר דרך החברה שמארחת את האתר שלנו, Vercel, שרואה את כתובת ה-IP בזמן ההעברה. אנחנו לא שומרים את הכתובת: כדי למנוע הצפה של דיווחים (עד 20 בשעה מכתובת אחת), השרת שלנו הופך אותה לקוד חד-כיווני מעורבב בערך אקראי, שומר את הקוד רק בזיכרון ואף פעם לא כותב אותו. הדיווח נשמר כשורה בגיליון Google Sheets בחשבון Google שלנו (Google LLC, ארה"ב). רק אנחנו יכולים לפתוח אותו. אנחנו שומרים דיווחים כדי לתקן ולשפר את הרפיו. כדי שנמחק דיווח שלכם, כתבו לנו את המילים ובערך מתי שלחתם אותו.</p>
 
     <h3>ה. קניית רישיון ובדיקתו</h3>
     <p>תקופת הניסיון והתיקונים החינמיים היומיים נספרים רק במחשב שלכם; שום דבר לא נשלח כדי לספור אותם (אם אתם משתפים ספירות שימוש, הבקשה היומית מציינת אם אתם בתקופת הניסיון, במצב החינמי או עם רישיון).</p>
-    <p><strong>קנייה.</strong> את Harfio מוכרת Polar Software, Inc. (ארה"ב, "Polar", ‏polar.sh), המשווקת שלנו וה-merchant of record: Polar היא המוכרת, והיא גובה את התשלום, מטפלת במע"מ ובמסי מכירה, מנפיקה חשבוניות ומבצעת החזרים. דף התשלום הוא של Polar, ומה שמוסרים בו (כמו שם, כתובת מייל, כתובת לחיוב ופרטי כרטיס) מטופל על ידי Polar וחברות הסליקה שלה לפי מדיניות הפרטיות של Polar. Polar מאפשרת לנו לראות את מה שמוכר צריך: שם וכתובת מייל, מדינה, מה קניתם ומתי, והסכומים. היא אף פעם לא מציגה לנו את פרטי הכרטיס. אנחנו משתמשים בזה רק כדי לענות לכם, לטפל בבעיות ברכישה ולנהל את החשבונות שלנו. <!-- owner/counsel to confirm retention -->Polar שומרת את הרשומות שלה לפי המדיניות שלה. הרשומות שאנחנו רואים ב-Polar (שם, כתובת מייל, מדינה, מה קניתם ומתי, והסכומים) נשמרות כל עוד דיני המס והחשבונאות מחייבים (בישראל, 7 שנים).</p>
+    <p><strong>קנייה.</strong> את הרפיו מוכרת Polar Software, Inc. (ארה"ב, "Polar", ‏polar.sh), המשווקת שלנו וה-merchant of record: Polar היא המוכרת, והיא גובה את התשלום, מטפלת במע"מ ובמסי מכירה, מנפיקה חשבוניות ומבצעת החזרים. דף התשלום הוא של Polar, ומה שמוסרים בו (כמו שם, כתובת מייל, כתובת לחיוב ופרטי כרטיס) מטופל על ידי Polar וחברות הסליקה שלה לפי מדיניות הפרטיות של Polar. Polar מאפשרת לנו לראות את מה שמוכר צריך: שם וכתובת מייל, מדינה, מה קניתם ומתי, והסכומים. היא אף פעם לא מציגה לנו את פרטי הכרטיס. אנחנו משתמשים בזה רק כדי לענות לכם, לטפל בבעיות ברכישה ולנהל את החשבונות שלנו. <!-- owner/counsel to confirm retention -->Polar שומרת את הרשומות שלה לפי המדיניות שלה. הרשומות שאנחנו רואים ב-Polar (שם, כתובת מייל, מדינה, מה קניתם ומתי, והסכומים) נשמרות כל עוד דיני המס והחשבונאות מחייבים (בישראל, 7 שנים).</p>
     <p><strong>עמוד התודה.</strong> אחרי התשלום, Polar מעבירה אתכם לעמוד שלנו <code>reverseai.vercel.app/thanks</code>, עם מזהה הרכישה (checkout) בכתובת העמוד. העמוד מבקש מהשרת שלנו את מפתח הרישיון; השרת מבקש אותו מ-Polar לפי המזהה הזה ומעביר אותו לדפדפן שלכם. הקוד שלנו לא שומר את המפתח ולא את המזהה. כמו כל בקשה, הבקשות של העמוד, והמזהה שבכתובת שלהן, מופיעים ביומני הבקשות של החברה שמארחת את האתר: יומני הבקשות שאנחנו רואים ב-Vercel נשמרים שעה אחת (סעיף 4ב). כמו בדיווחים, השרת שלנו הופך את כתובת ה-IP לקוד חד-כיווני שנשמר רק בזיכרון, כדי להגביל בקשות חוזרות (עד 30 בדקה מכתובת אחת).</p>
     <p><strong>הפעלה ובדיקה.</strong> כשמפעילים מפתח (מעמוד התודה או מתפריט האפליקציה), האפליקציה שולחת ל-API של Polar (<code>api.polar.sh</code>) את המפתח, את מזהה החשבון שלנו ב-Polar ותווית שמציינת רק את הפלטפורמה ("Harfio for Mac" או "Harfio for Windows"); Polar עונה עם מזהה הפעלה. מאז, פעם ביום, עותק בתשלום שולח ל-Polar את המפתח ואת מזהה ההפעלה כדי לבדוק שהרישיון עדיין בתוקף, ושולח אותם פעם נוספת אם מסירים את הרישיון מהמחשב. הבקשות האלה לא שולחות שום דבר על מה שאתם מקלידים, על המחשב שלכם או על אופן השימוש שלכם באפליקציה. כמו כל בקשה באינטרנט, הבקשות האלה חושפות את כתובת ה-IP שלכם ל-Polar, שמטפלת בה לפי מדיניות הפרטיות שלה. הבדיקה רצה רק בעותקים בתשלום, והיא לא תלויה בהגדרה "Check for updates automatically". אם אין גישה ל-Polar במשך 30 יום, האפליקציה חוזרת למצב החינמי עד הבדיקה המוצלחת הבאה.</p>
     <p><strong>ביטול עסקה.</strong> אם משתמשים בטופס ביטול העסקה (הכפתור "ביטול העסקה כאן"), הדפדפן שולח לשרת שלנו את השם, כתובת המייל, מפתח הרישיון או מספר ההזמנה אם מסרתם, והבחירה שלכם (ביטול עסקה או סיום עכשיו), בגוף הבקשה (ואף פעם לא בכתובת שלה). אנחנו משתמשים בהם רק כדי לטפל בביטול:</p>
     <ul>
       <li>השרת שלנו מחפש אותם ב-Polar, המשווקת שלנו, כדי למצוא את הרכישה: ההזמנה, המנוי, הסכום ששולם, מדינת החיוב והאם הסכמתם בדף התשלום שהרישיון יופעל מיד. אחר כך הוא מבקש מ-Polar לבצע את ההחזר ולסיים את המנוי, או, אם אין מה להחזיר, לעצור את החידוש בסוף התקופה ששולמה. <strong>הרישומים של Polar על ההזמנה, ההחזר והמנוי הם הרישום הקובע.</strong></li>
-      <li>הוא שולח ל-Google Apps Script שלנו את השם, כתובת המייל, מה שהזנתם, מועד ההודעה והתוצאה (מספר הזמנה, סכום, מדינה, הכלל שהוחל), והסקריפט שולח לכם אישור קבלה ואת התוצאה מחשבון Google שלנו. אנחנו מקבלים עותק של כל הודעה כשהיא מגיעה ושל כל תוצאה, והתראה כשנדרש טיפול ידני. <strong>המיילים האלה נשמרים בתיבת ה-Gmail שלנו (נשלחו ודואר נכנס)</strong> [מיילים: תקופת השמירה, 13 חודשים מההודעה?].<!-- owner/counsel: retention (see the English) --></li>
+      <li>הוא שולח ל-Google Apps Script שלנו את השם, כתובת המייל, מה שהזנתם, מועד ההודעה והתוצאה (מספר הזמנה, סכום, מדינה, הכלל שהוחל), והסקריפט שולח לכם אישור קבלה ואת התוצאה מחשבון Google שלנו. אנחנו מקבלים עותק של כל הודעה כשהיא מגיעה ושל כל תוצאה, והתראה כשנדרש טיפול ידני. <strong>המיילים האלה נשמרים בתיבת ה-Gmail שלנו (נשלחו ודואר נכנס)</strong> 13 חודשים ממועד ההודעה, כתיעוד של מה שביקשתם ומה שעשינו, ואז אנחנו מוחקים אותם.</li>
       <li>אם הפרטים לא מתאימים לרכישה, המייל שנשלח לכם כולל קישור לאישור הכתובת (ואותו קוד גם כטקסט, לדפדפנים בלי JavaScript). הקישור מכיל את מה שהזנתם בצורה מוצפנת בלבד; איננו שומרים אותו בשום מקום אחר, והוא מפסיק לפעול אחרי 7 ימים.</li>
       <li>כששליחת מייל נכשלת, Google שומרת הערת שגיאה קצרה ביומן ההרצות של הסקריפט, שעשויה לכלול את כתובת המייל שלכם.</li>
       <li>כמו כל בקשה, הבקשה של הטופס מופיעה ביומני הבקשות של החברה שמארחת את האתר, שאנחנו רואים במשך שעה אחת (סעיף 4ב). כמו בדיווחים, השרת שלנו הופך את כתובת ה-IP לקוד חד-כיווני שנשמר רק בזיכרון, כדי להגביל ניסיונות חוזרים (עד 6 בעשר דקות מכתובת אחת).</li>
@@ -218,7 +219,7 @@
     <p>הקוד שלנו לא שומר שום דבר אחר.</p>
 
     <h3>ו. ספירות שימוש (רק אם תסכימו)</h3>
-    <p>אחרי התיקון הראשון של Harfio, חלון קטן שואל פעם אחת אם תרצו לשתף ספירות שימוש; סגירת החלון נחשבת כסירוב. שום דבר לא נספר לפני שאתם מסכימים. אם תסכימו, האפליקציה שולחת לשרת שלנו בקשה אחת לכל יום שהסתיים, לכל היותר אחת בשעה; אם המחשב היה מנותק, היא משלימה עד 3 ימים קודמים, וימים ישנים יותר לא נשלחים. בקשה כוללת את התאריך; כמה שורות Harfio עקב אחריהן, כמה תיקונים עשה לבד וכמה מהבועה, כמה בועות הציג וכמה מהן דחיתם, כמה תיקונים ביטלתם וכמה דיווחים שלחתם; את גרסת Harfio ומערכת ההפעלה ואת הפלטפורמה (מק או ווינדוס); את שפות המקלדת שלכם; שתי הגדרות (תיקון אוטומטי ומצב חכם); את קבוצת הניסוי שלכם (סעיף 4ז); האם אתם בתקופת הניסיון, במצב החינמי או עם רישיון; ומזהה שימוש אקראי. אף פעם לא מה שמקלידים, שמות של אפליקציות או אתרים. הקישור "See exactly what is sent" בחלון מציג את הבקשה המדויקת. אם נשנה את מה שנשלח או את המטרה, השליחה תיפסק והאפליקציה תשאל שוב.</p>
+    <p>אחרי התיקון הראשון של הרפיו, חלון קטן שואל פעם אחת אם תרצו לשתף ספירות שימוש; סגירת החלון נחשבת כסירוב. שום דבר לא נספר לפני שאתם מסכימים. אם תסכימו, האפליקציה שולחת לשרת שלנו בקשה אחת לכל יום שהסתיים, לכל היותר אחת בשעה; אם המחשב היה מנותק, היא משלימה עד 3 ימים קודמים, וימים ישנים יותר לא נשלחים. בקשה כוללת את התאריך; כמה שורות הרפיו עקב אחריהן, כמה תיקונים עשה לבד וכמה מהבועה, כמה בועות הציג וכמה מהן דחיתם, כמה תיקונים ביטלתם וכמה דיווחים שלחתם; את גרסת הרפיו ומערכת ההפעלה ואת הפלטפורמה (מק או ווינדוס); את שפות המקלדת שלכם; שתי הגדרות (תיקון אוטומטי ומצב חכם); את קבוצת הניסוי שלכם (סעיף 4ז); האם אתם בתקופת הניסיון, במצב החינמי או עם רישיון; ומזהה שימוש אקראי. אף פעם לא מה שמקלידים, שמות של אפליקציות או אתרים. הקישור "See exactly what is sent" בחלון מציג את הבקשה המדויקת. אם נשנה את מה שנשלח או את המטרה, השליחה תיפסק והאפליקציה תשאל שוב.</p>
     <p>מזהה השימוש נוצר במחשב שלכם כשאתם מסכימים. הוא לא המזהה שבוחר את קבוצת הניסוי ואת המחיר (סעיף 3), שאף פעם לא יוצא מהמחשב; אבל הקבוצה עצמה כן נשלחת עם הספירות. הבקשה מגיעה לשרת שלנו, שמתארח ב-Vercel, ונשמרת במסד הנתונים שלנו ב-Neon (Postgres, באזור האיחוד האירופי, פרנקפורט): שורה אחת לכל מזהה שימוש ויום, עם השדות שלמעלה בדיוק. אף אחד אחר לא מקבל אותה. הקוד שלנו לא שומר כתובת IP, סוכן משתמש (user agent) או את שעת הקבלה. Vercel רואה את כתובת ה-IP בזמן ההעברה, ויומני הבקשות שאנחנו רואים ב-Vercel נשמרים שעה אחת; מעבר לזה, כמו בדיווחים, השרת שלנו רק הופך את הכתובת לקוד חד-כיווני שנשמר בזיכרון, כדי להגביל בקשות חוזרות. אנחנו מסתכלים על הספירות רק כסיכומים, למשל לפי קבוצת ניסוי ולפי מצב: ניסיון, חינם או רישיון. השורות נמחקות אחרי 6 חודשים.</p>
     <p>כדי להפסיק, כבו את "Share usage counts" בתפריט האפליקציה: שום דבר נוסף לא נספר או נשלח, והספירות שעוד לא נשלחו נמחקות מהמחשב. "Reset usage ID" נותן לימים הבאים מזהה חדש. "Delete my usage data…" מוחק כל יום שנשמר תחת מזהה השימוש הנוכחי שלכם ותחת עד 10 מזהים קודמים (אלה שהוחלפו ב-"Reset usage ID"); כיבוי השיתוף משאיר את המזהה במחשב, כך שהמחיקה עובדת גם אחר כך. אם מתקינים את האפליקציה מחדש או מוחקים את ההגדרות שלה, המזהים אובדים ואנחנו לא יכולים למצוא את השורות האלה, כי הן לא קשורות לשם או לכתובת מייל; הן נמחקות ממילא אחרי 6 חודשים. שורות שנמחקו עשויות להישאר זמן קצר בגיבויים של Neon. שיתוף הספירות הוא וולונטרי: האפליקציה עובדת אותו דבר גם אם לא מסכימים.</p>
 
@@ -241,21 +242,22 @@
 
     <h2>7. אבטחה</h2>
     <p>אנחנו נוקטים צעדים סבירים להגן על מה שבאחריותנו: אנחנו בונים ומפרסמים את הגרסאות בעצמנו, אפליקציית המק חתומה דיגיטלית, והאפליקציה בודקת עדכונים רק מול האתר שלנו. אף מערכת אינה מאובטחת לחלוטין.</p>
-    <p>ההגנה החשובה ביותר מובנית בתכנון: אנחנו לא מחזיקים את מה שאתם מקלידים, ולכן פריצה לחשבונות או לאתר שלנו לא יכולה לחשוף אותו. הסיכון המעשי הוא עותק מזויף של האפליקציה, ולכן הורידו את Harfio רק מ-<code>reverseai.vercel.app</code> או מדף הגרסאות הרשמי שלנו ב-GitHub. אם נגלה שערוץ ההפצה שלנו נפרץ, נפרסם הודעה באתר וככל האפשר גם בהודעת העדכון של האפליקציה, ונודיע למשתמשים שנפגעו ולרשויות כפי שהדין מחייב.</p>
+    <p>ההגנה החשובה ביותר מובנית בתכנון: אנחנו לא מחזיקים שום דבר ממה שאתם מקלידים, חוץ מדיווחים שבחרתם לשלוח (סעיף 4ד), ולכן פריצה לחשבונות או לאתר שלנו יכולה לחשוף רק אותם. הסיכון המעשי הוא עותק מזויף של האפליקציה, ולכן הורידו את הרפיו רק מ-<code>reverseai.vercel.app</code> או מדף הגרסאות הרשמי שלנו ב-GitHub. אם נגלה שערוץ ההפצה שלנו נפרץ, נפרסם הודעה באתר וככל האפשר גם בהודעת העדכון של האפליקציה, ונודיע למשתמשים שנפגעו ולרשויות כפי שהדין מחייב.</p>
 
     <h2>8. הזכויות שלכם</h2>
     <ul>
       <li><strong>ישראל:</strong> אתם רשאים לבקש לעיין במידע שאנחנו מחזיקים עליכם ולבקש לתקן או למחוק אותו (חוק הגנת הפרטיות, סעיפים 13–14), ולהגיש תלונה לרשות להגנת הפרטיות.</li>
       <li><strong>ארצות הברית:</strong> בהתאם למדינה שבה אתם גרים (למשל קליפורניה), ייתכן שיש לכם זכות לדעת, למחוק ולתקן מידע אישי ולבקש שלא יימכר או ישותף. אנחנו לא מוכרים ולא משתפים אותו, ולא נתייחס אליכם אחרת אם תממשו את זכויותיכם.</li>
-      <li><strong>האיחוד האירופי ובריטניה:</strong> אם חל עליכם ה-GDPR, יש לכם גם זכויות עיון, תיקון, מחיקה, הגבלה, התנגדות וניוד, ואתם רשאים להתלונן לרשות להגנת המידע במדינתכם.</li>
+      <li><strong>האיחוד האירופי ובריטניה:</strong> אם חל עליכם ה-GDPR או ה-GDPR הבריטי, יש לכם גם זכויות עיון, תיקון, מחיקה, הגבלה, התנגדות וניוד, ואתם רשאים להתלונן לרשות להגנת המידע במדינתכם.</li>
+<li><strong>במקומות אחרים:</strong> אם אתם בשווייץ, ברזיל, קנדה, אינדונזיה או מדינה אחרת עם חוק פרטיות משלה, יש לכם את הזכויות שהחוק שם מעניק. כתבו לנו ונטפל בבקשה כפי שאותו חוק מחייב.</li>
     </ul>
     <p>בפועל, אנחנו מחזיקים עליכם כמעט כלום. אם אתם משתפים ספירות שימוש, אנחנו שומרים את השורות היומיות שלהן 6 חודשים תחת מזהה אקראי, בלי שם ובלי כתובת מייל, ולכן איננו יכולים למצוא אותן לפי השם או המייל שלכם: כדי למחוק אותן, השתמשו ב-"Delete my usage data…" בתפריט האפליקציה (סעיף 4ו). אם קניתם רישיון, רשומות הרכישה נמצאות אצל Polar, ואנחנו יכולים לראות אותן כמתואר בסעיף 4ה. למימוש כל אחת מהזכויות: <a href="mailto:kazakov100+reverseai@gmail.com">kazakov100+reverseai@gmail.com</a>.</p>
 
     <h2>9. ילדים</h2>
-    <p>Harfio לא מיועד לילדים מתחת לגיל 13, ואיננו אוספים ביודעין מידע אישי עליהם. אם אתם סבורים שילד שלח לנו מידע אישי, פנו אלינו ונמחק אותו. אם אתם מתחת לגיל 16, בקשו רשות מהורה לפני שאתם משתפים ספירות שימוש.</p>
+    <p>הרפיו לא מיועד לילדים מתחת לגיל 13, ואיננו אוספים ביודעין מידע אישי עליהם. אם אתם סבורים שילד שלח לנו מידע אישי, פנו אלינו ונמחק אותו. אם אתם מתחת לגיל 16, בקשו רשות מהורה לפני שאתם משתפים ספירות שימוש.</p>
 
     <h2>10. העברה לחו"ל</h2>
-    <p>נותני השירות שלנו (Vercel,‏ GitHub,‏ Google ו-Neon) והמשווקת שלנו Polar נמצאים בארצות הברית ועשויים לעבד שם מידע, לפי אמצעי ההגנה שלהם (Polar מציינת את הסעיפים החוזיים התקניים של האיחוד האירופי, SCC, להעברות מהאיחוד ומבריטניה). שליחת רכישה או בדיקת רישיון ל-Polar בארצות הברית נדרשת כדי למכור לכם את הרישיון ולבדוק אותו. ספירות השימוש, אם אתם משתפים אותן, עוברות דרך השרת שלנו ב-Vercel ונשמרות באיחוד האירופי (Neon, פרנקפורט); אמצעי ההגנה של Neon חלים גם על גישה למידע הזה מחוץ לאיחוד.</p>
+    <p>נותני השירות שלנו (Vercel,‏ GitHub,‏ Google ו-Neon) והמשווקת שלנו Polar נמצאים בארצות הברית ועשויים לעבד שם מידע, לפי אמצעי ההגנה שלהם (Polar מציינת את הסעיפים החוזיים התקניים של האיחוד האירופי, SCC, להעברות מהאיחוד ומבריטניה). Vercel ו-Google מצהירות שהן מוסמכות במסגרת ה-EU–U.S. Data Privacy Framework. שליחת רכישה או בדיקת רישיון ל-Polar בארצות הברית נדרשת כדי למכור לכם את הרישיון ולבדוק אותו. ספירות השימוש, אם אתם משתפים אותן, עוברות דרך השרת שלנו ב-Vercel ונשמרות באיחוד האירופי (Neon, פרנקפורט); אמצעי ההגנה של Neon חלים גם על גישה למידע הזה מחוץ לאיחוד.</p>
 
     <h2>11. שינויים במדיניות</h2>
     <p>כל שינוי יפורסם בעמוד זה עם תאריך חדש. על שינויים מהותיים נודיע גם באתר או באפליקציה.</p>
