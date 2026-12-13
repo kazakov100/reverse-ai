@@ -2,3 +2,9 @@ sheet/
 tests/
 db/
 docs-drafts/
+# Locked for the friends build (Assaf, 2026-12-13; Legal friends-build sign-off, condition 3 alternative): not deployed, so they answer 404
+manage.html
+thanks.html
+withdraw-confirm.html
+api/v1/withdraw.mjs
+api/v1/withdraw-confirm.mjs
