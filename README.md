@@ -30,7 +30,7 @@ Tests: `npm test` (no install needed; the database is faked).
 
 ## Manage page (/manage) and withdrawals
 
-`/manage` is `manage.html`. Every page's footer has a "Withdraw from contract here" button to `/manage#withdraw`,
+`/manage` is `manage.html`. On the friends-build site only the privacy page and the purchase pages have the "Withdraw from contract here" button to `/manage#withdraw` (the public pages stay as live),
 which opens the form straight away.
 
 - **Cancel renewal** links to Polar's customer portal: the **sandbox** portal (`https://sandbox.polar.sh/typeslipe/portal`).
