@@ -5,8 +5,17 @@
     {
       "path": "/api/v1/cleanup",
       "schedule": "30 3 * * *"
+    },
+    {
+      "path": "/api/v1/rephrase/cleanup",
+      "schedule": "40 3 * * *"
     }
   ],
+  "functions": {
+    "api/v1/rephrase.mjs": {
+      "maxDuration": 30
+    }
+  },
   "regions": [
     "fra1"
   ]
