@@ -1,4 +1,4 @@
-// The automatic-refund rules (table v1, 2026-12-09) and decide(): may this payment be refunded, and how much?
+// The automatic-refund rules (table v2, 2026-12-10) and decide(): may this payment be refunded, and how much?
 // Spec: ~/Personal/harfio/legal/memos/reverse-ai-subscription-rules-by-market.md, "Automatic refunds: rules table".
 // Not legal advice; counsel should read the table before the first EU, UK or Israeli sale.
 // Pure: no I/O, no clock (the caller passes the notice time). The leading underscore keeps Vercel from serving it.
@@ -18,7 +18,7 @@
 // - One refund per payment. A portal cancel is never a withdrawal. A refund also ends the subscription (the caller
 //   revokes it).
 
-export const RULES_VERSION = '2026-12-09-v1';
+export const RULES_VERSION = '2026-12-10-v2';
 
 /** Days in a period, for pro rata. */
 export const PERIOD_DAYS = { month: 30, year: 365 };
@@ -55,9 +55,8 @@ export const SANCTIONED = ['CU', 'IR', 'KP', 'RU', 'SY', 'IQ', 'LB', 'BY'];
 export const RULES = {
   default: { id: 'R0', renewals: { month: false, year: true }, fullWithin: 0, full: false, endNow: false },
   countries: [
-    { id: 'R1', countries: EU_EEA },
-    { id: 'R2', countries: ['GB'], before: '2027-01-01' },
-    { id: 'R2-2027', countries: ['GB'], from: '2027-01-01', full: true },   // until counsel confirms pay-for-use
+    { id: 'R1', countries: EU_EEA, full: true },        // our policy (v2, 2026-12-10); the law allows pro rata with consent
+    { id: 'R2', countries: ['GB'], full: true },        // the same, before and after 1 Jan 2027
     { id: 'R3', countries: ['IL'], endNow: true },                         // the s.14ה(ב) fee is allowed but waived
     { id: 'R4-BR', countries: ['BR'], fullWithin: 7 },
     { id: 'R4-AR', countries: ['AR'], fullWithin: 10 },

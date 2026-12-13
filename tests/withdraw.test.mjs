@@ -121,7 +121,7 @@ test('a match by license key: receipt first, then refund, revoke, and the result
 
   assert.deepEqual(kinds(), ['receipt', 'alert', 'result']);
   assert.deepEqual(copy(), { name: 'Dana Buyer', email: 'buyer@example.com', ref: KEY, mode: 'withdraw', noticeAt: body.receivedAt,
-    outcome: 'notice', status: 'verified', rulesVersion: '2026-12-09-v1' });
+    outcome: 'notice', status: 'verified', rulesVersion: '2026-12-10-v2' });
   const receipt = email('receipt');
   assert.equal(receipt.secret, 's3cret');
   assert.equal(receipt.type, 'withdrawal');
@@ -143,8 +143,8 @@ test('a match by license key: receipt first, then refund, revoke, and the result
   assert.equal(refund.order_id, ORDER);
   assert.equal(refund.reason, 'customer_request');
   assert.equal(refund.amount, 113);
-  for (const part of ['rule R0', 'table 2026-12-09-v1', `notice ${body.receivedAt}`, '13 days used', 'pro_rata']) assert.ok(refund.comment.includes(part), part);
-  assert.deepEqual(refund.metadata, { rule: 'R0', rules_version: '2026-12-09-v1', notice_at: body.receivedAt, basis: 'pro_rata', asked: 'withdraw' });
+  for (const part of ['rule R0', 'table 2026-12-10-v2', `notice ${body.receivedAt}`, '13 days used', 'pro_rata']) assert.ok(refund.comment.includes(part), part);
+  assert.deepEqual(refund.metadata, { rule: 'R0', rules_version: '2026-12-10-v2', notice_at: body.receivedAt, basis: 'pro_rata', asked: 'withdraw' });
   assert.equal(refund.revoke_benefits, undefined);   // Polar refuses it on subscription orders
 
   const result = email('result').data;
@@ -153,7 +153,7 @@ test('a match by license key: receipt first, then refund, revoke, and the result
   assert.equal(result.tax, 19);
   assert.equal(result.currency, 'usd');
   assert.equal(result.rule, 'R0');
-  assert.equal(result.rulesVersion, '2026-12-09-v1');
+  assert.equal(result.rulesVersion, '2026-12-10-v2');
   assert.equal(result.noticeAt, body.receivedAt);
 });
 
@@ -206,7 +206,7 @@ test('no match: nothing changes; the address given gets a confirmation link carr
   const link = email('link').data;
   // the owner's copy: unverified, with the date to diarise
   assert.deepEqual(copy(), { name: 'Dana Buyer', email: 'someone.else@example.com', ref: KEY, mode: 'withdraw', noticeAt: body.receivedAt,
-    outcome: 'notice', status: 'unverified', reason: 'no_match', expires: link.expires, rulesVersion: '2026-12-09-v1' });
+    outcome: 'notice', status: 'unverified', reason: 'no_match', expires: link.expires, rulesVersion: '2026-12-10-v2' });
   assert.equal(link.email, 'someone.else@example.com');
   assert.ok(link.link.startsWith('https://reverseai.vercel.app/withdraw-confirm#t='), link.link);
   const token = link.link.split('#t=')[1];

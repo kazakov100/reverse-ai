@@ -9,6 +9,8 @@ footer rename in section 2. This folder is in `.vercelignore`, so it never deplo
 
 ## How it works now (rules table `2026-12-09-v1`)
 
+_Since 2026-12-10 the table is `2026-12-10-v2`: EU, EEA and UK withdrawals in time get the full price (R1, R2). Its texts are in `legal/sign-offs/2026-12-10-refund-table-v2.md`; the pro-rata wording below now applies outside those countries._
+
 - Every page's footer has a **"Withdraw from contract here"** button to `/manage#withdraw`. No login. The form asks for
   name, email, license key or order number (optional) and, for Israel, "withdraw" or "end now and get the unused part
   back". The button that sends it says **"Confirm withdrawal"**.

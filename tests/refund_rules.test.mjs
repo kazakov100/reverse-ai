@@ -15,7 +15,7 @@ const yearly = (over = {}) => order({ net_amount: 1000, refundable_amount: 1000,
 const day = n => new Date(Date.parse('2026-12-01T12:00:00Z') + n * 86_400_000);
 const ask = (over = {}) => decide({ order: order(), interval: 'month', country: 'US', notice: day(0), consent: true, ...over });
 
-test('the table has a version', () => assert.equal(RULES_VERSION, '2026-12-09-v1'));
+test('the table has a version', () => assert.equal(RULES_VERSION, '2026-12-10-v2'));
 
 test('R0 default: day 13 on $2 monthly = 113, on $10 yearly = 964, day 0 = full', () => {
   assert.deepEqual(ask({ notice: day(13) }),
@@ -68,26 +68,38 @@ test('monthly renewals: nothing outside Israel; yearly renewals are covered', ()
   assert.equal(ask({ order: yearly({ billing_reason: 'subscription_cycle' }), interval: 'year', notice: day(13) }).amount, 964);
 });
 
-test('R1 EU/EEA: 30 countries, same as R0', () => {
+// Table v2 (2026-12-10, legal/sign-offs/2026-12-10-refund-table-v2.md): EU, EEA and UK withdrawals in time get the full price.
+test('v2: an EU buyer with consent, day 10: full, R1 (all 30 countries; CH is not one)', () => {
   assert.equal(EU_EEA.length, 30);
-  for (const cc of ['DE', 'FR', 'GR', 'NO', 'IS', 'LI']) {
-    const d = ask({ country: cc, notice: day(13) });
-    assert.equal(d.ruleId, 'R1', cc);
-    assert.equal(d.amount, 113);
+  for (const cc of ['DE', 'FR', 'GR', 'NO', 'IS', 'LI', 'de']) {
+    assert.deepEqual(ask({ country: cc, notice: day(10) }),
+      { eligible: true, amount: 200, basis: 'full_rule', reason: 'in_time', ruleId: 'R1', daysUsed: 10, owner: false }, cc);
   }
-  assert.equal(ask({ country: 'de', notice: day(13) }).ruleId, 'R1');
-  assert.equal(ask({ country: 'CH', notice: day(13) }).ruleId, 'R0');
+  assert.equal(ask({ country: 'FR', order: yearly(), interval: 'year', notice: day(13) }).amount, 1000);
+  assert.equal(ask({ country: 'DE', notice: day(16) }).reason, 'outside_window');
+  assert.equal(ask({ country: 'CH', notice: day(10) }).ruleId, 'R0');
 });
 
-test('R2 UK: before 2027-01-01 pro rata; from 2027-01-01 full, same window', () => {
-  const before = ask({ country: 'GB', order: order({ created_at: '2026-12-31T23:00:00Z' }), notice: '2027-01-13T09:00:00Z' });
-  assert.equal(before.ruleId, 'R2');
-  assert.equal(before.amount, 113);
-  const after = ask({ country: 'GB', order: order({ created_at: '2027-01-02T09:00:00Z' }), notice: '2027-01-12T09:00:00Z' });
-  assert.deepEqual(after, { eligible: true, amount: 200, basis: 'full_rule', reason: 'in_time', ruleId: 'R2-2027', daysUsed: 10, owner: false });
+test('v2: a UK buyer with consent, paid 2026-12-15, day 10: full, R2 (before and after 1 Jan 2027 alike)', () => {
+  assert.deepEqual(ask({ country: 'GB', order: order({ created_at: '2026-12-15T09:00:00Z' }), notice: '2026-12-25T09:00:00Z' }),
+    { eligible: true, amount: 200, basis: 'full_rule', reason: 'in_time', ruleId: 'R2', daysUsed: 10, owner: false });
+  assert.equal(ask({ country: 'GB', order: order({ created_at: '2027-01-02T09:00:00Z' }), notice: '2027-01-12T09:00:00Z' }).ruleId, 'R2');
   assert.equal(ask({ country: 'GB', order: yearly({ created_at: '2027-02-01T00:00:00Z', billing_reason: 'subscription_cycle' }),
     interval: 'year', notice: '2027-02-14T00:00:00Z' }).amount, 1000);
   assert.equal(ask({ country: 'GB', order: order({ created_at: '2027-01-02T09:00:00Z' }), notice: '2027-01-19T00:00:00Z' }).reason, 'outside_window');
+});
+
+test('v2: an EU monthly renewal is still not covered', () => {
+  assert.deepEqual(ask({ country: 'DE', order: order({ billing_reason: 'subscription_cycle' }), notice: day(2) }),
+    { eligible: false, amount: 0, basis: null, reason: 'monthly_renewal', ruleId: 'R1', daysUsed: null, owner: false });
+});
+
+test('v2: an Israeli and a US buyer are still pro rata', () => {
+  for (const cc of ['IL', 'US']) {
+    const d = ask({ country: cc, notice: day(13) });
+    assert.equal(d.basis, 'pro_rata', cc);
+    assert.equal(d.amount, 113, cc);
+  }
 });
 
 test('R3a Israel: a withdrawal within 14 days is pro rata, no fee', () => {
@@ -207,7 +219,7 @@ test('calendar days in UTC; a notice stamped before the payment (clock skew) is 
 test('ruleFor and isSanctioned', () => {
   assert.equal(ruleFor('IL', '2026-12-01').id, 'R3');
   assert.equal(ruleFor(null, '2026-12-01').id, 'R0');
-  assert.equal(ruleFor('gb', '2027-01-01').id, 'R2-2027');
+  assert.equal(ruleFor('gb', '2027-01-01').id, 'R2');
   assert.equal(ruleFor('GB', '2026-12-31').id, 'R2');
   for (const cc of ['IR', 'ru', 'KP', 'SY', 'CU', 'LB', 'IQ', 'BY']) assert.equal(isSanctioned(cc), true, cc);
   for (const cc of ['IL', 'US', 'UA', '', null]) assert.equal(isSanctioned(cc), false, String(cc));
