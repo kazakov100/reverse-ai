@@ -35,15 +35,17 @@
   <article class="en" lang="en" dir="ltr">
     <h1>Privacy Policy</h1>
     <p class="updated">Last updated: 10 December 2026</p>
+    <p>Some sections describe features that only newer versions of Harfio have (licenses, usage counts, price tests and Rephrase); they apply only if your copy has them.</p>
 
     <div class="box">
       <h2>The short version</h2>
       <ul>
-        <li><strong>What you type stays on your computer.</strong> Harfio reads your typing to spot text typed in the wrong keyboard. It keeps only the line you're typing (and, for one minute, the line before it), in memory. It never saves it, and sends it only if you click Report.</li>
+        <li><strong>What you type stays on your computer, unless you send it.</strong> Harfio reads your typing to spot text typed in the wrong keyboard. It keeps only the line you're typing (and, for one minute, the line before it), in memory. It never saves it, and sends it only if you click Report or use Rephrase.</li>
         <li><strong>No account, no ads, no tracking.</strong> We don't sell or share personal information.</li>
         <li><strong>One daily update check.</strong> Once a day the app asks our website whether a newer version exists, and downloads improved language files when there are new ones. The request carries nothing about you or your typing, but like any web request it shows your IP address to the website's host. You can turn it off.</li>
-        <li><strong>Paying, if you choose to.</strong> The free trial is counted only on your computer. If you buy a license, Polar, our reseller, handles the payment, and a paid copy checks its license key with Polar once a day. Nothing about your typing is involved.</li>
+        <li><strong>Paying, if you choose to.</strong> The free trial is counted only on your computer. If you buy a license, Polar, our reseller, handles the payment, and a paid copy checks its license key with Polar once a day, and our server checks it again when you use Rephrase. Nothing about your typing is involved.</li>
         <li><strong>Reports only when you click.</strong> If Harfio gets something wrong, Report sends us those words and a few technical details, with no name or identifier unless you add your email address for an answer. Nothing is sent unless you click it.</li>
+        <li><strong>Rephrase, only if you turn it on.</strong> When you press its shortcut, the app sends the text you selected, or the line you just typed, to our server, which passes it to Cloudflare's AI service to write three versions. Nothing is sent before you press it. We don't keep the text, and Cloudflare says it doesn't either.</li>
         <li><strong>Usage counts, only if you say yes.</strong> If you agree, once a day Harfio sends counts from your recent days (lines it followed, fixes made, bubbles shown and declined, fixes undone), with the app and system version, your keyboard languages, two settings, your test group, whether you're on the trial, free or licensed, and a random ID made on your computer. Never what you type, app names or websites. You can turn it off, reset the ID or delete what was sent from the app's menu.</li>
       </ul>
     </div>
@@ -55,10 +57,10 @@
     <ul>
       <li>To work, the app needs the Accessibility permission (Mac) or a keyboard hook (Windows), which lets it see the keys you press in other apps.</li>
       <li>It keeps only the line you're currently typing, in memory. When the line ends (you press Return, click or switch apps), it keeps that line in memory for one more minute, so its menu can offer to report it, and then forgets it. It doesn't keep lines of a single word, very long lines, or anything typed in a password field.</li>
-      <li>It never writes what you type to disk and never sends it over the internet, unless you click Report (section 4d). We never see it otherwise.</li>
+      <li>It never writes what you type to disk and never sends it over the internet, unless you click Report (section 4d) or use Rephrase (section 4h). We never see it otherwise.</li>
       <li>It ignores password fields, apps on its exclusion list (password managers, by default) and words that contain digits.</li>
-      <li>When you accept a fix, the app deletes the mistyped text and types the correction. It doesn't use your clipboard.</li>
-      <li>All language processing, including Smart mode's small AI model, runs on your computer.</li>
+      <li>When you accept a fix, the app deletes the mistyped text and types the correction. It doesn't use your clipboard for this (Rephrase does, briefly: section 4h).</li>
+      <li>All language processing for fixes, including Smart mode's small AI model, runs on your computer. Rephrase is the exception (section 4h).</li>
     </ul>
 
     <h2>3. What's saved on your computer</h2>
@@ -69,9 +71,10 @@
       <li>The free trial's counts: the day of your first fix, how many fixes the app has made and on how many days, and how many free fixes you've used today. They're kept in the app's settings, with a copy in the Keychain (Mac) or under the app's registry key (Windows) so that reinstalling doesn't restart the trial. They never leave your computer.</li>
       <li>A random number made the first time the app runs, used only to pick your group in our small tests (section 4g), such as which of our prices the app shows you. It never leaves your computer.</li>
       <li>If you buy a license: the license key and its activation ID (section 4e), in the Keychain (Mac) or in a file encrypted for your Windows account.</li>
+      <li>If you turn on Rephrase without a license, the app also keeps its Rephrase ID, and how many of your starting rephrases you've used, in the Keychain (the item "reverse.ai rephrase" in Keychain Access), so reinstalling the app doesn't reset your Rephrase limit. You can delete it there. Our server's counts for that ID are deleted as section 4h says.</li>
       <li>If you share usage counts: the counts of today and of up to 3 finished days waiting to be sent, the random usage ID (and up to 10 earlier ones, kept only so you can delete what was sent with them), and the version of the question you answered. Nothing is counted while sharing is off.</li>
     </ul>
-    <p>Uninstalling the app (and, on Windows, deleting its <code>reverse.ai</code> folders) removes this data, except the copy of the trial counts and, on a Mac, the license: these stay in the Keychain (the items "reverse.ai usage" and "reverse.ai license" in Keychain Access) or, on Windows, under <code>HKCU\Software\reverse.ai</code>, until you delete them.</p>
+    <p>Uninstalling the app (and, on Windows, deleting its <code>reverse.ai</code> folders) removes this data, except the copy of the trial counts and, on a Mac, the license: these stay in the Keychain (the items "reverse.ai usage", "reverse.ai license" and, if you turned on Rephrase, "reverse.ai rephrase" in Keychain Access) or, on Windows, under <code>HKCU\Software\reverse.ai</code>, until you delete them.</p>
 
     <h2>4. What leaves your computer</h2>
     <h3>a. The daily update check</h3>
@@ -109,6 +112,12 @@
     <h3>g. Small tests</h3>
     <p>Some settings, such as how long the app waits after you stop typing, and the price offered, can differ between copies so we can learn what works better. The group is picked at random on your computer, from an ID that never leaves it; if you share usage counts, the group you're in goes with them. The price the app shows you is the price at checkout. We never set prices by country, language or device.</p>
 
+    <h3 id="rephrase">h. Rephrase (only if you turn it on)</h3>
+    <p>Rephrase is off until you turn it on in the menu and agree in its window. After that, only when you press its shortcut, the app sends the text you selected, or the line you just typed (3 or more words, at most 1,500 characters), with its language, the style asked for (one request each for Fix mistakes, Polished and Shorter), the app version, the version number of the Rephrase consent you agreed to and a random number for this rephrase, to our server, hosted by Vercel (EU region, Frankfurt). Paid copies send their license key and activation ID with it. Our server checks them with Polar, our reseller, sending nothing else about you, and keeps a valid answer only in its memory, for up to 10 minutes. Copies without a license send a random Rephrase ID, made on your computer when you agreed. Our server uses the consent's version number only to check that you agreed to the current version. (Addenda 10 and 12) Nothing is sent from password fields, terminals, code editors or apps you or your IT excluded. To read a selection, the app presses Copy for you and then puts your clipboard back; a clipboard manager, if you use one, may keep that copy.</p>
+    <p>Our server passes only the text and our fixed instructions, once for each version (twice if the first try fails or doesn't pass our checks), with no key, ID or IP address, to Cloudflare Workers AI (Cloudflare, Inc., USA). The service writes three versions and sends them back. Our code doesn't log or store the text or the versions. Cloudflare doesn't keep it after answering, except where the law requires. It may process it outside your country (section 10).</p>
+    <p>To enforce limits, our server keeps, for each license key or Rephrase ID: a count of rephrases (presses of the shortcut) per day, deleted after 31 days; for a Rephrase ID, also a running total and the days its starting rephrases ran out and it was last used, deleted 6 months after its last request; and, for each rephrase, a random number the app makes for it, when it came, how many requests it made and what was decided about your limit, deleted the next day at the latest. Keys and IDs are kept only as one-way codes mixed with a random value (salted hashes). The server also keeps a monthly cost total, which isn't linked to anyone. Vercel sees your IP address in transit (section 4b). (Addendum 11)</p>
+    <p>We process the text to give you the rewrites you ask for (our contract with you) and, because a text can contain health or other sensitive details, with your explicit consent in the Rephrase window. You can turn Rephrase off in the menu at any time; sending stops at once.</p>
+
     <h2>5. What we don't do</h2>
     <p>No account or sign-up with us. No analytics or telemetry, except the daily usage counts if you agree to share them. No advertising. No selling or "sharing" of personal information, as those terms are defined in California law. No tracking across websites or apps. Because we don't track you, browser "Do Not Track" signals don't change anything.</p>
 
@@ -140,7 +149,7 @@
     <p>Harfio isn't directed to children under 13, and we don't knowingly collect their personal information. If you believe a child has sent us personal information, contact us and we'll delete it. If you're under 16, ask a parent before you share usage counts.</p>
 
     <h2>10. International transfers</h2>
-    <p>Our service providers (Vercel, GitHub, Google and Neon) and our reseller Polar are based in the United States and may process data there, under their own safeguards (Polar names the EU Standard Contractual Clauses for transfers from the EU and UK). Vercel and Google say they are certified under the EU–U.S. Data Privacy Framework. Sending a purchase or a license check to Polar in the United States is needed to sell you the license and to check it. Usage counts, if you share them, pass through our server on Vercel and are stored in the EU (Neon, Frankfurt); Neon's safeguards also cover access to that data from outside the EU.</p>
+    <p>Our service providers (Vercel, GitHub, Google, Neon and, if you turn on Rephrase, Cloudflare) and our reseller Polar are based in the United States and may process data there, under their own safeguards (Polar names the EU Standard Contractual Clauses for transfers from the EU and UK). Vercel, Google and Cloudflare say they are certified under the EU–U.S. Data Privacy Framework. Sending a purchase or a license check to Polar in the United States is needed to sell you the license and to check it. Usage counts, if you share them, pass through our server on Vercel and are stored in the EU (Neon, Frankfurt); Neon's safeguards also cover access to that data from outside the EU.</p>
 
     <h2>11. Changes to this policy</h2>
     <p>We'll post any change on this page with a new date. For important changes, we'll also say so on the website or in the app.</p>
@@ -152,15 +161,17 @@
   <article class="he" lang="he" dir="rtl">
     <h1>מדיניות פרטיות</h1>
     <p class="updated">עדכון אחרון: 10 בדצמבר 2026</p>
+    <p>חלק מהסעיפים מתארים יכולות שיש רק בגרסאות חדשות יותר של הרפיו (רישיונות, ספירות שימוש, ניסויי מחיר ו-Rephrase); הם חלים רק אם הן קיימות בעותק שלכם.</p>
 
     <div class="box">
       <h2>בקצרה</h2>
       <ul>
-        <li><strong>מה שמקלידים נשאר במחשב.</strong> הרפיו קורא את ההקלדה כדי לזהות טקסט שנכתב בשפת מקלדת לא נכונה. הוא שומר רק את השורה שמקלידים כרגע (ולמשך דקה גם את השורה שלפניה), בזיכרון. הוא לעולם לא שומר אותה, ושולח אותה רק אם לוחצים Report.</li>
+        <li><strong>מה שמקלידים נשאר במחשב, אלא אם שולחים אותו.</strong> הרפיו קורא את ההקלדה כדי לזהות טקסט שנכתב בשפת מקלדת לא נכונה. הוא שומר רק את השורה שמקלידים כרגע (ולמשך דקה גם את השורה שלפניה), בזיכרון. הוא לעולם לא שומר אותה, ושולח אותה רק אם לוחצים Report או משתמשים ב-Rephrase.</li>
         <li><strong>בלי חשבון, בלי פרסומות, בלי מעקב.</strong> אנחנו לא מוכרים ולא משתפים מידע אישי.</li>
         <li><strong>בדיקת עדכונים אחת ביום.</strong> פעם ביום האפליקציה שואלת את האתר שלנו אם יש גרסה חדשה, ומורידה קובצי שפה משופרים כשיש חדשים. הבקשה לא כוללת שום מידע עליכם או על מה שאתם מקלידים, אבל כמו כל בקשה באינטרנט, היא חושפת את כתובת ה-IP שלכם לחברה שמארחת את האתר. אפשר לכבות אותה.</li>
-        <li><strong>תשלום, אם תבחרו לשלם.</strong> תקופת הניסיון החינמית נספרת רק במחשב שלכם. אם קונים רישיון, Polar, המשווקת שלנו, מטפלת בתשלום, ועותק בתשלום בודק את מפתח הרישיון שלו מול Polar פעם ביום. שום דבר ממה שאתם מקלידים לא מעורב בזה.</li>
+        <li><strong>תשלום, אם תבחרו לשלם.</strong> תקופת הניסיון החינמית נספרת רק במחשב שלכם. אם קונים רישיון, Polar, המשווקת שלנו, מטפלת בתשלום, ועותק בתשלום בודק את מפתח הרישיון שלו מול Polar פעם ביום, והשרת שלנו בודק אותו שוב כשמשתמשים ב-Rephrase. שום דבר ממה שאתם מקלידים לא מעורב בזה.</li>
         <li><strong>דיווח רק כשלוחצים.</strong> אם הרפיו טועה, הכפתור Report שולח לנו את המילים האלה וכמה פרטים טכניים, בלי שם ובלי מזהה, אלא אם מוסיפים כתובת מייל כדי לקבל תשובה. שום דבר לא נשלח בלי שלוחצים עליו.</li>
+        <li><strong>Rephrase, רק אם מפעילים אותו.</strong> כשלוחצים על הקיצור שלו, האפליקציה שולחת את הטקסט שסימנתם, או את השורה שהקלדתם עכשיו, לשרת שלנו, שמעביר אותו לשירות הבינה המלאכותית של Cloudflare כדי לכתוב שלוש גרסאות. שום דבר לא נשלח לפני שלוחצים. אנחנו לא שומרים את הטקסט, ולפי Cloudflare, גם היא לא.</li>
         <li><strong>ספירות שימוש, רק אם תסכימו.</strong> אם תסכימו, פעם ביום הרפיו שולח ספירות מהימים האחרונים (כמה שורות הוא עקב אחריהן, כמה תיקונים עשה, כמה בועות הוצגו וכמה מהן נדחו, כמה תיקונים בוטלו), יחד עם גרסת האפליקציה ומערכת ההפעלה, שפות המקלדת שלכם, שתי הגדרות, קבוצת הניסוי שלכם, האם אתם בתקופת הניסיון, במצב החינמי או עם רישיון, ומזהה אקראי שנוצר במחשב שלכם. אף פעם לא מה שמקלידים, שמות של אפליקציות או אתרים. אפשר לכבות את זה, לאפס את המזהה או למחוק את מה שנשלח, מתפריט האפליקציה.</li>
       </ul>
     </div>
@@ -172,10 +183,10 @@
     <ul>
       <li>כדי לפעול, האפליקציה צריכה הרשאת נגישות (במק) או האזנה למקלדת (בווינדוס), שמאפשרות לה לראות את המקשים שלוחצים באפליקציות אחרות.</li>
       <li>היא שומרת רק את השורה שמקלידים כרגע, בזיכרון. כשהשורה מסתיימת (לוחצים Enter, לוחצים בעכבר או עוברים לאפליקציה אחרת), היא שומרת אותה בזיכרון עוד דקה אחת, כדי שהתפריט יוכל להציע לדווח עליה, ואז שוכחת אותה. היא לא שומרת שורות של מילה אחת, שורות ארוכות מאוד או כל דבר שהוקלד בשדה סיסמה.</li>
-      <li>היא לעולם לא כותבת את מה שמקלידים לדיסק ולא שולחת אותו באינטרנט, אלא אם לוחצים Report (סעיף 4ד). מעבר לזה אנחנו אף פעם לא רואים אותו.</li>
+      <li>היא לעולם לא כותבת את מה שמקלידים לדיסק ולא שולחת אותו באינטרנט, אלא אם לוחצים Report (סעיף 4ד) או משתמשים ב-Rephrase (סעיף 4ח). מעבר לזה אנחנו אף פעם לא רואים אותו.</li>
       <li>היא מתעלמת משדות סיסמה, מאפליקציות ברשימת ההחרגה (מנהלי סיסמאות, כברירת מחדל) וממילים שיש בהן ספרות.</li>
-      <li>כשמאשרים תיקון, האפליקציה מוחקת את הטקסט השגוי ומקלידה את התיקון. היא לא משתמשת בלוח ההעתקה.</li>
-      <li>כל עיבוד השפה, כולל מודל הבינה המלאכותית הקטן של מצב חכם (Smart mode), רץ על המחשב שלכם.</li>
+      <li>כשמאשרים תיקון, האפליקציה מוחקת את הטקסט השגוי ומקלידה את התיקון. היא לא משתמשת לשם כך בלוח ההעתקה (Rephrase כן, לרגע: סעיף 4ח).</li>
+      <li>כל עיבוד השפה לתיקונים, כולל מודל הבינה המלאכותית הקטן של מצב חכם (Smart mode), רץ על המחשב שלכם. Rephrase הוא היוצא מן הכלל (סעיף 4ח).</li>
     </ul>
 
     <h2>3. מה נשמר במחשב שלכם</h2>
@@ -186,9 +197,10 @@
       <li>הספירות של תקופת הניסיון: היום של התיקון הראשון, כמה תיקונים האפליקציה עשתה ובכמה ימים, וכמה תיקונים חינמיים כבר ניצלתם היום. הן נשמרות בהגדרות האפליקציה, ועותק שלהן נשמר ב-Keychain (במק) או תחת מפתח הרישום של האפליקציה (בווינדוס), כדי שהתקנה מחדש לא תתחיל את תקופת הניסיון מההתחלה. הן אף פעם לא יוצאות מהמחשב.</li>
       <li>מספר אקראי שנוצר בהפעלה הראשונה של האפליקציה, ומשמש רק כדי לבחור את הקבוצה שלכם בניסויים הקטנים שלנו (סעיף 4ז), למשל איזה מהמחירים שלנו האפליקציה מציגה לכם. הוא אף פעם לא יוצא מהמחשב.</li>
       <li>אם קניתם רישיון: מפתח הרישיון ומזהה ההפעלה שלו (סעיף 4ה), ב-Keychain (במק) או בקובץ שמוצפן לחשבון ה-Windows שלכם.</li>
+      <li>אם מפעילים את Rephrase בלי רישיון, האפליקציה שומרת גם את מזהה ה-Rephrase שלה, ואת מספר הניסוחים הראשונים שכבר השתמשתם בהם, ב-Keychain (הפריט "reverse.ai rephrase" ב-Keychain Access), כך שהתקנה מחדש של האפליקציה לא מאפסת את מגבלת ה-Rephrase שלכם. אפשר למחוק אותו שם. הספירות של השרת שלנו עבור המזהה הזה נמחקות כמתואר בסעיף 4ח.</li>
       <li>אם אתם משתפים ספירות שימוש: הספירות של היום ושל עד 3 ימים שהסתיימו ומחכים לשליחה, מזהה השימוש האקראי (ועד 10 מזהים קודמים, שנשמרים רק כדי שתוכלו למחוק את מה שנשלח איתם), והגרסה של השאלה שעניתם עליה. כשהשיתוף כבוי, שום דבר לא נספר.</li>
     </ul>
-    <p>הסרת האפליקציה (ובווינדוס גם מחיקת תיקיות ה-<code>reverse.ai</code> שלה) מוחקת את המידע הזה, חוץ מהעותק של ספירות תקופת הניסיון, ובמק גם הרישיון: הם נשארים ב-Keychain (הפריטים "reverse.ai usage" ו-"reverse.ai license" ב-Keychain Access) או, בווינדוס, תחת <code>HKCU\Software\reverse.ai</code>, עד שתמחקו אותם.</p>
+    <p>הסרת האפליקציה (ובווינדוס גם מחיקת תיקיות ה-<code>reverse.ai</code> שלה) מוחקת את המידע הזה, חוץ מהעותק של ספירות תקופת הניסיון, ובמק גם הרישיון: הם נשארים ב-Keychain (הפריטים "reverse.ai usage",‏ "reverse.ai license" ואם הפעלתם Rephrase, גם "reverse.ai rephrase", ב-Keychain Access) או, בווינדוס, תחת <code>HKCU\Software\reverse.ai</code>, עד שתמחקו אותם.</p>
 
     <h2>4. מה יוצא מהמחשב שלכם</h2>
     <h3>א. בדיקת העדכונים היומית</h3>
@@ -226,6 +238,12 @@
     <h3>ז. ניסויים קטנים</h3>
     <p>חלק מההגדרות, כמו כמה זמן האפליקציה מחכה אחרי שמפסיקים להקליד, והמחיר שמוצע, יכולים להיות שונים בין עותקים, כדי שנלמד מה עובד טוב יותר. הקבוצה נבחרת באקראי במחשב שלכם, לפי מזהה שאף פעם לא יוצא ממנו; אם אתם משתפים ספירות שימוש, הקבוצה שלכם נשלחת איתן. המחיר שהאפליקציה מציגה לכם הוא המחיר בדף התשלום. אנחנו אף פעם לא קובעים מחירים לפי מדינה, שפה או מכשיר.</p>
 
+    <h3 id="rephrase-he">ח. Rephrase (רק אם מפעילים אותו)</h3>
+    <p>Rephrase כבוי עד שמפעילים אותו בתפריט ומסכימים בחלון שלו. אחרי זה, ורק כשלוחצים על הקיצור שלו, האפליקציה שולחת את הטקסט שסימנתם, או את השורה שהקלדתם עכשיו (3 מילים לפחות, עד 1,500 תווים), יחד עם השפה שלו, הסגנון המבוקש (בקשה נפרדת לכל סגנון: Fix mistakes,‏ Polished ו-Shorter), גרסת האפליקציה, מספר הגרסה של הסכמת Rephrase שנתתם ומספר אקראי לניסוח הזה, לשרת שלנו, שמתארח ב-Vercel (באזור האיחוד האירופי, פרנקפורט). עותקים בתשלום שולחים איתו גם את מפתח הרישיון ואת מזהה ההפעלה. השרת שלנו בודק אותם מול Polar, המשווקת שלנו, בלי לשלוח שום פרט אחר עליכם, ושומר תשובה תקפה רק בזיכרון שלו, עד 10 דקות. עותקים בלי רישיון שולחים מזהה Rephrase אקראי, שנוצר במחשב שלכם כשהסכמתם. השרת שלנו משתמש במספר הגרסה של ההסכמה רק כדי לבדוק שהסכמתם לגרסה הנוכחית. שום דבר לא נשלח משדות סיסמה, מטרמינלים, מעורכי קוד או מאפליקציות שאתם או מחלקת ה-IT שלכם החרגתם. כדי לקרוא טקסט מסומן, האפליקציה מבצעת בשבילכם העתקה (Copy) ואז מחזירה ללוח ההעתקה את מה שהיה בו; אם אתם משתמשים במנהל לוח העתקה, הוא עשוי לשמור את ההעתקה הזו.</p>
+    <p>השרת שלנו מעביר רק את הטקסט ואת ההוראות הקבועות שלנו, פעם אחת לכל גרסה (פעמיים אם הניסיון הראשון נכשל או לא עובר את הבדיקות שלנו), בלי מפתח, מזהה או כתובת IP, ל-Cloudflare Workers AI (Cloudflare, Inc., ארה"ב). השירות כותב שלוש גרסאות ומחזיר אותן. הקוד שלנו לא מתעד ולא שומר את הטקסט או את הגרסאות. Cloudflare לא שומרת אותו אחרי שהיא עונה, אלא אם החוק מחייב. היא עשויה לעבד אותו מחוץ למדינה שלכם (סעיף 10).</p>
+    <p>כדי לאכוף את המגבלות, השרת שלנו שומר, לכל מפתח רישיון או מזהה Rephrase: ספירה של ניסוחים (לחיצות על הקיצור) לכל יום, שנמחקת אחרי 31 ימים; למזהה Rephrase גם סך מצטבר, התאריך שבו נגמרו הניסוחים הראשונים שלו והתאריך האחרון שבו השתמשו בו, שנמחקים 6 חודשים אחרי הבקשה האחרונה שלו; ולכל ניסוח, מספר אקראי שהאפליקציה יוצרת עבורו, מתי הוא הגיע, כמה בקשות נשלחו עבורו ומה הוחלט לגבי המגבלה שלכם, שנמחקים לכל המאוחר למחרת. מפתחות ומזהים נשמרים רק כקוד חד-כיווני מעורבב בערך אקראי (salted hash). השרת שומר גם סך עלות חודשי, שאינו מקושר לאף אחד. Vercel רואה את כתובת ה-IP שלכם בזמן ההעברה (סעיף 4ב).</p>
+    <p>אנחנו מעבדים את הטקסט כדי לתת לכם את הגרסאות שביקשתם (החוזה בינינו), ומכיוון שטקסט עשוי לכלול מידע על בריאות או פרטים רגישים אחרים, גם על סמך ההסכמה המפורשת שלכם בחלון של Rephrase. אפשר לכבות את Rephrase בתפריט בכל עת; השליחה נפסקת מיד.</p>
+
     <h2>5. מה אנחנו לא עושים</h2>
     <p>אין חשבון או הרשמה אצלנו. אין אנליטיקה או טלמטריה, חוץ מספירות השימוש היומיות אם הסכמתם לשתף אותן. אין פרסום. אין מכירה או "שיתוף" של מידע אישי, כהגדרתם בדין בקליפורניה. אין מעקב בין אתרים או אפליקציות. מכיוון שאיננו עוקבים אחריכם, אותות "Do Not Track" בדפדפן לא משנים דבר.</p>
 
@@ -257,7 +275,7 @@
     <p>הרפיו לא מיועד לילדים מתחת לגיל 13, ואיננו אוספים ביודעין מידע אישי עליהם. אם אתם סבורים שילד שלח לנו מידע אישי, פנו אלינו ונמחק אותו. אם אתם מתחת לגיל 16, בקשו רשות מהורה לפני שאתם משתפים ספירות שימוש.</p>
 
     <h2>10. העברה לחו"ל</h2>
-    <p>נותני השירות שלנו (Vercel,‏ GitHub,‏ Google ו-Neon) והמשווקת שלנו Polar נמצאים בארצות הברית ועשויים לעבד שם מידע, לפי אמצעי ההגנה שלהם (Polar מציינת את הסעיפים החוזיים התקניים של האיחוד האירופי, SCC, להעברות מהאיחוד ומבריטניה). Vercel ו-Google מצהירות שהן מוסמכות במסגרת ה-EU–U.S. Data Privacy Framework. שליחת רכישה או בדיקת רישיון ל-Polar בארצות הברית נדרשת כדי למכור לכם את הרישיון ולבדוק אותו. ספירות השימוש, אם אתם משתפים אותן, עוברות דרך השרת שלנו ב-Vercel ונשמרות באיחוד האירופי (Neon, פרנקפורט); אמצעי ההגנה של Neon חלים גם על גישה למידע הזה מחוץ לאיחוד.</p>
+    <p>נותני השירות שלנו (Vercel,‏ GitHub,‏ Google,‏ Neon ואם מפעילים את Rephrase, גם Cloudflare) והמשווקת שלנו Polar נמצאים בארצות הברית ועשויים לעבד שם מידע, לפי אמצעי ההגנה שלהם (Polar מציינת את הסעיפים החוזיים התקניים של האיחוד האירופי, SCC, להעברות מהאיחוד ומבריטניה). Vercel,‏ Google ו-Cloudflare מצהירות שהן מוסמכות במסגרת ה-EU–U.S. Data Privacy Framework. שליחת רכישה או בדיקת רישיון ל-Polar בארצות הברית נדרשת כדי למכור לכם את הרישיון ולבדוק אותו. ספירות השימוש, אם אתם משתפים אותן, עוברות דרך השרת שלנו ב-Vercel ונשמרות באיחוד האירופי (Neon, פרנקפורט); אמצעי ההגנה של Neon חלים גם על גישה למידע הזה מחוץ לאיחוד.</p>
 
     <h2>11. שינויים במדיניות</h2>
     <p>כל שינוי יפורסם בעמוד זה עם תאריך חדש. על שינויים מהותיים נודיע גם באתר או באפליקציה.</p>
@@ -304,7 +322,11 @@
   // the no-JavaScript switch (#lang-he) stays unchecked and hidden: this script decides
   var nojs = document.getElementById('lang-he'); if (nojs) { nojs.checked = false; nojs.hidden = true; }
   var saved = null; try { saved = localStorage.getItem('lang'); } catch (e) {}
-  setLang(saved === 'he' ? 'he' : 'en');
+  var asked = null; try { asked = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+  setLang(asked === 'he' || asked === 'en' ? asked : saved === 'he' ? 'he' : 'en');
+  // the browser scrolled to #… before the language was set (that article was hidden) and before the fonts loaded: scroll again
+  var target = location.hash && document.getElementById(location.hash.slice(1));
+  if (target) { var go = function () { target.scrollIntoView(); }; go(); addEventListener('load', go); if (document.fonts) document.fonts.ready.then(go); }
   document.getElementById('lang').onclick = function () { setLang(root.lang === 'he' ? 'en' : 'he'); };
 })();
 </script>

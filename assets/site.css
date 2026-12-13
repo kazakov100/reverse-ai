@@ -330,3 +330,6 @@ footer .fwithdraw .btn { color: var(--ink); text-decoration: none; }
 }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
+
+/* friends build: the purchase pages say they are in test mode (Legal, friends-build sign-off, condition 3) */
+.testmode { background: #fff6dc; border: 1px solid #e6c35c; border-radius: 10px; padding: .7em 1em; color: #4a3a00; }
