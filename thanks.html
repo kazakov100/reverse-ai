@@ -5,8 +5,8 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Thank you · reverse.ai</title>
-<meta name="description" content="Your reverse.ai license key.">
+<title>Thank you · Harfio</title>
+<meta name="description" content="Your Harfio license key.">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='7.5' fill='%232b59ff'/%3E%3Cpath d='M8 11h11.5m0 0-3-3m3 3-3 3M20 17.5H8.5m0 0 3-3m-3 3 3 3' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -23,12 +23,16 @@
 .spin { display: inline-block; width: 16px; height: 16px; margin-inline-end: 10px; vertical-align: -2px; border: 2px solid var(--line2); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 </style>
+<!-- without JavaScript the switch is the label for #lang-he (see assets/site.css), not the button; here, not in site.css, because only these apply with scripts off -->
+<noscript><style>#lang { display: none; } .nav .wrap > noscript { display: contents; }</style></noscript>
 </head>
 <body>
+<!-- the language switch without JavaScript: the label in the nav ticks it; see assets/site.css -->
+<input type="checkbox" id="lang-he" class="lang-he" aria-label="Hebrew · עברית">
 
 <div class="nav">
   <div class="wrap">
-    <a class="brand" href="/"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7.5" fill="var(--accent)"/><path d="M8 11h11.5m0 0-3-3m3 3-3 3M20 17.5H8.5m0 0 3-3m-3 3 3 3" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>reverse.ai</span><span class="tag">Beta</span></a>
+    <a class="brand" href="/"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7.5" fill="var(--accent)"/><path d="M8 11h11.5m0 0-3-3m3 3-3 3M20 17.5H8.5m0 0 3-3m-3 3 3 3" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Harfio</span><span class="tag">Beta</span></a>
     <nav aria-label="Sections">
       <a href="/#how"><span class="en">How it works</span><span class="he">איך זה עובד</span></a>
       <a href="/#accuracy"><span class="en">Accuracy</span><span class="he">דיוק</span></a>
@@ -36,6 +40,7 @@
       <a href="/#help"><span class="en">Help</span><span class="he">עזרה</span></a>
     </nav>
     <button class="langbtn" id="lang" type="button"><span class="en">עברית</span><span class="he">English</span></button>
+    <noscript><label class="langbtn" for="lang-he"><span class="en">עברית</span><span class="he">English</span></label></noscript>
     <a class="btn sm" href="/#install"><span class="en">Download</span><span class="he">הורדה</span></a>
   </div>
 </div>
@@ -51,13 +56,13 @@
 
     <div data-show="ready" hidden>
       <h1>Thank you!</h1>
-      <p>Here is your reverse.ai license key. It works on up to 3 computers.</p>
+      <p>Here is your Harfio license key. It works on up to 3 computers.</p>
       <div class="keybox"><code class="key" translate="no"></code><button class="btn sm ghost copy" type="button"><span class="idle">Copy</span><span class="did">Copied</span></button></div>
-      <p class="actions"><a class="btn open" href="#">Open in reverse.ai</a></p>
-      <p>The button opens reverse.ai on this computer and activates the key. If nothing happens, or to use the key on another computer:</p>
+      <p class="actions"><a class="btn open" href="#">Open in Harfio</a></p>
+      <p>The button opens Harfio on this computer and activates the key. If nothing happens, or to use the key on another computer:</p>
       <ol>
-        <li>Open the reverse.ai menu (its icon in the menu bar on a Mac, or in the tray on Windows).</li>
-        <li>Choose <b>Get reverse.ai…</b></li>
+        <li>Open the Harfio menu (its icon in the menu bar on a Mac, or in the tray on Windows).</li>
+        <li>Choose <b>Get Harfio…</b></li>
         <li>Paste the key into the license key field.</li>
         <li>Click <b>Activate</b>.</li>
       </ol>
@@ -78,8 +83,15 @@
 
     <div data-show="missing" hidden>
       <h1>Your license key</h1>
-      <p>This page shows your license key right after you buy reverse.ai, but the link you followed doesn't include a purchase. Your key is in the email from Polar and in Polar's customer portal. Need help? Write to <a href="mailto:kazakov100+reverseai@gmail.com">kazakov100+reverseai@gmail.com</a>.</p>
+      <p>This page shows your license key right after you buy Harfio, but the link you followed doesn't include a purchase. Your key is in the email from Polar and in Polar's customer portal. Need help? Write to <a href="mailto:kazakov100+reverseai@gmail.com">kazakov100+reverseai@gmail.com</a>.</p>
     </div>
+
+    <section class="box" aria-labelledby="sub-en">
+      <h2 id="sub-en">Your subscription</h2>
+      <p>Your subscription renews automatically each month or year, at the same price (unless we've told you of a change under "Price changes" in the <a href="/terms">Terms</a>), with tax worked out as at checkout, until you cancel. You can cancel at any time in Polar's customer portal (<a href="/manage">Cancel subscription</a>) or by email to <a href="mailto:kazakov100+reverseai@gmail.com">kazakov100+reverseai@gmail.com</a>. After you cancel, the license keeps working until the end of the period you paid for.</p>
+      <p><strong>14-day right to withdraw.</strong> You can withdraw within 14 days of your first payment for the subscription and of each yearly renewal, with the "Withdraw from contract here" button at the bottom of every page or by writing to <a href="mailto:kazakov100+reverseai@gmail.com">kazakov100+reverseai@gmail.com</a> that you withdraw (cancelling the renewal in the portal only stops the renewal; it isn't a withdrawal). In Israel you can also end your subscription at any time and get the unused part back. We refund the price minus the part for the days used until you tell us, or the full price if your billing address is in the EU, the EEA or the UK, and charge no cancellation fee. Polar pays the refund to your original payment method, and your subscription ends. The details are in our <a href="/terms">Terms of Use</a>.</p>
+      <p>Buying from Israel? The same information in Hebrew is below.</p>
+    </section>
   </article>
 
   <article class="he" lang="he" dir="rtl">
@@ -92,13 +104,13 @@
 
     <div data-show="ready" hidden>
       <h1>תודה רבה!</h1>
-      <p>זה מפתח הרישיון שלכם ל-reverse.ai. הוא עובד בעד 3 מחשבים.</p>
+      <p>זה מפתח הרישיון שלכם להרפיו. הוא עובד בעד 3 מחשבים.</p>
       <div class="keybox"><code class="key" translate="no"></code><button class="btn sm ghost copy" type="button"><span class="idle">העתקה</span><span class="did">הועתק</span></button></div>
-      <p class="actions"><a class="btn open" href="#">פתיחה ב-reverse.ai</a></p>
-      <p>הכפתור פותח את reverse.ai במחשב הזה ומפעיל את המפתח. אם שום דבר לא קורה, או כדי להשתמש במפתח במחשב אחר:</p>
+      <p class="actions"><a class="btn open" href="#">פתיחה בהרפיו</a></p>
+      <p>הכפתור פותח את הרפיו במחשב הזה ומפעיל את המפתח. אם שום דבר לא קורה, או כדי להשתמש במפתח במחשב אחר:</p>
       <ol>
-        <li>פתחו את התפריט של reverse.ai (הסמל שלו בשורת התפריטים במק, או במגש המערכת בווינדוס).</li>
-        <li>בחרו <b dir="ltr">Get reverse.ai…</b></li>
+        <li>פתחו את התפריט של הרפיו (הסמל שלו בשורת התפריטים במק, או במגש המערכת בווינדוס).</li>
+        <li>בחרו <b dir="ltr">Get Harfio…</b></li>
         <li>הדביקו את המפתח בשדה של מפתח הרישיון.</li>
         <li>לחצו <b>Activate</b>.</li>
       </ol>
@@ -119,16 +131,24 @@
 
     <div data-show="missing" hidden>
       <h1>מפתח הרישיון שלכם</h1>
-      <p>העמוד הזה מציג את מפתח הרישיון מיד אחרי שקונים את reverse.ai, אבל בקישור שהגעתם ממנו אין פרטי רכישה. המפתח נמצא במייל מ-Polar ובפורטל הלקוחות של Polar. צריכים עזרה? כתבו לנו ל-<a href="mailto:kazakov100+reverseai@gmail.com">kazakov100+reverseai@gmail.com</a>.</p>
+      <p>העמוד הזה מציג את מפתח הרישיון מיד אחרי שקונים את הרפיו, אבל בקישור שהגעתם ממנו אין פרטי רכישה. המפתח נמצא במייל מ-Polar ובפורטל הלקוחות של Polar. צריכים עזרה? כתבו לנו ל-<a href="mailto:kazakov100+reverseai@gmail.com">kazakov100+reverseai@gmail.com</a>.</p>
     </div>
   </article>
+
+  <!-- Shown in both languages: the Hebrew written statement on cancelling, for buyers in Israel (it is also the Hebrew half's subscription section) -->
+  <section class="box" lang="he" dir="rtl" aria-labelledby="sub-he">
+    <h2 id="sub-he">המנוי שלכם וזכות הביטול</h2>
+    <p>הודעה לקונים בישראל על ביטול המנוי ועל זכות הביטול.</p>
+    <p>המנוי מתחדש אוטומטית בכל חודש או שנה, באותו מחיר (אלא אם הודענו לכם על שינוי לפי "שינוי מחיר" ב<a href="/terms">תנאי השימוש</a>), עם מס שמחושב כמו בדף התשלום, עד שתבטלו אותו. אפשר לבטל בכל עת בפורטל הלקוחות של Polar (<a href="/manage">ביטול מנוי</a>) או במייל ל-<a href="mailto:kazakov100+reverseai@gmail.com">kazakov100+reverseai@gmail.com</a>. אחרי הביטול, הרישיון ממשיך לפעול עד סוף התקופה ששולמה.</p>
+    <p><strong>זכות ביטול תוך 14 ימים.</strong> אפשר לבטל את העסקה בתוך 14 ימים מהתשלום הראשון על המנוי ומכל חידוש שנתי, בכפתור "ביטול העסקה כאן" בתחתית כל עמוד או במייל ל-<a href="mailto:kazakov100+reverseai@gmail.com">kazakov100+reverseai@gmail.com</a> שבו תכתבו שאתם מבטלים את העסקה (ביטול החידוש בפורטל רק עוצר את החידוש, והוא לא ביטול עסקה). בישראל אפשר גם לסיים את המנוי בכל עת ולקבל בחזרה את החלק שלא נוצל. נחזיר את המחיר בניכוי החלק היחסי לימים שבהם השתמשתם עד שהודעתם לנו, או את כל המחיר אם כתובת החיוב באיחוד האירופי, במרחב הכלכלי האירופי או בבריטניה, ולא נגבה דמי ביטול. Polar מבצעת את ההחזר לאמצעי התשלום המקורי, והמנוי מסתיים. הפרטים המלאים ב<a href="/terms">תנאי השימוש</a>.</p>
+  </section>
 </main>
 
 <footer>
   <div class="wrap">
     <div class="fgrid">
       <div>
-        <a class="brand" href="/"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7.5" fill="var(--accent)"/><path d="M8 11h11.5m0 0-3-3m3 3-3 3M20 17.5H8.5m0 0 3-3m-3 3 3 3" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>reverse.ai</span></a>
+        <a class="brand" href="/"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7.5" fill="var(--accent)"/><path d="M8 11h11.5m0 0-3-3m3 3-3 3M20 17.5H8.5m0 0 3-3m-3 3 3 3" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Harfio</span></a>
         <p class="small" style="max-width:300px;margin-top:14px"><span class="en">Fixes text typed on the wrong keyboard, as you type. Made in Israel.</span><span class="he">מתקן טקסט שהוקלד במקלדת הלא נכונה, תוך כדי הקלדה. נוצר בישראל.</span></p>
       </div>
       <div><h4><span class="en">Product</span><span class="he">המוצר</span></h4><ul>
@@ -146,8 +166,10 @@
         <li><a href="/#help"><span class="en">Report a problem</span><span class="he">דיווח על בעיה</span></a></li>
         <li><a href="/#questions"><span class="en">Questions</span><span class="he">שאלות</span></a></li>
         <li><a href="mailto:kazakov100+reverseai@gmail.com"><span class="en">Contact</span><span class="he">יצירת קשר</span></a></li>
+        <li><a href="/manage"><span class="en">Cancel subscription</span><span class="he">ביטול מנוי</span></a></li>
       </ul></div>
     </div>
+    <div class="fwithdraw"><a class="btn sm ghost" href="/manage#withdraw"><span class="en">Withdraw from contract here</span><span class="he">ביטול העסקה כאן</span></a></div>
     <div class="fnote"><span>© 2026 Assaf Kazakov</span><span dir="ltr">Beta · Mac (Apple M1+, macOS 14+) · Windows 10/11 64-bit</span></div>
   </div>
 </footer>
@@ -156,6 +178,8 @@
 (function () {
   var root = document.documentElement;
   function setLang(l) { root.lang = l; root.dir = l === 'he' ? 'rtl' : 'ltr'; try { localStorage.setItem('lang', l); } catch (e) {} }
+  // the no-JavaScript switch (#lang-he) stays unchecked and hidden: this script decides
+  var nojs = document.getElementById('lang-he'); if (nojs) { nojs.checked = false; nojs.hidden = true; }
   var saved = null; try { saved = localStorage.getItem('lang'); } catch (e) {}
   setLang(saved === 'he' ? 'he' : 'en');
   document.getElementById('lang').onclick = function () { setLang(root.lang === 'he' ? 'en' : 'he'); };

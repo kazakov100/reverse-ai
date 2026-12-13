@@ -1,0 +1,317 @@
+/**
+ * Harfio withdrawals: the emails for the withdrawal form on /manage. Plain text, English then Hebrew.
+ * Called by https://reverseai.vercel.app/api/v1/withdraw and /api/v1/withdraw-confirm (api/_withdraw.mjs) with
+ * { secret, type: 'withdrawal', kind, data }. Four kinds:
+ *   receipt  to the buyer, right after the form: only that the declaration was RECEIVED, what it said and when.
+ *   link     to the buyer: the confirmation link, when the form didn't match a purchase (or had no key).
+ *   result   to the buyer: what happened and the amount; and a copy to you, the owner, every time.
+ *   alert    to you only: your copy of every notice on arrival (outcome 'notice', with a status: "verified,
+ *            settling", or "received, unverified (confirmation link sent)" with the date to diarise, or not handled
+ *            automatically), anything not done automatically, and every failure.
+ * Nothing is written to the sheet: these emails, in your Sent folder and inbox, are the record (Polar's own records
+ * of refunds and subscriptions are the master).
+ * Answers 'ok' when the email went out, 'full' over a cap, 'bad' for a malformed call, anything else on failure.
+ *
+ * To apply (by hand; nothing installs this):
+ *   1. Paste everything below this comment at the end of Code.gs.
+ *   2. In doPost, right after the line  const secret = props.getProperty('SECRET');  add this line:
+ *        if (secret && body && body.secret === secret && body.type === 'withdrawal') return withdrawal(body.kind, body.data, props);
+ *      (It has to come before the check for body.row, which a withdrawal doesn't have.)
+ *   3. Run testWithdrawalEmails() once from the editor: it sends you one email of each kind.
+ *   4. Deploy → Manage deployments → edit the web app → Version: New version → Deploy. The URL stays the same, so
+ *      REPORT_SCRIPT_URL and REPORT_SECRET in Vercel don't change.
+ */
+
+const WITHDRAWAL_BUYER_EMAILS = 60;   // a day, to buyers (MailApp's own quota is about 100 recipients a day)
+const WITHDRAWAL_PER_ADDRESS = 6;     // to one address in 6 hours: the form takes any address, so cap it
+const HARFIO_MAIL = 'kazakov100+reverseai@gmail.com';   // the address the site gives; buyers' replies go here
+const MANAGE_URL = 'https://reverseai.vercel.app/manage';
+const WITHDRAWAL_KINDS = ['receipt', 'link', 'result', 'alert'];
+// outcomes the owner must act on
+const ACTION = ['partial', 'refund_failed', 'renewal_failed', 'manual', 'blocked', 'not_found', 'receipt_failed'];
+
+function withdrawal(kind, d, props) {
+  if (WITHDRAWAL_KINDS.indexOf(kind) < 0 || !d || typeof d !== 'object') return reply('bad');
+  if (kind === 'alert') return reply(sendOwner(d, null, false) ? 'ok' : 'error');
+  if (!EMAIL.test(wText(d.email))) return reply('bad');
+
+  let capped = false;
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const today = Utilities.formatDate(new Date(), 'Asia/Jerusalem', 'yyyy-MM-dd');
+    const sent = props.getProperty('wdDay') === today ? Number(props.getProperty('wdCount') || 0) : 0;
+    const cache = CacheService.getScriptCache();
+    const key = 'wd:' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, wText(d.email).toLowerCase()));
+    const toAddress = Number(cache.get(key) || 0);
+    capped = sent >= WITHDRAWAL_BUYER_EMAILS || toAddress >= WITHDRAWAL_PER_ADDRESS;
+    if (!capped) {
+      props.setProperties({ wdDay: today, wdCount: String(sent + 1) });
+      cache.put(key, String(toAddress + 1), 21600);
+    }
+  } finally {
+    lock.releaseLock();
+  }
+
+  const mail = buyerMail(kind, d);
+  let toBuyer = false;
+  if (!capped) {
+    try {
+      MailApp.sendEmail(wText(d.email), mail.subject, mail.body, { name: 'Harfio', replyTo: HARFIO_MAIL });
+      toBuyer = true;
+    } catch (err) {
+      console.error('withdrawal email not sent to the buyer: ' + err);
+    }
+  }
+  // every result goes to you too, whether or not the buyer's copy went out
+  if (kind === 'result') sendOwner(d, toBuyer ? mail.body : null, !toBuyer);
+  return reply(toBuyer ? 'ok' : capped ? 'full' : 'error');
+}
+
+function wText(v) { return String(v == null ? '' : v); }
+
+/** 1.13 USD */
+function wMoney(cents, currency) {
+  return (Number(cents || 0) / 100).toFixed(2) + ' ' + wText(currency).toUpperCase();
+}
+
+/** 2026-12-26 (UTC), for "your license works until" */
+function wDay(iso) {
+  const t = new Date(wText(iso));
+  return isNaN(t.getTime()) ? wText(iso) : Utilities.formatDate(t, 'UTC', 'yyyy-MM-dd');
+}
+
+/** 2026-12-09 14:03:12 UTC */
+function wWhen(iso) {
+  const t = new Date(wText(iso));
+  return isNaN(t.getTime()) ? wText(iso) : Utilities.formatDate(t, 'UTC', 'yyyy-MM-dd HH:mm:ss') + ' UTC';
+}
+
+/** The buyer's email of this kind: { subject, body }. */
+function buyerMail(kind, d) {
+  const when = wWhen(d.noticeAt);
+  const name = wText(d.name);
+  const en = ['Hello' + (name ? ' ' + name : '') + ',', ''];
+  const he = ['שלום' + (name ? ' ' + name : '') + ',', ''];
+  let subject;
+
+  if (kind === 'receipt') {
+    subject = 'Harfio: we received your withdrawal declaration · קיבלנו את הודעת הביטול שלכם';
+    const endNow = d.mode === 'end_now';
+    en.push('We received your declaration on ' + when + '.', '', 'What you sent:',
+      'Name: ' + name,
+      'Email: ' + wText(d.email),
+      'License key or order number: ' + (d.ref ? wText(d.ref) : 'not given'),
+      'Your request: ' + (endNow ? 'end my subscription now and refund the unused part (buyers in Israel)' : 'withdraw from the contract'),
+      '', 'This email only confirms that we received your declaration, and when. We will write to you separately about what happens next.');
+    he.push('קיבלנו את ההודעה שלכם ב-' + when + '.', '', 'מה ששלחתם:',
+      'שם: ' + name,
+      'מייל: ' + wText(d.email),
+      'מפתח רישיון או מספר הזמנה: ' + (d.ref ? wText(d.ref) : 'לא צוין'),
+      'הבקשה: ' + (endNow ? 'לסיים את המנוי עכשיו ולקבל החזר על החלק שלא נוצל (לקונים בישראל)' : 'ביטול העסקה'),
+      '', 'המייל הזה מאשר רק שקיבלנו את ההודעה שלכם, ומתי. נכתוב לכם בנפרד על ההמשך.');
+  } else if (kind === 'link') {
+    subject = 'Harfio: please confirm your withdrawal · אנא אשרו את ביטול העסקה';
+    const until = wWhen(d.expires);
+    en.push('To go ahead with the declaration you sent on ' + when + ', please confirm that this email address is yours: open this link and press "Confirm withdrawal".',
+      '', wText(d.link), '',
+      'The link works until ' + until + '. Your declaration still counts from ' + when + ', when we received it.',
+      'If you didn\'t send it, ignore this email: nothing will change.',
+      '', 'If the page asks for a confirmation code (browsers without JavaScript), paste this:', linkCode(d.link));
+    he.push('כדי להמשיך בטיפול בהודעה ששלחתם ב-' + when + ', אנא אשרו שכתובת המייל הזו שלכם: פתחו את הקישור ולחצו "אישור ביטול העסקה".',
+      '', wText(d.link), '',
+      'הקישור תקף עד ' + until + '. ההודעה שלכם נחשבת מ-' + when + ', המועד שבו קיבלנו אותה.',
+      'אם לא אתם שלחתם אותה, התעלמו מהמייל הזה: שום דבר לא ישתנה.',
+      '', 'אם העמוד מבקש קוד אישור (בדפדפן בלי JavaScript), הדביקו את זה:', linkCode(d.link));
+  } else {
+    subject = 'Harfio: your withdrawal · ביטול העסקה שלכם';
+    const t = resultText(d);
+    en.push('About the declaration you sent on ' + when + ':', '');
+    he.push('לגבי ההודעה ששלחתם ב-' + when + ':', '');
+    en.push.apply(en, t.en);
+    he.push.apply(he, t.he);
+    if (d.order) { en.push('', 'Order: ' + wText(d.order)); he.push('', 'מספר הזמנה: ' + wText(d.order)); }
+  }
+  en.push('', 'Please keep this email. Questions? Reply to it.', '', 'Harfio');
+  he.push('', 'שמרו את המייל הזה. שאלות? השיבו לו.', '', 'Harfio');
+  return { subject: subject, body: en.join('\n') + '\n\n— עברית —\n\n' + he.join('\n') };
+}
+
+/** The code in a confirmation link (after #t=), for pasting on the page when it runs without JavaScript. */
+function linkCode(link) {
+  const at = wText(link).indexOf('#t=');
+  return at < 0 ? '' : wText(link).slice(at + 3);
+}
+
+/** The result's lines, by outcome. */
+function resultText(d) {
+  const amount = wMoney(d.amount, d.currency);
+  const tax = d.tax == null ? '' : ' (' + wMoney(d.tax, d.currency) + ')';
+  const full = d.basis && d.basis.indexOf('full') === 0;
+  const unused = d.reason === 'end_now';
+  const what = full ? ['the full price', 'המחיר המלא']
+    : unused ? ['the unused part of your current period', 'החלק שלא נוצל מהתקופה הנוכחית']
+    : ['the price minus the part for the ' + wText(d.daysUsed) + ' days used', 'המחיר בניכוי החלק היחסי ל-' + wText(d.daysUsed) + ' הימים שבהם השתמשתם'];
+  const refundEn = 'Refund: ' + amount + ' before tax, plus the matching tax' + tax + '. That is ' + what[0] + '. Polar, our reseller, pays it to your original payment method; how long it takes to appear depends on your bank.';
+  const refundHe = 'החזר: ' + amount + ' לפני מס, ובנוסף המס המתאים' + tax + '. זה ' + what[1] + '. ‏Polar, המשווקת שלנו, מבצעת את ההחזר לאמצעי התשלום המקורי; משך הזמן עד שיופיע תלוי בבנק שלכם.';
+  switch (d.outcome) {
+    case 'refunded': return {
+      en: [refundEn, 'Your subscription has ended and your license key no longer works. Harfio returns to its free mode.'],
+      he: [refundHe, 'המנוי הסתיים, ומפתח הרישיון כבר לא פעיל. Harfio חוזרת למצב החינמי.'] };
+    case 'partial': return {
+      en: [refundEn, 'Ending your subscription needs one more step on our side. We will do it by hand before your next renewal and confirm by email.'],
+      he: [refundHe, 'סיום המנוי דורש עוד צעד מצדנו. נבצע אותו ידנית לפני החידוש הבא ונאשר במייל.'] };
+    case 'refund_failed': return {
+      en: ['We couldn\'t make your refund automatically. We will make it by hand within 14 days of your declaration and confirm by email. You don\'t need to do anything; your license keeps working until then.'],
+      he: ['לא הצלחנו לבצע את ההחזר אוטומטית. נבצע אותו ידנית בתוך 14 ימים מההודעה שלכם ונאשר במייל. אין צורך לעשות דבר; הרישיון ממשיך לפעול עד אז.'] };
+    case 'renewal_stopped':
+    case 'renewal_failed': {
+      const until = wDay(d.until);
+      const why = noRefundWhy(d.reason);
+      const what = d.outcome === 'renewal_failed'
+        ? ['We couldn\'t stop your renewal automatically. We will do it by hand before ' + until + ' and confirm by email.',
+          'לא הצלחנו לעצור את החידוש אוטומטית. נעשה זאת ידנית לפני ' + until + ' ונאשר במייל.']
+        : d.already
+          ? ['Your renewal was already stopped; your license works until ' + until + ', and you won\'t be charged again.',
+            'החידוש כבר הופסק; הרישיון פעיל עד ' + until + ', ולא תחויבו שוב.']
+          : ['We\'ve stopped your renewal; your license works until ' + until + ', and you won\'t be charged again.',
+            'עצרנו את החידוש; הרישיון פעיל עד ' + until + ', ולא תחויבו שוב.'];
+      const late = d.reason === 'outside_window'
+        ? ['If you think a longer period applies to you, reply to this email.', 'אם לדעתכם חלה עליכם תקופה ארוכה יותר, השיבו למייל הזה.']
+        : null;
+      return { en: [why[0], what[0]].concat(late ? [late[0]] : []), he: [why[1], what[1]].concat(late ? [late[1]] : []) };
+    }
+    case 'ended': return {
+      en: ['Your subscription has already ended' + (d.until ? ' (on ' + wDay(d.until) + ')' : '') + ', so there is nothing more to do and you won\'t be charged again.'],
+      he: ['המנוי שלכם כבר הסתיים' + (d.until ? ' (ב-' + wDay(d.until) + ')' : '') + ', ולכן אין צורך בדבר נוסף ולא תחויבו שוב.'] };
+    case 'not_eligible': {
+      const why = {
+        monthly_renewal: ['Your latest payment is a monthly renewal. The right to withdraw covers the first payment for a subscription and yearly renewals, not monthly renewals.',
+          'התשלום האחרון שלכם הוא חידוש חודשי. זכות הביטול חלה על התשלום הראשון על המנוי ועל חידושים שנתיים, ולא על חידושים חודשיים.'],
+        nothing_to_refund: ['The period you paid for is already used up, so there is nothing left to refund.',
+          'התקופה ששילמתם עליה כבר נוצלה, ולכן אין מה להחזיר.'],
+      }[d.reason] || ['We couldn\'t find a payment that can be refunded.', 'לא מצאנו תשלום שאפשר להחזיר.'];
+      return {
+        en: [why[0], 'Nothing has changed: your subscription continues. To stop the next renewal, choose "Cancel renewal" at ' + MANAGE_URL + '.'],
+        he: [why[1], 'שום דבר לא השתנה: המנוי ממשיך. כדי לעצור את החידוש הבא, בחרו "ביטול החידוש" בכתובת ' + MANAGE_URL + '.'] };
+    }
+    case 'already_done': return {
+      en: ['This payment has already been refunded, so there is nothing more to do. Each payment is refunded once.'],
+      he: ['התשלום הזה כבר הוחזר, ולכן אין צורך בדבר נוסף. כל תשלום מוחזר פעם אחת.'] };
+    case 'not_found': return {
+      en: ['We couldn\'t find a Harfio purchase made with this email address. If you bought with another address, reply to this email with it, or with your license key or order number.'],
+      he: ['לא מצאנו רכישה של Harfio עם כתובת המייל הזו. אם קניתם עם כתובת אחרת, השיבו למייל הזה עם הכתובת, או עם מפתח הרישיון או מספר ההזמנה.'] };
+    default: return {   // manual: the owner decides
+      en: ['We will handle your declaration by hand and write to you within 14 days. You don\'t need to do anything.'],
+      he: ['נטפל בהודעה שלכם ידנית ונכתוב לכם בתוך 14 ימים. אין צורך לעשות דבר.'] };
+  }
+}
+
+/** Why no money is due, for the buyer: [English, Hebrew]. */
+function noRefundWhy(reason) {
+  return {
+    monthly_renewal: ['Your latest payment is a monthly renewal. The right to withdraw covers the first payment for a subscription and yearly renewals, not monthly renewals, so no refund is due.',
+      'התשלום האחרון שלכם הוא חידוש חודשי. זכות הביטול חלה על התשלום הראשון על המנוי ועל חידושים שנתיים, ולא על חידושים חודשיים, ולכן אין החזר.'],
+    nothing_to_refund: ['The period you paid for is already used up, so there is nothing left to refund.',
+      'התקופה ששילמתם עליה כבר נוצלה, ולכן אין מה להחזיר.'],
+    outside_window: ['Your notice reached us more than 14 days after the payment, so the right to withdraw no longer gives a refund for it.',
+      'ההודעה שלכם הגיעה אלינו יותר מ-14 ימים אחרי התשלום, ולכן זכות הביטול כבר לא מזכה בהחזר עליו.'],
+  }[reason] || ['No refund is due for your latest payment.', 'לא מגיע החזר על התשלום האחרון שלכם.'];
+}
+
+/** The status line of your copy of a notice on arrival. */
+const NOTICE_STATUS = {
+  verified: 'verified, settling (the key or order number matched; the result follows in its own email)',
+  unverified: 'received, unverified (confirmation link sent)',
+  manual: 'received, NOT handled automatically',
+};
+
+/** Your copy or alert. buyerBody: what the buyer received (null: nothing). buyerFailed: their result didn't go out. */
+function sendOwner(d, buyerBody, buyerFailed) {
+  const outcome = wText(d.outcome);
+  if (outcome === 'notice') return sendNotice(d);
+  const late = outcome === 'renewal_stopped' && d.reason === 'outside_window';
+  const action = ACTION.indexOf(outcome) >= 0 || Boolean(d.failed) || buyerFailed || late;
+  const todo = {
+    partial: 'The refund went through but revoking the subscription failed, so the license still works. In Polar: the subscription → Revoke. Then tell the buyer.',
+    refund_failed: 'The refund failed, or its result is unknown (a timeout). In Polar, open the order: if it has no refund, refund ' + wMoney(d.amount, d.currency) + ' (reason Customer Request), revoke the subscription, tell the buyer. Due within 14 days of the notice.',
+    manual: 'Decide by hand (reason below) and write to the buyer within 14 days of the notice' + (buyerBody ? ' (they were told you would).' : ' (they got only the receipt).'),
+    blocked: 'Billing country under sanctions: nothing was done and the buyer got only the receipt. Take advice before acting.',
+    not_found: 'No Polar customer with this (verified) email. The buyer was asked to reply with another address or a key.',
+    receipt_failed: 'The receipt email to the buyer did NOT go out. The notice still counts from the time below.',
+    polar_unreachable: 'Polar could not be reached while matching. A confirmation link was sent (or the buyer was asked to retry).',
+    renewal_stopped: late
+      ? 'A late notice: no refund, the renewal was stopped. Check by hand whether a longer period applies (for example the EU 12-month extension when information was missing).'
+      : 'No refund due; the renewal was stopped at period end (never revoked).',
+    renewal_failed: 'No refund due, but setting "cancel at period end" failed. In Polar: the subscription → Cancel at period end, before ' + wDay(d.until) + '. Then tell the buyer.',
+    ended: 'The subscription had already ended; nothing was changed.',
+  }[outcome];
+  const lines = [
+    todo ? (action ? 'ACTION NEEDED: ' : '') + todo : null,
+    d.failed ? 'ACTION NEEDED: the ' + wText(d.failed) + ' did NOT go out to the buyer.' : null,
+    buyerFailed ? 'ACTION NEEDED: the buyer\'s result email did NOT go out (cap or error). Send them the result yourself.' : null,
+    'Outcome: ' + outcome + (d.reason ? ' (' + wText(d.reason) + ')' : ''),
+    'Buyer: ' + wText(d.name) + ' <' + wText(d.email) + '>' + (d.verified === true ? ' (address verified by the link)' : ''),
+    'Key or order given: ' + (d.ref ? wText(d.ref) : '—'),
+    'Request: ' + wText(d.mode || 'withdraw'),
+    'Notice received: ' + wWhen(d.noticeAt),
+    'Billing country: ' + (d.country ? wText(d.country) : '—'),
+    'Order: ' + (d.order ? wText(d.order) : '—') + ' · Subscription: ' + (d.subscription ? wText(d.subscription) : '—'),
+    'Amount: ' + wMoney(d.amount, d.currency) + ' before tax' + (d.tax == null ? '' : ', tax ' + wMoney(d.tax, d.currency)),
+    'Rule: ' + (d.rule ? wText(d.rule) : '—') + (d.basis ? ' · ' + wText(d.basis) : '') + (d.daysUsed == null ? '' : ' · ' + wText(d.daysUsed) + ' days used') + ' · table ' + wText(d.rulesVersion),
+  ].filter(function (l) { return l !== null; });
+  const body = lines.join('\n') + (buyerBody ? '\n\n— What the buyer received —\n\n' + buyerBody : '\n\n(The buyer got no email for this.)');
+  const subject = (action ? 'ACTION NEEDED: ' : '') + 'Harfio withdrawal: ' + outcome + (d.amount ? ', ' + wMoney(d.amount, d.currency) : '');
+  try {
+    MailApp.sendEmail(Session.getEffectiveUser().getEmail(), subject, body, { name: 'Harfio withdrawals', replyTo: EMAIL.test(wText(d.email)) ? wText(d.email) : HARFIO_MAIL });
+    return true;
+  } catch (err) {
+    console.error('withdrawal alert not sent to the owner: ' + err);
+    return false;
+  }
+}
+
+/** Your copy of a notice on arrival: what the buyer sent, when, and where it stands. */
+function sendNotice(d) {
+  const status = wText(d.status);
+  const manual = status === 'manual';
+  const lines = [
+    manual ? 'ACTION NEEDED: not handled automatically (' + wText(d.reason) + '). Handle it by hand and write to the buyer within 14 days of the notice.' : null,
+    d.failed ? 'ACTION NEEDED: the ' + wText(d.failed) + ' did NOT go out to the buyer. The notice still counts from the time below.' : null,
+    'Status: ' + (NOTICE_STATUS[status] || status) + (d.reason && !manual ? ' (' + wText(d.reason) + ')' : ''),
+    status === 'unverified' ? 'Diarise: link expires ' + wWhen(d.expires) + '; a notice in time counts even if never confirmed.' : null,
+    'Name: ' + wText(d.name),
+    'Email: ' + wText(d.email),
+    'Key or order given: ' + (d.ref ? wText(d.ref) : '—'),
+    'Request: ' + (d.mode === 'end_now' ? 'end now (Israel)' : 'withdraw'),
+    'Notice received: ' + wWhen(d.noticeAt),
+    'Rules table: ' + wText(d.rulesVersion),
+  ].filter(function (l) { return l !== null; });
+  const subject = (manual || d.failed ? 'ACTION NEEDED: ' : status === 'unverified' ? 'DIARISE ' + wDay(d.expires) + ': ' : '')
+    + 'Harfio withdrawal notice: ' + (status === 'verified' ? 'verified, settling' : status === 'unverified' ? 'received, unverified' : 'received, not automatic');
+  try {
+    MailApp.sendEmail(Session.getEffectiveUser().getEmail(), subject, lines.join('\n'), { name: 'Harfio withdrawals', replyTo: EMAIL.test(wText(d.email)) ? wText(d.email) : HARFIO_MAIL });
+    return true;
+  } catch (err) {
+    console.error('withdrawal notice copy not sent to the owner: ' + err);
+    return false;
+  }
+}
+
+/** Run once after applying: sends you (as the "buyer") one email of each kind, plus your copy of the result. */
+function testWithdrawalEmails() {
+  const props = PropertiesService.getScriptProperties();
+  const me = Session.getEffectiveUser().getEmail();
+  const d = { name: 'Test Buyer', email: me, ref: 'TEST-KEY', mode: 'withdraw', noticeAt: new Date().toISOString() };
+  const answers = [
+    withdrawal('receipt', d, props),
+    withdrawal('link', Object.assign({}, d, { link: MANAGE_URL + '#test', expires: new Date(Date.now() + 7 * 864e5).toISOString() }), props),
+    withdrawal('result', Object.assign({}, d, { outcome: 'refunded', reason: 'in_time', amount: 113, tax: 19, currency: 'usd',
+      order: 'test-order', subscription: 'test-sub', rule: 'R0', basis: 'pro_rata', daysUsed: 13, country: 'IL', rulesVersion: '2026-12-09-v1' }), props),
+    withdrawal('alert', Object.assign({}, d, { outcome: 'notice', status: 'unverified', reason: 'no_reference',
+      expires: new Date(Date.now() + 7 * 864e5).toISOString(), rulesVersion: '2026-12-09-v1' }), props),
+    withdrawal('result', Object.assign({}, d, { outcome: 'renewal_stopped', reason: 'monthly_renewal', already: false,
+      until: new Date(Date.now() + 17 * 864e5).toISOString(), order: 'test-order', subscription: 'test-sub', rule: 'R0', currency: 'usd', rulesVersion: '2026-12-09-v1' }), props),
+  ].map(function (a) { return a.getContent(); });
+  console.log('Answers: ' + answers.join(', ') + '. Seven emails went to ' + me + '.');
+}
