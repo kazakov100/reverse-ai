@@ -1,7 +1,8 @@
 // POST /api/v1/weekly: the weekly usage report (estimate B in product/prds/usage-dashboard-metrics.md), sent by
 // the app at most once every 7 days: {"v":1,"days_used":0-7,"age":"lt1w"|"1to4w"|"1to3m"|"gt3m"}. No ID of any kind.
-// The two numbers are added to that day's one-field totals at once and the report itself is never stored (Legal's
-// FINAL conditions, legal/sign-offs/2026-12-17-usage-counts-on-by-default.md). Only the UTC date is kept: no IP
+// The two numbers are added at once to that ISO week's one-field totals (dated by its Monday, not the day it came)
+// and the report itself is never stored (Legal's
+// FINAL conditions, legal/sign-offs/2026-12-17-usage-counts-on-by-default.md). Only the week is kept: no IP
 // address, user agent or time of day, and nothing is logged. The contract: docs/usage-report-contract.md.
 import { getSql } from '../_db.mjs';
 import { clock, limiter, readCapped, reply, utcDay } from '../_shared.mjs';

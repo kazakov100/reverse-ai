@@ -7,7 +7,9 @@ import { randomBytes } from 'node:crypto';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-process.env.DASHBOARD_SAMPLE = '1';
+// --real: no sample data; downloads come live from GitHub, usage totals from DATABASE_URL if it is set here
+const REAL = process.argv.includes('--real');
+process.env.DASHBOARD_SAMPLE = REAL ? '0' : '1';
 delete process.env.VERCEL;
 process.env.DASHBOARD_TOKEN = process.env.DASHBOARD_TOKEN || `local-${randomBytes(24).toString('hex')}`;
 const page = await import('../api/dashboard.mjs');
@@ -37,6 +39,6 @@ createServer(async (req, res) => {
   try { res.writeHead(200, { 'content-type': TYPES[extname(path)] || 'application/octet-stream' }).end(await readFile(path)); }
   catch { res.writeHead(404).end('not found'); }
 }).listen(PORT, () => {
-  console.log(`Dashboard with sample data: http://localhost:${PORT}/dashboard`);
+  console.log(`Dashboard with ${REAL ? 'real data' : 'sample data'}: http://localhost:${PORT}/dashboard`);
   console.log(`Token for this run only: ${process.env.DASHBOARD_TOKEN}`);
 });

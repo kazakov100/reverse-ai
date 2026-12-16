@@ -104,8 +104,8 @@ table, `tests/withdraw.test.mjs` the form, the link and the confirm step.
 - `/dashboard` (rewritten to `api/dashboard.mjs`): private page, sign-in with `DASHBOARD_TOKEN` (32+ characters,
   Production env var), then a 30-day httpOnly cookie. Never indexed (`robots.txt`, `X-Robots-Tag`), no analytics on it.
 - `GET /api/dashboard/data?days=7|30|90`: the usage totals, signed in only, already masked ("<10").
-- `middleware.js`: counts each `GET /update.json` from an app into `usage_totals` (estimate A); never changes the answer.
+- `middleware.js`: counts each `GET /update.json` from an app (its own User-Agent) into `usage_totals` (estimate A); never changes the answer.
 - `POST /api/v1/weekly`: the weekly report (estimate B); contract in `docs/usage-report-contract.md`.
 - Table: `db/usage_totals.sql` (run once in Neon). Downloads come from GitHub in the browser; website numbers stay in
   Umami (its free plan has no API).
-- Try it locally with made-up numbers: `npm run dashboard`, then http://localhost:4321/dashboard (the token is printed).
+- Try it locally: `npm run dashboard` (made-up numbers) or `npm run dashboard -- --real` (live GitHub downloads), then http://localhost:4321/dashboard (the token is printed).

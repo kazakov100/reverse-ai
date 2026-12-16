@@ -4,7 +4,7 @@
 import { getSql } from '../_db.mjs';
 import { daysAgo } from '../_shared.mjs';
 import { PRIVATE_HEADERS, sampleMode, signedIn } from '../_dash_auth.mjs';
-import { summarize } from '../_usage_totals.mjs';
+import { oldestDay, summarize } from '../_usage_totals.mjs';
 import { sampleReleases, sampleRows } from '../_dash_sample.mjs';
 
 const PERIODS = [7, 30, 90];
@@ -14,10 +14,10 @@ export async function GET(request) {
   if (!signedIn(request)) return json(401, { error: 'sign in at /dashboard' });
   const asked = Number(new URL(request.url).searchParams.get('days'));
   const days = PERIODS.includes(asked) ? asked : 30;
-  const today = daysAgo(0), from = daysAgo(days - 1);
+  const today = daysAgo(0), from = oldestDay(today, days);
 
   if (sampleMode()) {
-    return json(200, { sample: true, usage: summarize(sampleRows(today, 90), today, days), releases: sampleReleases() });
+    return json(200, { sample: true, usage: summarize(sampleRows(today, 200), today, days), releases: sampleReleases() });
   }
   try {
     const sql = await getSql();

@@ -1,5 +1,5 @@
 // Made-up numbers for trying the dashboard on this Mac (DASHBOARD_SAMPLE=1, never on Vercel). Not real data.
-import { AGES, METRICS } from './_usage_totals.mjs';
+import { AGES, METRICS, isoWeek } from './_usage_totals.mjs';
 
 const DAY_MS = 86_400_000;
 const addDays = (day, n) => new Date(Date.parse(`${day}T00:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10);
@@ -11,12 +11,13 @@ export function sampleRows(today, days) {
     const day = addDays(today, -i), t = days - i;                    // t grows towards today
     const wobble = (t * 37) % 7;
     rows.push({ day, metric: METRICS.updateChecks, value: '', n: Math.round(4 + t * 0.9 + wobble) });
-    // weekly reports land on every day (each install on its own weekday): about a seventh of the installs a day
-    const reports = Math.round((4 + t * 0.9) / 7 + (wobble % 3));
+    // weekly reports are filed under their ISO week's Monday: one batch a week, about one per running install
+    if (day !== isoWeek(day)) continue;
+    const reports = Math.round(4 + t * 0.9 + wobble);
     const used = [0.18, 0.12, 0.1, 0.1, 0.1, 0.12, 0.13, 0.15];
-    used.forEach((share, v) => { const n = Math.round(reports * share * 1.4); if (n) rows.push({ day, metric: METRICS.daysUsed, value: String(v), n }); });
+    used.forEach((share, v) => { const n = Math.round(reports * share); if (n) rows.push({ day, metric: METRICS.daysUsed, value: String(v), n }); });
     const ages = [0.3, 0.35, 0.25, 0.1];
-    ages.forEach((share, k) => { const n = Math.round(reports * share * 1.2); if (n) rows.push({ day, metric: METRICS.age, value: AGES[k], n }); });
+    ages.forEach((share, k) => { const n = Math.round(reports * share); if (n) rows.push({ day, metric: METRICS.age, value: AGES[k], n }); });
   }
   return rows;
 }

@@ -54,21 +54,24 @@
   function showUsage(data) {
     const tiles = $('usage-tiles');
     tiles.replaceChildren();
+    $('usage-body').hidden = !data.usage;
     if (!data.usage) { tiles.append(el('p', data.error || 'No usage totals yet.', 'dash-note')); return; }
     const u = data.usage, last = u.updateChecks.series[u.updateChecks.series.length - 1];
     tiles.append(
       tile('Update checks today', last.n, 'so far, UTC'),
-      tile('Update checks a day', u.updateChecks.dayAverage, `average, last ${u.days} days`),
-      tile('Active installs', u.weekly.active, 'last 7 days, 1+ days used'),
-      tile('Weekly reports', u.weekly.daysUsed.total, 'last 7 days'),
+      tile('Update checks a day', u.updateChecks.dayAverage ?? '—',
+        u.updateChecks.dayAverage == null ? 'hidden: a day under 10 in the period' : `average, last ${u.days} days`),
+      tile('Active installs', u.weekly.active, `week of ${short(u.weekly.from)}, 1+ days used`),
+      tile('Weekly reports', u.weekly.daysUsed.total, `week of ${short(u.weekly.from)}`),
     );
+    $('week-label').textContent = `${short(u.weekly.from)} – ${short(u.weekly.to)}`;
     bars($('checks-chart'), u.updateChecks.series);
     table($('days-used'), ['Days used', 'Installs'],
       Object.entries(u.weekly.daysUsed.parts).map(([k, n]) => ({ cells: [`${k} of 7`, n] })));
     table($('ages'), ['Installed', 'Installs'],
       Object.entries(u.weekly.ages.parts).map(([k, n]) => ({ cells: [AGE_LABELS[k] || k, n] })));
-    table($('weeks'), ['Week', 'Active installs'],
-      u.weeks.map(w => ({ cells: [`${short(w.from)} – ${short(w.to)}${w.full ? '' : ' (part)'}`, w.active] })));
+    table($('weeks'), ['Week (Mon–Sun)', 'Weekly reports', 'Active installs'],
+      u.weeks.map(w => ({ cells: [`${short(w.from)} – ${short(w.to)}`, w.reports, w.active] })));
   }
 
   function showDownloads(releases, note) {
@@ -102,8 +105,13 @@
     }
   }
 
-  let releasesLoaded = false;
-  async function load(days) {
+  // Kept up to date: everything is read again once a day while the page is open, and whenever you come back to the
+  // tab after a day away (browsers pause timers in background tabs). "Refresh" reads it all again now.
+  const DAY_MS = 86_400_000;
+  let releasesLoaded = false, period = 30, loadedAt = 0;
+  async function load(days, all = false) {
+    period = days;
+    if (all) releasesLoaded = false;
     document.querySelectorAll('.dash-range button').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.days) === days)));
     try {
       const res = await fetch(`/api/dashboard/data?days=${days}`, { credentials: 'same-origin', cache: 'no-store' });
@@ -111,11 +119,37 @@
       const data = await res.json();
       showUsage(data);
       if (!releasesLoaded) { releasesLoaded = true; loadDownloads(data.sample ? data.releases : null); }
+      loadedAt = Date.now();
+      $('updated').textContent = `Updated ${new Date(loadedAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`;
     } catch {
       $('usage-tiles').replaceChildren(el('p', 'Could not load the usage totals.', 'dash-note'));
     }
   }
 
   document.querySelectorAll('.dash-range button').forEach(b => b.addEventListener('click', () => load(Number(b.dataset.days))));
+  // Your own visits: Umami's documented opt-out (docs.umami.is/docs/exclude-my-own-visits) is a flag in this
+  // browser's storage for the site. The dashboard lives on the same site (typonik.io), so it can set it for you.
+  // This is the only thing the dashboard stores in the browser, and it switches counting off, never on.
+  const SELF = 'umami.disabled';
+  function showSelf() {
+    let off = false, ok = true;
+    try { off = localStorage.getItem(SELF) === '1'; } catch { ok = false; }
+    $('self-state').textContent = !ok ? 'this browser blocks site storage, so it can’t be excluded here.'
+      : off ? 'not counted in this browser.' : 'counted in this browser.';
+    const btn = $('self-toggle');
+    btn.hidden = !ok;
+    btn.textContent = off ? 'Count them again' : 'Don’t count them';
+  }
+  $('self-toggle').addEventListener('click', () => {
+    try { if (localStorage.getItem(SELF) === '1') localStorage.removeItem(SELF); else localStorage.setItem(SELF, '1'); } catch { /* shown by showSelf */ }
+    showSelf();
+  });
+  showSelf();
+
+  $('refresh').addEventListener('click', () => load(period, true));
+  setInterval(() => load(period, true), DAY_MS);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && Date.now() - loadedAt >= DAY_MS) load(period, true);
+  });
   load(30);
 })();

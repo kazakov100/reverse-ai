@@ -58,6 +58,7 @@ ${sample ? '<span class="dash-sample">Sample data</span>' : ''}
 <div class="dash-range" role="group" aria-label="Period">
 <button type="button" data-days="7">7 days</button><button type="button" data-days="30" aria-pressed="true">30 days</button><button type="button" data-days="90">90 days</button>
 </div>
+<span class="dash-updated"><span id="updated"></span> <button class="dash-link" type="button" id="refresh">Refresh</button></span>
 <form method="post" action="/dashboard"><input type="hidden" name="action" value="logout"><button class="dash-link" type="submit">Sign out</button></form>
 </header>
 <main class="dash-main">
@@ -66,14 +67,17 @@ ${sample ? '<span class="dash-sample">Sample data</span>' : ''}
 <h2 id="h-usage">App usage</h2>
 <p class="dash-note">Totals only, with no install ID. Any number from fewer than 10 installs shows as “&lt;10”. UTC days.</p>
 <div class="dash-tiles" id="usage-tiles"></div>
+<div id="usage-body">
 <h3>Update checks a day <span class="dash-sub">≈ installs running that day, all versions</span></h3>
 <div class="dash-bars" id="checks-chart" role="img" aria-label="Update checks a day"></div>
+<p class="dash-note dash-week-note">Weekly reports, last finished week (<span id="week-label"></span>, Monday–Sunday UTC). Each install sends one a week; the week still running is not shown.</p>
 <div class="dash-split">
-<div><h3>Days used, last 7 <span class="dash-sub">weekly reports from the last 7 days</span></h3><table class="dash-table" id="days-used"></table></div>
+<div><h3>Days used, last 7 <span class="dash-sub">per report</span></h3><table class="dash-table" id="days-used"></table></div>
 <div><h3>Install age <span class="dash-sub">same reports, counted on their own</span></h3><table class="dash-table" id="ages"></table></div>
 </div>
-<h3>Active installs by week <span class="dash-sub">weekly reports with 1+ days used</span></h3>
+<h3>By week <span class="dash-sub">finished weeks; active = reports with 1+ days used</span></h3>
 <table class="dash-table" id="weeks"></table>
+</div>
 </section>
 
 <section class="dash-card" aria-labelledby="h-downloads">
@@ -91,6 +95,8 @@ ${sample ? '<span class="dash-sample">Sample data</span>' : ''}
 <li><code>download-again</code> by <code>os</code></li>
 <li><code>browser-languages</code> by <code>langs</code></li>
 </ul>
+<p class="dash-note"><b>Your own visits:</b> <span id="self-state"></span> <button class="dash-link" type="button" id="self-toggle" hidden></button><br>
+Umami skips this browser on typonik.io once it is excluded (a flag Umami reads on this computer; set it once on each browser and computer you use). Vercel Analytics has no such switch.</p>
 <p class="dash-actions"><a class="dash-btn" href="https://cloud.umami.is/" rel="noreferrer" target="_blank">Open Umami</a>
 <a class="dash-link" href="https://vercel.com/dashboard" rel="noreferrer" target="_blank">Vercel → reverseai → Analytics</a></p>
 </section>

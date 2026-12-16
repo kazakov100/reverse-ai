@@ -1,8 +1,9 @@
-// Usage counts as day totals with no install ID (Legal's FINAL sign-off, legal/sign-offs/2026-12-17-usage-counts-on-by-default.md):
-// - a report is added to the day's totals the moment it arrives and is never stored itself;
-// - each total is one field on its own (a row is day + metric + one value), never crossed with another field;
-// - only the UTC date is kept: no IP address, no time of day, no user agent;
-// - anything shown that comes from fewer than 10 installs reads "<10" (see `mask` and `maskGroup`).
+// Usage counts as totals with no install ID (Legal's FINAL sign-off, legal/sign-offs/2026-12-17-usage-counts-on-by-default.md):
+// - a report is added to the totals the moment it arrives and is never stored itself;
+// - each total is one field on its own (a row is a date + metric + one value), never crossed with another field;
+// - no IP address, no time of day, no user agent; weekly reports keep only their ISO week (its Monday), not the day;
+// - anything shown that comes from fewer than 10 installs reads "<10", and no shown number lets a hidden one be
+//   worked out by subtraction (see `maskGroup` and `summarize`).
 // Table: db/usage_totals.sql. Files starting with _ in api/ are not routes on Vercel.
 
 /** Install-age buckets of the weekly report: under 1 week, 1–4 weeks, 1–3 months, over 3 months. */
@@ -12,6 +13,12 @@ export const DAYS_USED = ['0', '1', '2', '3', '4', '5', '6', '7'];
 export const METRICS = { updateChecks: 'update_checks', daysUsed: 'days_used', age: 'install_age' };
 /** Totals from fewer installs than this are shown as "<10". */
 export const MIN_SHOWN = 10;
+export const HIDDEN = `<${MIN_SHOWN}`;
+
+const DAY_MS = 86_400_000;
+export const addDays = (day, n) => new Date(Date.parse(`${day}T00:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10);
+/** The Monday (UTC) of the ISO week that holds `day`. */
+export const isoWeek = day => addDays(day, -((new Date(`${day}T00:00:00Z`).getUTCDay() + 6) % 7));
 
 /** The weekly report `{"v":1,"days_used":0-7,"age":"lt1w"|"1to4w"|"1to3m"|"gt3m"}`, or null if it is anything else. */
 export function parseWeekly(raw) {
@@ -26,34 +33,49 @@ export function parseWeekly(raw) {
 }
 
 /**
- * The rows one weekly report adds to: one per field, each +1, so the two numbers are never stored together.
- * [day, metric, value, n]
+ * The rows one weekly report adds to: one per field, each +1, filed under the ISO week it arrived in (its Monday),
+ * so neither the two numbers nor the day of sending are stored together. [date, metric, value, n]
  */
-export const weeklyRows = (day, report) => [
-  [day, METRICS.daysUsed, report.daysUsed, 1],
-  [day, METRICS.age, report.age, 1],
+export const weeklyRows = (today, report) => [
+  [isoWeek(today), METRICS.daysUsed, report.daysUsed, 1],
+  [isoWeek(today), METRICS.age, report.age, 1],
 ];
 
-/** Whether a request for update.json comes from an installed app (apps never say "Mozilla"; browsers always do). */
+// The User-Agent of each app's update check: the Mac app has sent its name since 0.1.2 ("reverse.ai", then
+// "Typeslip", "Harfio", "Typonik"); the Windows app sends none. Browsers, curl and crawlers all send something else.
+const APP_AGENTS = new Set(['', 'typonik', 'harfio', 'typeslip', 'reverse.ai']);
+/** Whether a request for update.json is an installed app's update check. */
 export const isAppCheck = request =>
-  request.method === 'GET' && !/mozilla/i.test(request.headers.get('user-agent') || '');
+  request.method === 'GET' && APP_AGENTS.has((request.headers.get('user-agent') || '').trim().toLowerCase());
 
-/** Adds rows `[day, metric, value, n]` to the totals in one statement: totals only, the report itself is gone. */
+const SAFE = /^[a-z0-9_]*$/;
+const literal = list => `{${list.map(v => `"${v}"`).join(',')}}`;
+
+/**
+ * Adds rows `[date, metric, value, n]` to the totals in one statement (any number of rows; equal keys are summed
+ * first). Totals only: the report itself is gone. Metrics and values come from fixed lists, checked again here, so
+ * the array literals are safe.
+ */
 export async function addTotals(sql, rows) {
-  const [a, b] = rows.length === 1 ? [rows[0], null] : rows;
-  if (!b) {
-    return sql`
-      insert into usage_totals (day, metric, value, n) values (${a[0]}::date, ${a[1]}, ${a[2]}, ${a[3]})
-      on conflict (day, metric, value) do update set n = usage_totals.n + excluded.n`;
+  const merged = new Map();
+  for (const [day, metric, value, n] of rows) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !SAFE.test(metric) || !SAFE.test(value) || !Number.isInteger(n) || n < 0) {
+      throw new Error('bad total row');
+    }
+    const key = `${day}|${metric}|${value}`;
+    merged.set(key, (merged.get(key) || 0) + n);
   }
+  if (merged.size === 0) return [];
+  const cols = [[], [], [], []];
+  for (const [key, n] of merged) { const [d, m, v] = key.split('|'); cols[0].push(d); cols[1].push(m); cols[2].push(v); cols[3].push(String(n)); }
   return sql`
     insert into usage_totals (day, metric, value, n)
-    values (${a[0]}::date, ${a[1]}, ${a[2]}, ${a[3]}), (${b[0]}::date, ${b[1]}, ${b[2]}, ${b[3]})
+    select * from unnest(${literal(cols[0])}::date[], ${literal(cols[1])}::text[], ${literal(cols[2])}::text[], ${literal(cols[3])}::int[])
     on conflict (day, metric, value) do update set n = usage_totals.n + excluded.n`;
 }
 
 /** A count as shown: the number when it is 10 or more, otherwise "<10" (0 included). */
-export const mask = n => (Number.isFinite(n) && n >= MIN_SHOWN ? n : `<${MIN_SHOWN}`);
+export const mask = n => (Number.isFinite(n) && n >= MIN_SHOWN ? n : HIDDEN);
 
 /**
  * One field's split, masked, with its total. When exactly one part is hidden but the total is shown, the next
@@ -70,52 +92,60 @@ export function maskGroup(counts) {
   }
   return {
     total: mask(total),
-    parts: Object.fromEntries(entries.map(([k, n]) => [k, hidden.has(k) ? `<${MIN_SHOWN}` : n])),
+    parts: Object.fromEntries(entries.map(([k, n]) => [k, hidden.has(k) ? HIDDEN : n])),
   };
 }
 
-const DAY_MS = 86_400_000;
-const addDays = (day, n) => new Date(Date.parse(`${day}T00:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10);
+/**
+ * One finished ISO week of weekly reports: the days-used split and the install-age split, each on its own, and the
+ * active installs (days used 1–7). Active is all reports minus the "0 days" part, so it is shown only when that part
+ * is shown too; otherwise total − active would give back a hidden count.
+ */
+function week(rows, monday) {
+  const pick = (metric, value) => rows.filter(r => r.day === monday && r.metric === metric && r.value === value)
+    .reduce((s, r) => s + Number(r.n), 0);
+  const daysUsed = maskGroup(Object.fromEntries(DAYS_USED.map(v => [v, pick(METRICS.daysUsed, v)])));
+  const ages = maskGroup(Object.fromEntries(AGES.map(v => [v, pick(METRICS.age, v)])));
+  const active = DAYS_USED.slice(1).reduce((s, v) => s + pick(METRICS.daysUsed, v), 0);
+  return { from: monday, to: addDays(monday, 6), daysUsed, ages, active: daysUsed.parts['0'] === HIDDEN ? HIDDEN : mask(active) };
+}
+
+/** How many finished ISO weeks the dashboard shows for a period of `days` days (7 → 1, 30 → 5, 90 → 13). */
+export const weeksFor = days => Math.ceil(days / 7);
+/** The first date the dashboard needs rows from: the period's first day, or the oldest week's Monday if earlier. */
+export function oldestDay(today, days) {
+  const from = addDays(today, -(days - 1)), monday = addDays(isoWeek(today), -7 * weeksFor(days));
+  return monday < from ? monday : from;
+}
 
 /**
- * What the dashboard shows, from total rows [{day: 'YYYY-MM-DD', metric, value, n}], for the `days` days ending
- * `today` (UTC, today included). Every count leaves here already masked; nothing below 10 is ever sent.
- * - updateChecks: one total a day (≈ installs running that day, all versions), plus the average a day;
- * - weekly: the last 7 days of weekly reports (each install sends one a week, so this is ≈ installs this week):
- *   active installs (days used > 0), the days-used split and the install-age split, each on its own;
- * - weeks: the same active-install total for each 7-day block of the window, newest first.
+ * What the dashboard shows, from total rows [{day: 'YYYY-MM-DD', metric, value, n}]. Every count leaves here
+ * already masked; nothing below 10 is ever sent, and nothing shown gives back a hidden count.
+ * - updateChecks: one total a day for the `days` days ending `today` (UTC, today included: ≈ installs running that
+ *   day, all versions). The average a day is shown only when no day of the period is hidden, since average × days
+ *   minus the shown days would give the hidden day back.
+ * - weekly: the last finished ISO week (Monday–Sunday) of weekly reports; weeks: the finished weeks of the period,
+ *   newest first. The week still running is never shown, so no week can be watched filling up report by report.
  */
 export function summarize(rows, today, days) {
   const from = addDays(today, -(days - 1));
-  const inWindow = rows.filter(r => r.day >= from && r.day <= today);
-  const sum = (metric, pick = () => true) =>
-    inWindow.filter(r => r.metric === metric && pick(r)).reduce((s, r) => s + Number(r.n), 0);
-
   const perDay = new Map();
-  for (const r of inWindow) if (r.metric === METRICS.updateChecks) perDay.set(r.day, (perDay.get(r.day) || 0) + Number(r.n));
+  for (const r of rows) {
+    if (r.metric === METRICS.updateChecks && r.day >= from && r.day <= today) perDay.set(r.day, (perDay.get(r.day) || 0) + Number(r.n));
+  }
   const series = [];
   for (let i = days - 1; i >= 0; i--) { const d = addDays(today, -i); series.push({ day: d, n: mask(perDay.get(d) || 0) }); }
-  const checksTotal = [...perDay.values()].reduce((s, n) => s + n, 0);
-  const dayAverage = checksTotal / days;
+  const anyHidden = series.some(p => p.n === HIDDEN);
+  const dayAverage = anyHidden ? null : Math.round([...perDay.values()].reduce((s, n) => s + n, 0) / days);
 
-  const weekOf = (start, end) => {
-    const pick = r => r.day >= start && r.day <= end;
-    const used = Object.fromEntries(DAYS_USED.map(v => [v, sum(METRICS.daysUsed, r => pick(r) && r.value === v)]));
-    const ages = Object.fromEntries(AGES.map(v => [v, sum(METRICS.age, r => pick(r) && r.value === v)]));
-    const active = DAYS_USED.slice(1).reduce((s, v) => s + used[v], 0);
-    return { used, ages, active };
-  };
-  const last = weekOf(addDays(today, -6), today);
+  const thisWeek = isoWeek(today);
   const weeks = [];
-  for (let end = today; end >= from; end = addDays(end, -7)) {
-    const start = addDays(end, -6) < from ? from : addDays(end, -6);
-    weeks.push({ from: start, to: end, active: mask(weekOf(start, end).active), full: addDays(end, -6) >= from });
-  }
+  for (let i = 1; i <= weeksFor(days); i++) weeks.push(week(rows, addDays(thisWeek, -7 * i)));
 
   return {
     from, to: today, days,
-    updateChecks: { series, dayAverage: dayAverage >= MIN_SHOWN ? Math.round(dayAverage) : `<${MIN_SHOWN}` },
-    weekly: { active: mask(last.active), daysUsed: maskGroup(last.used), ages: maskGroup(last.ages) },
-    weeks,
+    updateChecks: { series, dayAverage },
+    weekly: weeks[0],
+    weeks: weeks.map(w => ({ from: w.from, to: w.to, active: w.active, reports: w.daysUsed.total })),
   };
 }

@@ -3,10 +3,10 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import * as weekly from '../api/v1/weekly.mjs';
-import middleware, { countCheck } from '../middleware.js';
+import middleware, { COUNT_TIMEOUT_MS, countCheck } from '../middleware.js';
 import { setSql } from '../api/_db.mjs';
 import { clock } from '../api/_shared.mjs';
-import { mask, maskGroup, parseWeekly, summarize } from '../api/_usage_totals.mjs';
+import { AGES, addDays, addTotals, isoWeek, mask, maskGroup, oldestDay, parseWeekly, summarize } from '../api/_usage_totals.mjs';
 
 const NOW = Date.parse('2026-12-17T21:43:10Z');    // UTC today is 2026-12-17; the time of day must never be stored
 let queries, fail;
@@ -30,18 +30,31 @@ const send = (body, ip = '1.2.3.4') => weekly.POST(new Request('https://typonik.
 
 // ---- the weekly report ----
 
-test('a weekly report adds +1 to two separate one-field totals for today, in one statement, and keeps nothing else', async () => {
+test('a weekly report adds +1 to two separate one-field totals for its ISO week, in one statement, and keeps nothing else', async () => {
   const res = await send({ v: 1, days_used: 3, age: '1to4w' });
   assert.equal(res.status, 201);
   assert.equal(res.headers.get('cache-control'), 'no-store');
   assert.equal(queries.length, 1);
   const [{ text, values }] = queries;
-  assert.match(text, /^insert into usage_totals \(day, metric, value, n\) values/);
+  assert.match(text, /^insert into usage_totals \(day, metric, value, n\) select \* from unnest\(/);
   assert.match(text, /on conflict \(day, metric, value\) do update set n = usage_totals\.n \+ excluded\.n$/);
-  assert.deepEqual(values, ['2026-12-17', 'days_used', '3', 1, '2026-12-17', 'install_age', '1to4w', 1]);
-  // no IP, user agent, time of day or the raw report anywhere in what is written
+  // Thursday 2026-12-17 is filed under that week's Monday, 2026-12-14: not the day it was sent
+  assert.deepEqual(values, ['{"2026-12-14","2026-12-14"}', '{"days_used","install_age"}', '{"3","1to4w"}', '{"1","1"}']);
   const written = JSON.stringify(values);
-  for (const leak of ['1.2.3.4', 'Typonik', '21:43', 'T21', '"v"']) assert.ok(!written.includes(leak), leak);
+  for (const leak of ['1.2.3.4', 'Typonik', '21:43', 'T21', '"v"', '2026-12-17']) assert.ok(!written.includes(leak), leak);
+});
+
+test('addTotals: any number of rows in one statement, equal keys summed first, unknown text refused', async () => {
+  const sql = (strings, ...values) => { queries.push({ text: strings.join('?'), values }); return []; };
+  await addTotals(sql, [['2026-12-01', 'update_checks', '', 1], ['2026-12-01', 'update_checks', '', 2], ['2026-12-02', 'update_checks', '', 1],
+    ['2026-12-01', 'days_used', '7', 4], ['2026-12-01', 'install_age', 'gt3m', 5]]);
+  assert.equal(queries.length, 1);
+  assert.deepEqual(queries[0].values, ['{"2026-12-01","2026-12-02","2026-12-01","2026-12-01"}',
+    '{"update_checks","update_checks","days_used","install_age"}', '{"","","7","gt3m"}', '{"3","1","4","5"}']);
+  await assert.rejects(addTotals(sql, [['2026-12-01', 'x", "y', '', 1]]));
+  await assert.rejects(addTotals(sql, [['2026-12-01', 'days_used', '1}', 1]]));
+  assert.deepEqual(await addTotals(sql, []), []);
+  assert.equal(queries.length, 1);
 });
 
 test('every days_used 0..7 and every age bucket is accepted', async () => {
@@ -80,25 +93,29 @@ test('rate limit: the 31st report in an hour from one address is 429', async () 
 const check = (ua, method = 'GET') => new Request('https://reverseai.vercel.app/update.json', { method, headers: ua ? { 'user-agent': ua } : {} });
 
 test('an update check from the app adds +1 to today\'s update_checks total, date only', async () => {
-  await countCheck(check('Typonik'));
-  await countCheck(check(''));                  // the Windows app sends no user agent
-  assert.equal(queries.length, 2);
-  assert.deepEqual(queries[0].values, ['2026-12-17', 'update_checks', '', 1]);
+  for (const ua of ['Typonik', '', 'Harfio', 'Typeslip', 'reverse.ai']) await countCheck(check(ua));
+  assert.equal(queries.length, 5);           // Mac names since 0.1.2; the Windows app sends no user agent
+  assert.deepEqual(queries[0].values, ['{"2026-12-17"}', '{"update_checks"}', '{""}', '{"1"}']);
 });
 
-test('browsers and non-GET requests are not counted', async () => {
-  await countCheck(check('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15'));
+test('browsers, curl, crawlers and non-GET requests are not counted', async () => {
+  for (const ua of ['Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15', 'curl/8.7.1', 'Googlebot/2.1',
+    'python-requests/2.32', 'Typonik/2.0', 'Harfio CFNetwork']) await countCheck(check(ua));
   await countCheck(check('Typonik', 'HEAD'));
   assert.equal(queries.length, 0);
 });
 
-test('the middleware never answers or throws itself, even with the database down: update.json is served as before', async () => {
+test('the middleware always lets update.json through, even with the database down or hanging', async () => {
   fail = true;
-  let waited = null;
-  const out = middleware(check('Typonik'), { waitUntil: p => { waited = p; } });
-  assert.equal(out, undefined);
-  await waited;                                   // resolves, no rejection
-  assert.equal(middleware(check('Typonik')), undefined);   // no context: still fine
+  const out = await middleware(check('Typonik'));
+  assert.equal(out.headers.get('x-middleware-next'), '1');
+  assert.equal(out.body, null);
+  fail = false;
+  setSql(() => new Promise(() => {}));        // a database that never answers: the count gives up after 1.5 s
+  const t0 = Date.now();
+  const slow = await middleware(check('Typonik'));
+  assert.equal(slow.headers.get('x-middleware-next'), '1');
+  assert.ok(Date.now() - t0 < COUNT_TIMEOUT_MS + 500);
 });
 
 // ---- the "<10" rule ----
@@ -125,51 +142,87 @@ test('maskGroup hides small parts, and one more when a single hidden part could 
 
 const row = (day, metric, value, n) => ({ day, metric, value, n });
 
-test('summarize: update checks per day over the window, masked per day, with the average a day', () => {
-  const rows = [
-    row('2026-12-17', 'update_checks', '', 40), row('2026-12-16', 'update_checks', '', 30),
-    row('2026-12-15', 'update_checks', '', 4), row('2026-12-01', 'update_checks', '', 999),   // outside 7 days
-  ];
-  const s = summarize(rows, '2026-12-17', 7);
+test('summarize: update checks per day, masked per day; the average only when no day is hidden', () => {
+  const full = [];
+  for (let i = 0; i < 7; i++) full.push(row(addDays('2026-12-17', -i), 'update_checks', '', 20 + i));
+  full.push(row('2026-12-01', 'update_checks', '', 999));                  // outside 7 days
+  const s = summarize(full, '2026-12-17', 7);
   assert.equal(s.from, '2026-12-11');
   assert.equal(s.updateChecks.series.length, 7);
-  assert.deepEqual(s.updateChecks.series.slice(-3), [
-    { day: '2026-12-15', n: '<10' }, { day: '2026-12-16', n: 30 }, { day: '2026-12-17', n: 40 }]);
-  assert.equal(s.updateChecks.series[0].n, '<10');                 // a day with no checks at all
-  assert.equal(s.updateChecks.dayAverage, 11);                     // (40 + 30 + 4) / 7 = 10.6
-  assert.equal(summarize(rows.slice(2, 3), '2026-12-17', 7).updateChecks.dayAverage, '<10');
+  assert.deepEqual(s.updateChecks.series.slice(-2), [{ day: '2026-12-16', n: 21 }, { day: '2026-12-17', n: 20 }]);
+  assert.equal(s.updateChecks.dayAverage, 23);                             // (20 + … + 26) / 7
+  // one day under 10: it is hidden, and so is the average (average × 7 − the shown days would give it back)
+  const one = full.map(r => (r.day === '2026-12-15' ? { ...r, n: 4 } : r));
+  const t = summarize(one, '2026-12-17', 7);
+  assert.equal(t.updateChecks.series.find(p => p.day === '2026-12-15').n, '<10');
+  assert.equal(t.updateChecks.dayAverage, null);
 });
 
-test('summarize: the weekly picture adds the last 7 days of reports, each field on its own, then masks', () => {
-  const rows = [];
-  // 30 reports over the week: days_used 0 ×4, 2 ×6, 5 ×8, 7 ×12; ages lt1w ×3, 1to4w ×12, 1to3m ×15
-  const add = (metric, value, n, day = '2026-12-14') => rows.push(row(day, metric, value, n));
-  add('days_used', '0', 4); add('days_used', '2', 6); add('days_used', '5', 8); add('days_used', '7', 10);
-  add('days_used', '7', 2, '2026-12-17');
-  add('install_age', 'lt1w', 3); add('install_age', '1to4w', 12); add('install_age', '1to3m', 15);
-  add('days_used', '7', 50, '2026-12-10');                        // 8 days ago: not in this week
+// 2026-12-17 is a Thursday: the week running is 14–20 Dec, the last finished one 7–13 Dec (Monday 2026-12-07)
+const weekRows = (monday, used, ages) => [
+  ...Object.entries(used).map(([v, n]) => row(monday, 'days_used', v, n)),
+  ...Object.entries(ages).map(([v, n]) => row(monday, 'install_age', v, n)),
+];
+
+test('summarize: the weekly picture is the last finished ISO week, each field on its own, masked', () => {
+  const rows = [
+    ...weekRows('2026-12-07', { 0: 12, 2: 6, 5: 8, 7: 14 }, { lt1w: 3, '1to4w': 12, '1to3m': 25 }),
+    ...weekRows('2026-12-14', { 7: 500 }, { gt3m: 500 }),                  // the week still running: never shown
+    ...weekRows('2026-11-30', { 0: 10, 1: 40 }, { gt3m: 50 }),
+  ];
   const s = summarize(rows, '2026-12-17', 30);
-  assert.equal(s.weekly.active, 26);                               // 6 + 8 + 12: days used 1..7
-  assert.equal(s.weekly.daysUsed.total, 30);
-  assert.deepEqual(s.weekly.daysUsed.parts, { 0: '<10', 1: '<10', 2: '<10', 3: '<10', 4: '<10', 5: '<10', 6: '<10', 7: 12 });
-  assert.equal(s.weekly.ages.total, 30);
-  // lt1w (3) and gt3m (0) are small; together they can't be worked out one by one, so 1to4w and 1to3m stay
-  assert.deepEqual(s.weekly.ages.parts, { lt1w: '<10', '1to4w': 12, '1to3m': 15, gt3m: '<10' });
-  // weeks, newest first: this week 26 active, the week before 50 (the 8-days-ago row)
-  assert.deepEqual(s.weeks.slice(0, 2).map(w => [w.from, w.to, w.active]),
-    [['2026-12-11', '2026-12-17', 26], ['2026-12-04', '2026-12-10', 50]]);
-  assert.equal(s.weeks.at(-1).full, false);                        // 30 days = 4 full weeks and a 2-day part
+  assert.equal(s.weekly.from, '2026-12-07');
+  assert.equal(s.weekly.to, '2026-12-13');
+  assert.equal(s.weekly.daysUsed.total, 40);
+  assert.equal(s.weekly.active, 28);                                       // 6 + 8 + 14
+  assert.deepEqual(s.weekly.daysUsed.parts, { 0: 12, 1: '<10', 2: '<10', 3: '<10', 4: '<10', 5: '<10', 6: '<10', 7: 14 });
+  assert.deepEqual(s.weekly.ages.parts, { lt1w: '<10', '1to4w': 12, '1to3m': 25, gt3m: '<10' });
+  assert.equal(s.weeks.length, 5);
+  assert.deepEqual(s.weeks.slice(0, 2).map(w => [w.from, w.reports, w.active]), [['2026-12-07', 40, 28], ['2026-11-30', 50, 40]]);
+  assert.ok(!JSON.stringify(s).includes('500'));
 });
 
-test('summarize: no count under 10 ever leaves as a number', () => {
+test('summarize: active installs are hidden when the "0 days" part is, so total − active can\'t give it back', () => {
+  const rows = weekRows('2026-12-07', { 0: 3, 4: 20, 7: 30 }, { '1to4w': 25, '1to3m': 28 });
+  const s = summarize(rows, '2026-12-17', 7);
+  assert.equal(s.weekly.daysUsed.total, 53);
+  assert.equal(s.weekly.daysUsed.parts['0'], '<10');
+  assert.equal(s.weekly.active, '<10');
+  assert.equal(s.weeks[0].active, '<10');
+  // and when complementary hiding takes the "0 days" part as the next smallest, active goes too
+  const t = summarize(weekRows('2026-12-07', { 0: 11, 1: 12, 2: 13, 3: 2, 4: 14, 5: 15, 6: 16, 7: 40 }, {}), '2026-12-17', 7);
+  assert.deepEqual([t.weekly.daysUsed.parts['0'], t.weekly.daysUsed.parts['3'], t.weekly.active], ['<10', '<10', '<10']);
+});
+
+test('summarize: no count under 10 ever leaves as a number, and no hidden count can be worked out from the shown ones', () => {
   const rows = [];
-  for (let i = 0; i < 90; i++) {
-    const day = new Date(Date.parse('2026-12-17T00:00:00Z') - i * 86_400_000).toISOString().slice(0, 10);
-    rows.push(row(day, 'update_checks', '', i % 13), row(day, 'days_used', String(i % 8), i % 3), row(day, 'install_age', 'gt3m', i % 2));
+  for (let i = 0; i < 120; i++) {
+    const day = addDays('2026-12-17', -i);
+    rows.push(row(day, 'update_checks', '', (i * 7) % 23));
+    if (day === isoWeek(day)) for (let v = 0; v < 8; v++) rows.push(row(day, 'days_used', String(v), (i + v * 5) % 17), row(day, 'install_age', AGES[v % 4], (i + v) % 13));
   }
   for (const days of [7, 30, 90]) {
+    const s = summarize(rows, '2026-12-17', days);
     const numbers = [];
-    JSON.stringify(summarize(rows, '2026-12-17', days), (k, v) => { if (typeof v === 'number' && k !== 'days') numbers.push(v); return v; });
+    JSON.stringify(s, (k, v) => { if (typeof v === 'number' && k !== 'days') numbers.push(v); return v; });
     assert.ok(numbers.every(n => n >= 10), `${days}: ${numbers.filter(n => n < 10)}`);
+    for (const w of [s.weekly, ...s.weeks]) {
+      // a group never has exactly one hidden part next to a shown total
+      for (const g of w.daysUsed ? [w.daysUsed, w.ages] : []) {
+        const hidden = Object.values(g.parts).filter(x => x === '<10').length;
+        assert.ok(g.total === '<10' || hidden !== 1);
+      }
+      if (typeof w.active === 'number' && w.daysUsed) assert.notEqual(w.daysUsed.parts['0'], '<10');
+    }
+    if (s.updateChecks.series.some(p => p.n === '<10')) assert.equal(s.updateChecks.dayAverage, null);
   }
+});
+
+test('isoWeek and oldestDay', () => {
+  assert.equal(isoWeek('2026-12-17'), '2026-12-14');
+  assert.equal(isoWeek('2026-12-14'), '2026-12-14');
+  assert.equal(isoWeek('2026-12-20'), '2026-12-14');                       // Sunday
+  assert.equal(isoWeek('2027-01-01'), '2026-12-28');
+  assert.equal(oldestDay('2026-12-17', 7), '2026-12-07');                  // last finished week's Monday
+  assert.equal(oldestDay('2026-12-17', 30), '2026-11-09');                 // 5 finished weeks back
 });

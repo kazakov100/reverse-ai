@@ -1,5 +1,6 @@
 -- Typonik usage counts with no install ID: day totals only (Legal, 2026-12-17 FINAL).
--- One row = one UTC day + one metric + one value of that metric, and how many reports or checks it got.
+-- One row = one date + one metric + one value of that metric, and how many reports or checks it got.
+-- update_checks rows are dated by UTC day; weekly-report rows by their ISO week's Monday (never the day they came).
 -- Fields are never crossed: a row never holds two fields of one report. No IP, user agent or time of day.
 --   update_checks / ''                           GET /update.json from an installed app (middleware.js), estimate A
 --   days_used     / '0'..'7'                     weekly report (POST /api/v1/weekly), estimate B

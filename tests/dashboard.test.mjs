@@ -102,11 +102,11 @@ test('signed in: the data endpoint reads the window\'s totals and sends them mas
   assert.equal(res.headers.get('cache-control'), 'no-store');
   const body = await res.json();
   assert.equal(body.sample, false);
-  assert.deepEqual(queries[0].values, ['2026-12-11', '2026-12-17']);
+  assert.deepEqual(queries[0].values, ['2026-12-07', '2026-12-17']);    // from the last finished week's Monday
   assert.deepEqual(body.usage.updateChecks.series.slice(-2), [{ day: '2026-12-16', n: 25 }, { day: '2026-12-17', n: '<10' }]);
   // an unknown period falls back to 30 days
   await data.GET(req('/api/dashboard/data?days=5', { cookie }));
-  assert.equal(queries[1].values[0], '2026-11-18');
+  assert.equal(queries[1].values[0], '2026-11-09');
 });
 
 test('sample data only on this Mac: DASHBOARD_SAMPLE=1 is ignored on Vercel', async () => {
@@ -125,7 +125,11 @@ test('the dashboard adds no tracking to itself, and robots.txt and vercel.json k
   const html = page.dashboardPage(false) + page.loginPage();
   assert.doesNotMatch(html, /umami\.js|script\.js|_vercel\/insights|data-website-id|gtag|plausible/i);
   const js = readFileSync(new URL('../assets/typonik/dashboard.js', import.meta.url), 'utf8');
-  assert.doesNotMatch(js, /localStorage|sessionStorage|document\.cookie|umami|insights/);
+  assert.doesNotMatch(js, /sessionStorage|document\.cookie|insights|umami\.js|cloud\.umami/);
+  // the only thing it stores is Umami's own opt-out flag for this browser
+  assert.deepEqual([...new Set(js.match(/localStorage\.\w+\(\w+/g))].sort(),
+    ['localStorage.getItem(SELF', 'localStorage.removeItem(SELF', 'localStorage.setItem(SELF']);
+  assert.match(js, /const SELF = 'umami\.disabled';/);
   assert.match(readFileSync(new URL('../robots.txt', import.meta.url), 'utf8'), /^Disallow: \/dashboard$/m);
   const vercel = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
   assert.deepEqual(vercel.rewrites, [{ source: '/dashboard', destination: '/api/dashboard' }]);
