@@ -88,41 +88,4 @@
       'The wrong-language typing was simulated from real text and hasn’t been tried on a physical ' + a.name + ' keyboard yet. Missed means neither fixed nor offered in the bubble.';
   }
 
-  var art = document.querySelector('.art'), row = document.getElementById('wordRow'), roT = document.getElementById('roTyped'), roF = document.getElementById('roFixed');
-  // the keyboard shows the visitor's own languages (Assaf, 2026-12-13); the mix only when none is supported.
-  // Picking a pair in the Languages section switches the keyboard to that pair.
-  function wordOf(k) {
-    var p = H.PAIRS[k], l = p.lines[0];
-    return { k: k, src: l[0].split(' ')[0], dst: l[1].split(' ')[0], bubble: p.mode === 'bubble' };
-  }
-  var mine = (H.found && H.found.length) ? H.found : H.heroPairs;
-  var words = mine.map(wordOf), gen = 0;
-  function build(w) {
-    var n = Math.min(w.src.length, w.dst.length), h = '';
-    for (var i = 0; i < n; i++) h += '<span class="cap"><b>' + w.src[i] + '</b><i>' + w.dst[i] + '</i></span>';
-    row.innerHTML = h; roT.textContent = ''; roT.dir = RTL.test(w.src) ? 'rtl' : 'ltr'; roF.textContent = w.dst; roF.dir = RTL.test(w.dst) ? 'rtl' : 'ltr';
-    art.dataset.state = 'typing';
-  }
-  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function showStill(w) { build(w); roT.textContent = w.src; row.querySelectorAll('.cap').forEach(function (c) { c.classList.add('on'); }); art.dataset.state = w.bubble ? 'asked' : 'fixed'; }
-  async function loop(my) {
-    for (var n = 0; my === gen; n++) {
-      var w = words[n % words.length]; build(w); await wait(500);
-      var caps = row.querySelectorAll('.cap');
-      for (var i = 0; i < caps.length && my === gen; i++) {
-        caps[i].classList.add('down'); roT.textContent += w.src[i]; await wait(150);
-        caps[i].classList.remove('down'); await wait(70 + Math.random() * 80);
-      }
-      if (my !== gen) return;
-      await wait(350);
-      for (var j = 0; j < caps.length && my === gen; j++) { caps[j].classList.add('on'); await wait(60); }
-      if (my !== gen) return;
-      art.dataset.state = w.bubble ? 'asked' : 'fixed';
-      await wait(2600);
-    }
-  }
-  function start() { gen++; if (still) showStill(words[0]); else loop(gen); }
-  document.addEventListener('typonik:pair', function (e) { words = [wordOf(e.detail)]; start(); });
-  start();
 })();

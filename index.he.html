@@ -27,7 +27,7 @@
   <div class="wrap hero-in">
     <div class="hero-head">
       <h1>די להקליד מחדש.</h1>
-      <p class="ask">שכחת להחליף שפה? <span id="promise">זה כבר מתוקן.</span></p>
+      <p class="ask">שכחת להחליף שפה? <span id="promise"><span class="nm">Typonik</span> מתקן את זה בשבילך.</span></p>
     </div>
     <figure class="demo">
       <div class="window" dir="ltr">
@@ -53,6 +53,15 @@
       </div>
     </figure>
     <div class="hero-rest">
+      <div class="how">
+        <p class="how-h">איך <span class="nm">Typonik</span> עובד</p>
+        <ol class="how-steps">
+          <li><span class="how-n" aria-hidden="true">1</span>מזהה שהקלדת בשפה הלא נכונה</li>
+          <li><span class="how-n" aria-hidden="true">2</span>מתקן את מה שכבר כתבת</li>
+          <li><span class="how-n" aria-hidden="true">3</span>מחליף לשפה שהתכוונת אליה</li>
+        </ol>
+        <p class="how-else">כשהוא לא בטוח, הוא מציע תיקון.</p>
+      </div>
       <div class="cta">
         <a class="btn" href="/get/he#mac" data-os-only="mac">הורדה למק</a>
         <a class="btn" href="/get/he#win" data-os-only="win" hidden>הורדה לווינדוס</a>
@@ -67,7 +76,7 @@
   <div class="wrap ugh-in">
     <div class="ugh-head">
       <h2 id="ugh-h">זה קורה מאות פעמים בשנה.</h2>
-      <p class="keep">עם <span class="nm">Typonik</span> פשוט ממשיכים להקליד. הוא מתקן את השורה ומחליף את השפה, באפליקציות שכבר עובדים איתן, במק ובווינדוס.</p>
+      <p class="keep">עם <span class="nm">Typonik</span> פשוט ממשיכים להקליד, באפליקציות שכבר עובדים איתן, במק ובווינדוס.</p>
     </div>
     <div class="ugh-art">
       <div class="ugh" id="ugh" aria-hidden="true"><div class="ugh-field" dir="rtl"><span class="ugh-kb" id="ughKb">HE</span><span class="ugh-text" id="ughText">אני בדרך הביתה ואגיע בעוד עשר דקות</span><span class="ugh-caret"></span></div></div>
@@ -82,17 +91,6 @@
       <h2 class="he-only">עברית ואנגלית, ועוד עשר שפות.</h2>
       <h2 class="no-he">רוסית, אוקראינית, יוונית וערבית עובדות לצד אנגלית ברגע שמוסיפים את המקלדת שלהן.</h2>
       <p>כל שפה נבדקת לדיוק בשני הכיוונים לפני שהיא יוצאת.</p>
-      <figure class="art" aria-label="מילה שהוקלדה בשפה הלא נכונה, והמקשים שלה בשפה הנכונה">
-        <p class="readout"><span class="ro-typed" id="roTyped">akuo</span><span class="ro-arrow" aria-hidden="true"></span><span class="ro-fixed" id="roFixed" dir="rtl">שלום</span></p>
-        <div class="board">
-          <div class="row" id="wordRow">
-            <span class="cap on"><b>a</b><i>ש</i></span><span class="cap on"><b>k</b><i>ל</i></span><span class="cap on"><b>u</b><i>ו</i></span><span class="cap on"><b>o</b><i>ם</i></span>
-          </div>
-          <div class="row row-mods" aria-hidden="true">
-            <span class="cap mod w15">tab</span><span class="cap mod w2">shift</span><span class="cap space"></span><span class="cap esc">esc</span>
-          </div>
-        </div>
-      </figure>
     </div>
     <div class="pairs">
       <div class="pair-tabs" id="pair-tabs" role="group" aria-label="שפות"></div>
@@ -109,8 +107,8 @@
   <div class="wrap">
     <h2>מספרים, לא הבטחות.</h2>
     <dl class="figs figs-2 he-only">
-      <div><dt>מהמילים בשפה הלא נכונה מתוקנות לבד</dt><dd>99.3%</dd><p>עברית שהוקלדה באנגלית, וגם להפך.</p></div>
-      <div><dt>מילים נכונות ששונו בטעות</dt><dd>0.0014%</dd><p>3 מתוך 213,582 מילים נכונות בעברית ובאנגלית.</p></div>
+      <div><dt>מהמילים בשפה הלא נכונה מתוקנות לבד</dt><dd>99.3%</dd><p>מה שהוקלד בשפה הלא נכונה, בשני הכיוונים.</p></div>
+      <div><dt>מילים נכונות ששונו בטעות</dt><dd>0.0014%</dd><p>3 מתוך 213,582 מילים שהוקלדו נכון.</p></div>
     </dl>
     <p class="scope he-only">נבדק על יותר מ-200,000 מילים אמיתיות בעברית ובאנגלית, במק ובווינדוס, גרסה 0.1.14. ההקלדה בשפה הלא נכונה נוצרה בסימולציה דרך פריסות המקלדת האמיתיות.</p>
     <dl class="figs no-he" id="figsOther"></dl>

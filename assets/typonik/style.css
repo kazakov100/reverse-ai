@@ -300,3 +300,54 @@ button:disabled, .btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; 
 .acc .figs.figs-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 860px; }
 @media (max-width: 800px) { .acc .figs.figs-2 { grid-template-columns: minmax(0, 1fr); } }
 :root:not([data-he="0"]) .figs.no-he { display: none; }   /* .figs (grid) was overriding .no-he: empty list for Hebrew visitors */
+#promise .nm { display: inline; }
+.how { margin: 8px 0 32px; }
+.how-h { font-size: 15px; font-weight: 600; color: var(--muted, inherit); opacity: .75; margin: 0 0 12px; }
+.how-h .nm { text-transform: none; letter-spacing: 0; }
+.how-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.how-steps li { display: flex; align-items: center; gap: 14px; font-size: clamp(19px, 1.7vw, 23px); font-weight: 600; line-height: 1.3; }
+.how-n { flex: none; width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; font-size: 15px; font-weight: 700; color: #fff; background: var(--accent-btn); box-shadow: 0 2px 0 var(--accent-deep); }
+.how-else { margin: 14px 0 0; padding-inline-start: 46px; font-size: 17px; opacity: .8; }
+/* bigger example box and text (Assaf 2026-12-17) */
+@media (min-width: 901px) { .hero-in { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); column-gap: 64px; } }
+.demo .bar { padding: 14px 20px; font-size: 16px; }
+.demo .kbd-ind { font-size: 14px; padding: 5px 10px; }
+.demo .screen { min-height: 300px; padding: 26px; gap: 72px; }
+.demo .ctx, .demo .ctx .ch, .demo .ctx .msg, .demo .ctx .bub { font-size: 18px; }
+.demo .ctx .to, .demo .ctx .tm { font-size: 16px; }
+.demo .ctx .av { width: 38px; height: 38px; font-size: 15px; }
+.demo .field { min-height: 64px; padding: 0 20px; border-radius: 14px; }
+.demo .line { font-size: 24px; }
+.demo .send { width: 50px; height: 50px; }
+.demo .send svg { width: 22px; height: 22px; }
+.demo .hint { font-size: 20px; font-weight: 600; }
+.demo .bubble { font-size: 17px; }
+@media (max-width: 600px) { .demo .screen { min-height: 250px; padding: 20px; gap: 48px; } .demo .line { font-size: 20px; } .demo .ctx, .demo .ctx .ch, .demo .ctx .msg, .demo .ctx .bub { font-size: 16px; } .demo .field { min-height: 56px; } }
+:root:not([dir="rtl"]) .hero h1 { line-height: 1.06; }
+/* bigger type below the hero too, to match it (Assaf 2026-12-17) */
+body { font-size: 19px; }
+section h2 { font-size: clamp(34px, 4.2vw, 56px); }
+.ugh-head h2 { font-size: clamp(36px, 4.2vw, 58px); }
+.ugh-art .ugh-field { font-size: 23px; }
+.chores li { font-size: 17px; }
+.pair-tabs button { font-size: 16px; padding: 10px 14px; }
+.pair-rows .typed { font-size: 19px; }
+.pair-rows .fixed { font-size: 25px; }
+.pair-note { font-size: 17px; }
+.figs dt, .acc .figs dt { font-size: 21px; }
+.figs p { font-size: 17px; }
+.scope { font-size: 16px; }
+.facts h3, .help-items h3 { font-size: 21px; }
+.facts p, .help-items p { font-size: 18px; }
+.links { font-size: 17px; }
+.qs summary { font-size: 21px; }
+.qs details p { font-size: 18px; }
+.steps-list li { font-size: 19px; }
+.note, .perm, .old { font-size: 17px; }
+.foot { font-size: 15px; }
+.nav-links, .lang-switch { font-size: 16px; }
+@media (max-width: 600px) { body { font-size: 18px; } .qs summary { font-size: 19px; } .pair-rows .fixed { font-size: 22px; } }
+.req { font-size: 15px; }
+/* one size for every section intro line (Assaf 2026-12-17: keep the structure, no one-off sizes) */
+.keep, .langs-head p, .qs-head p, .close-line, section .wrap > div > p:not([class]) { font-size: 20px; line-height: 1.5; color: var(--ink-2); }
+@media (max-width: 600px) { .keep, .langs-head p, .qs-head p, .close-line, section .wrap > div > p:not([class]) { font-size: 18px; } }
