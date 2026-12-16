@@ -1,7 +1,8 @@
 // The owner's dashboard (/dashboard). Reads the usage totals from /api/dashboard/data (signed in, already masked:
 // "<10" for anything from fewer than 10 installs) and per-file download counts from GitHub's public releases API.
-// No analytics and no cookies of its own. The one thing it stores in the browser is Umami's opt-out flag, and only
-// when you press "Don't count them" (see SELF below).
+// No analytics and no cookies of its own. The one thing it stores in the browser is the owner's opt-out flag, and only
+// when you press "Stop counting it" (see SELF below). It reads one more thing: the owner's own-download tally that
+// count.js keeps in this browser while the flag is set (see OWN), to take those downloads off GitHub's counts.
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -166,7 +167,10 @@
     // New since the baseline (Assaf, 17 Dec: everything until then was him and testing), less the installers this
     // browser started itself (count.js keeps that number only in the owner's browser)
     let own = { mac: 0, win: 0 };
-    try { const o = JSON.parse(localStorage.getItem(OWN) || '{}'); own = { mac: Number(o.mac) || 0, win: Number(o.win) || 0 }; } catch { /* none */ }
+    try {
+      const o = JSON.parse(localStorage.getItem(OWN) || '{}'), n = v => Math.max(0, Math.floor(Number(v)) || 0);
+      if (o && typeof o === 'object' && !Array.isArray(o)) own = { mac: n(o.mac), win: n(o.win) };
+    } catch { /* none */ }
     const newMac = Math.max(0, mac - BASELINE.dmg - BASELINE.pkg - own.mac), newWin = Math.max(0, win - BASELINE.win - own.win);
     const box = $('dl-split');
     box.replaceChildren();

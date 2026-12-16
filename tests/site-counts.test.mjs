@@ -199,7 +199,8 @@ function runCount({ flag, path = '/', hash = '', search = '', ua = 'Mozilla/5.0 
   vm.runInNewContext(readFileSync(new URL('../assets/typonik/count.js', import.meta.url), 'utf8'), ctx);
   const click = attrs => listeners.forEach(f => f({ target: { closest: sel => {
     const m = sel.match(/^\[data-umami-event(?:="([^"]+)")?\]$/);
-    return m && (!m[1] || m[1] === attrs['data-umami-event']) ? { getAttribute: k => attrs[k] ?? null } : null;
+    if (sel === 'a[href*="/releases/"]') return attrs.href && attrs.href.includes('/releases/') ? { getAttribute: k => attrs[k] ?? null } : null;
+    return m && attrs['data-umami-event'] && (!m[1] || m[1] === attrs['data-umami-event']) ? { getAttribute: k => attrs[k] ?? null } : null;
   } } }));
   return { store, sent, click };
 }
@@ -210,8 +211,13 @@ test('count.js, owner browser: sends nothing, and tallies only the installers it
   assert.deepEqual(JSON.parse(b.store['typonik.own_downloads']), { mac: 0, win: 1 });
   b = runCount({ flag: true, path: '/get/he', stored: { 'typonik.own_downloads': '{"mac":2,"win":1}' } });   // Mac browser, no hash
   assert.deepEqual(JSON.parse(b.store['typonik.own_downloads']), { mac: 3, win: 1 });
-  b.click({ 'data-umami-event': 'download-again', 'data-umami-event-os': 'win' });
+  b.click({ href: 'https://github.com/kazakov100/reverse-ai/releases/latest/download/Typonik-windows.zip' });   // "Download again"
   assert.deepEqual(JSON.parse(b.store['typonik.own_downloads']), { mac: 3, win: 2 });
+  b.click({ href: 'https://github.com/kazakov100/reverse-ai/releases/latest/download/Typonik-mac.pkg' });       // the .pkg on /it
+  assert.deepEqual(JSON.parse(b.store['typonik.own_downloads']), { mac: 4, win: 2 });
+  for (const bad of ['[1,2]', '"x"', 'null', '{"mac":-5,"win":"zz"}']) {                                       // odd values start again
+    assert.deepEqual(JSON.parse(runCount({ flag: true, path: '/get', hash: '#mac', stored: { 'typonik.own_downloads': bad } }).store['typonik.own_downloads']), { mac: 1, win: 0 }, bad);
+  }
   for (const opts of [{ path: '/get', search: '?os=mac' }, { path: '/get', hash: '#phone' }, { path: '/' }, { path: '/get', ua: 'Mozilla/5.0 (iPhone)' }]) {
     assert.equal(runCount({ flag: true, ...opts }).store['typonik.own_downloads'], undefined, JSON.stringify(opts));
   }
@@ -223,7 +229,7 @@ test('count.js, owner browser: sends nothing, and tallies only the installers it
 
 test('count.js, a visitor: sends to /api/v1/hit and stores nothing', () => {
   const b = runCount({ path: '/get', hash: '#mac' });
-  b.click({ 'data-umami-event': 'download-again', 'data-umami-event-os': 'mac' });
+  b.click({ 'data-umami-event': 'download-again', 'data-umami-event-os': 'mac', href: 'https://github.com/kazakov100/reverse-ai/releases/latest/download/Typonik-mac.dmg' });
   assert.deepEqual(b.sent, ['/api/v1/hit', '/api/v1/hit', '/api/v1/hit']);
   assert.deepEqual(Object.keys(b.store), []);
 });

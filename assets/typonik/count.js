@@ -6,15 +6,19 @@
   'use strict';
   // The owner's browser (flag set): nothing is sent. The only thing kept is how many installers this browser itself
   // started, as {mac, win} in this browser's own storage, so the dashboard can take the owner's downloads off GitHub's
-  // counts. It starts when /get opens an installer (the same rule as get/index.html) or on a "Download again" link.
+  // counts. It adds 1 when /get opens an installer (the same rule as get/index.html) or on a click on a link straight to
+// an installer.
   try {
     if (localStorage.getItem('umami.disabled') === '1') {
       var OWN = 'typonik.own_downloads';
       var mine = function (o) {
         try {
           var c = JSON.parse(localStorage.getItem(OWN) || '{}');
-          c[o] = (Number(c[o]) || 0) + 1;
-          localStorage.setItem(OWN, JSON.stringify({ mac: Number(c.mac) || 0, win: Number(c.win) || 0 }));
+          if (!c || typeof c !== 'object' || Array.isArray(c)) c = {};       // anything odd stored: start again
+          var n = function (v) { v = Math.floor(Number(v)); return v > 0 ? v : 0; };
+          c = { mac: n(c.mac), win: n(c.win) };
+          c[o] += 1;
+          localStorage.setItem(OWN, JSON.stringify(c));
         } catch (e) { /* not counted */ }
       };
       var ua0 = navigator.userAgent, phone0 = /iPhone|iPad|iPod|Android/.test(ua0) || (/Macintosh/.test(ua0) && navigator.maxTouchPoints > 1);
@@ -23,10 +27,12 @@
         var o0 = h0 === 'mac' || h0 === 'win' ? h0 : h0 === 'phone' ? '' : (/Windows/.test(ua0) ? 'win' : 'mac');
         if (o0) mine(o0);
       }
+      // any link straight to an installer on GitHub ("Download again", the .pkg links on /it): Mac or Windows by file
       document.addEventListener('click', function (e) {
-        var a = e.target.closest && e.target.closest('[data-umami-event="download-again"]');
-        var o = a && a.getAttribute('data-umami-event-os');
-        if (o === 'mac' || o === 'win') mine(o);
+        var a = e.target.closest && e.target.closest('a[href*="/releases/"]');
+        var f = a && (a.getAttribute('href') || '').split('/').pop();
+        if (/-mac\.(dmg|pkg)$/i.test(f)) mine('mac');
+        else if (/-windows\.zip$/i.test(f)) mine('win');
       }, true);
       return;
     }

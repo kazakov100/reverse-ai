@@ -39,7 +39,7 @@ export function sampleReleases() {
   const r = (tag, date, files) => ({ tag_name: tag, published_at: `${date}T10:00:00Z`, draft: false,
     assets: Object.entries(files).map(([name, download_count]) => ({ name, download_count })) });
   return [
-    r('v0.1.14-beta', '2026-12-16', { 'Typonik-mac.dmg': 41, 'Typonik-mac.pkg': 12, 'Typonik-windows.zip': 33, 'HOW-TO-INSTALL.txt': 2 }),
+    r('v0.1.14-beta', '2026-12-16', { 'Typonik-mac.dmg': 41, 'Typonik-mac.pkg': 12, 'Typonik-windows.zip': 45, 'HOW-TO-INSTALL.txt': 2 }),
     r('v0.1.13-beta', '2026-12-08', { 'reverse.ai-mac.dmg': 18, 'reverse.ai-mac.pkg': 6, 'reverse.ai-windows.zip': 15 }),
     r('v0.1.11-beta', '2026-11-14', { 'reverse.ai-mac.dmg': 9, 'reverse.ai-mac.pkg': 3, 'reverse.ai-windows.zip': 11 }),
   ];
