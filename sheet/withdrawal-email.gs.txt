@@ -24,7 +24,7 @@
 
 const WITHDRAWAL_BUYER_EMAILS = 60;   // a day, to buyers (MailApp's own quota is about 100 recipients a day)
 const WITHDRAWAL_PER_ADDRESS = 6;     // to one address in 6 hours: the form takes any address, so cap it
-const HARFIO_MAIL = 'kazakov100+reverseai@gmail.com';   // the address the site gives; buyers' replies go here
+const HARFIO_MAIL = 'hello@typonik.io';   // the address the site gives; buyers' replies go here
 const MANAGE_URL = 'https://reverseai.vercel.app/manage';
 const WITHDRAWAL_KINDS = ['receipt', 'link', 'result', 'alert'];
 // outcomes the owner must act on

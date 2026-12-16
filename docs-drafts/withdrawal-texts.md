@@ -66,7 +66,7 @@ Proposed:
 
 > Right to withdraw: you can withdraw within 14 days of your first payment for a subscription and of each yearly
 > renewal. Use the "Withdraw from contract here" button at the bottom of every page of our website, which opens the
-> form on our [Manage subscription](/manage) page, or write to kazakov100+reverseai@gmail.com that you withdraw. Your
+> form on our [Manage subscription](/manage) page, or write to hello@typonik.io that you withdraw. Your
 > notice counts from the moment you send it, and we confirm by email that we received it. If the details you give
 > match your purchase, we process it straight away; otherwise we first email you a link to confirm that the email
 > address is yours. Cancelling the renewal in Polar's portal only stops the renewal; it isn't a withdrawal. Because you
@@ -87,7 +87,7 @@ Proposed:
 Proposed:
 
 > זכות ביטול: אפשר לבטל את העסקה בתוך 14 ימים מהתשלום הראשון על המנוי ומכל חידוש שנתי. השתמשו בכפתור "ביטול העסקה כאן"
-> בתחתית כל עמוד באתר, שפותח את הטופס בעמוד [ניהול המנוי](/manage), או כתבו ל-kazakov100+reverseai@gmail.com שאתם
+> בתחתית כל עמוד באתר, שפותח את הטופס בעמוד [ניהול המנוי](/manage), או כתבו ל-hello@typonik.io שאתם
 > מבטלים את העסקה. ההודעה שלכם נחשבת מהרגע ששלחתם אותה, ונאשר במייל שקיבלנו אותה. אם הפרטים שמסרתם מתאימים לרכישה,
 > נטפל בה מיד; אחרת נשלח לכם קודם קישור במייל כדי לאשר שכתובת המייל שלכם. ביטול החידוש בפורטל של Polar רק עוצר את
 > החידוש, והוא לא ביטול עסקה. מכיוון שביקשתם בדף התשלום שהרישיון יופעל מיד, נחזיר את המחיר ששילמתם בניכוי החלק היחסי
@@ -108,14 +108,14 @@ Proposed:
 
 > **14-day right to withdraw.** You can withdraw within 14 days of your first payment for the subscription and of each
 > yearly renewal, with the "Withdraw from contract here" button at the bottom of every page or by writing to
-> kazakov100+reverseai@gmail.com that you withdraw (cancelling the renewal in the portal only stops the renewal; it
+> hello@typonik.io that you withdraw (cancelling the renewal in the portal only stops the renewal; it
 > isn't a withdrawal). In Israel you can also end your subscription at any time and get the unused part back. You pay
 > for the days used: …
 
 ### Hebrew (the box "המנוי שלכם וזכות הביטול")
 
 > **זכות ביטול תוך 14 ימים.** אפשר לבטל את העסקה בתוך 14 ימים מהתשלום הראשון על המנוי ומכל חידוש שנתי, בכפתור "ביטול
-> העסקה כאן" בתחתית כל עמוד או במייל ל-kazakov100+reverseai@gmail.com שבו תכתבו שאתם מבטלים את העסקה (ביטול החידוש
+> העסקה כאן" בתחתית כל עמוד או במייל ל-hello@typonik.io שבו תכתבו שאתם מבטלים את העסקה (ביטול החידוש
 > בפורטל רק עוצר את החידוש, והוא לא ביטול עסקה). בישראל אפשר גם לסיים את המנוי בכל עת ולקבל בחזרה את החלק שלא נוצל.
 > משלמים רק …
 

@@ -36,7 +36,7 @@ window.va('beforeSend', function (e) { try { if (localStorage.getItem('umami.dis
       <a href="#languages">שפות</a><a href="#accuracy">דיוק</a><a href="#privacy">פרטיות</a><a href="#help">עזרה</a>
     </nav>
     <a class="lang-switch" id="lang-switch" href="/" hreflang="en" lang="en" >English</a>
-    <a class="btn btn-sm" href="/get/he">הורדה</a>
+    <a class="btn btn-sm" href="/get/he" data-umami-event="download" data-umami-event-place="top">הורדה</a>
   </div>
 </header>
 
@@ -81,10 +81,10 @@ window.va('beforeSend', function (e) { try { if (localStorage.getItem('umami.dis
         <p class="how-else">כשהוא לא בטוח, הוא מציע תיקון.</p>
       </div>
       <div class="cta">
-        <a class="btn" href="/get/he#mac" data-os-only="mac">הורדה למק</a>
-        <a class="btn" href="/get/he#win" data-os-only="win" hidden>הורדה לווינדוס</a>
-        <a class="alt" href="/get/he#win" data-os-only="mac">ווינדוס</a>
-        <a class="alt" href="/get/he#mac" data-os-only="win" hidden>מק</a>
+        <a class="btn" href="/get/he#mac" data-umami-event="download" data-umami-event-os="mac" data-umami-event-place="hero" data-os-only="mac">הורדה למק</a>
+        <a class="btn" href="/get/he#win" data-umami-event="download" data-umami-event-os="win" data-umami-event-place="hero" data-os-only="win" hidden>הורדה לווינדוס</a>
+        <a class="alt" href="/get/he#win" data-umami-event="download" data-umami-event-os="win" data-umami-event-place="hero-other" data-os-only="mac">ווינדוס</a>
+        <a class="alt" href="/get/he#mac" data-umami-event="download" data-umami-event-os="mac" data-umami-event-place="hero-other" data-os-only="win" hidden>מק</a>
       </div>
     </div>
   </div>
@@ -207,7 +207,7 @@ window.va('beforeSend', function (e) { try { if (localStorage.getItem('umami.dis
     <span class="logo logo-xl" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg></span>
     <h2><span class="nm">Typonik</span></h2>
     <p class="close-line">די להקליד מחדש.</p>
-    <a class="btn" href="/get/he">הורדה</a>
+    <a class="btn" href="/get/he" data-umami-event="download" data-umami-event-place="bottom">הורדה</a>
   </div>
 </section>
 </main>
