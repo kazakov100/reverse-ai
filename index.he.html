@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Typonik: שכחתם להחליף שפה? Typonik מתקן</title>
+<meta name="description" content="די להקליד מחדש. Typonik מתקן טקסט שהוקלד בשפה הלא נכונה ומחליף את השפה בשבילך. למק ולווינדוס.">
+<link rel="icon" href="/assets/typonik/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/typonik/base.css">
+<link rel="stylesheet" href="/assets/typonik/style.css">
+</head>
+<body>
+<a class="skip" href="#main">דילוג לתוכן</a>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top"><span class="logo" aria-hidden="true"><b>A</b><i class="glyph">ש</i></span><span class="nm">Typonik</span></a>
+    <nav class="nav-links" aria-label="איפה זה עובד">
+      <a href="#apps">איפה זה עובד</a><a href="#languages">שפות</a><a href="#accuracy">דיוק</a><a href="#privacy">פרטיות</a><a href="#help">עזרה</a>
+    </nav>
+    <a class="lang-switch" id="lang-switch" href="/" hreflang="en" lang="en" >English</a>
+    <a class="btn btn-sm" href="/get/he">הורדה</a>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero" id="top">
+  <div class="wrap hero-in">
+    <div class="hero-copy">
+      <h1>די להקליד מחדש.</h1>
+      <p class="ask">שכחת להחליף שפה? <span id="promise">זה כבר מתוקן.</span></p>
+      <div class="save"><strong>מכירים את זה?</strong><p>כתבת שורה שלמה, הרמת את הראש, וגילית ג׳יבריש. מוחקים, מחליפים שפה, מקלידים הכול שוב. עם <span class="nm">Typonik</span> פשוט ממשיכים להקליד: הוא מתקן את הטקסט ומחליף את השפה בשבילך, כך שכמעט אף פעם לא צריך להחליף אותה לבד.</p></div>
+      <div class="cta">
+        <a class="btn" href="/get/he#mac" data-os-only="mac">הורדה למק</a>
+        <a class="btn" href="/get/he#win" data-os-only="win" hidden>הורדה לווינדוס</a>
+        <a class="alt" href="/get/he#win" data-os-only="mac">ווינדוס</a>
+        <a class="alt" href="/get/he#mac" data-os-only="win" hidden>מק</a>
+      </div>
+      <p class="free">חינם בתקופת הבטא. בהמשך יהיו תוכניות בתשלום.</p>
+    </div>
+    <figure class="art" aria-label="מילה שהוקלדה בשפה הלא נכונה, והמקשים שלה בשפה הנכונה">
+      <p class="readout"><span class="ro-typed" id="roTyped">akuo</span><span class="ro-arrow" aria-hidden="true"></span><span class="ro-fixed" id="roFixed" dir="rtl">שלום</span></p>
+      <div class="board">
+        <div class="row" id="wordRow">
+          <span class="cap on"><b>a</b><i>ש</i></span><span class="cap on"><b>k</b><i>ל</i></span><span class="cap on"><b>u</b><i>ו</i></span><span class="cap on"><b>o</b><i>ם</i></span>
+        </div>
+        <div class="row row-mods" aria-hidden="true">
+          <span class="cap mod w15">tab</span><span class="cap mod w2">shift</span><span class="cap space"></span><span class="cap esc">esc</span>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="apps" id="apps">
+  <div class="wrap apps-in">
+    <div class="apps-head">
+      <h2>באפליקציות שאתם כבר עובדים איתן.</h2>
+      <p>הוא עובד ברמת המערכת, במק ובווינדוס, ולא כתוסף לאפליקציה אחת.</p>
+      <p class="lede"><span class="nm">Typonik</span> מתקן את הטקסט ומחליף לכם את השפה: לבד כשהוא בטוח, ובלחיצה על Tab כשהוא שואל.<span data-os-only="win" hidden> בווינדוס הוא שואל קודם, אלא אם הפעלתם תיקון אוטומטי.</span></p>
+    </div>
+    <figure class="demo">
+      <div class="window" dir="ltr">
+        <div class="bar">
+          <span class="app"><span class="badge" id="appBadge" aria-hidden="true">S</span><span id="appName">Slack</span></span>
+          <span class="kbd-ind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.5 10h.01M10.5 10h.01M14.5 10h.01M17.5 10h.01M7.5 14h9"/></svg><b id="kb">HE</b></span>
+        </div>
+        <div class="screen">
+          <div class="ctx" id="ctx"><p class="ch"># product</p><p class="msg"><span class="av">N</span><span><b>Noa</b> the new build is ready for review</span></p></div>
+          <div class="row">
+            <div class="field"><span class="line is-fixed" id="line" dir="rtl">שלום מה שלומך</span></div>
+            <span class="send" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 12 20 4l-4 16-4-6-8-2z"/></svg></span>
+          </div>
+        </div>
+      </div>
+      <div class="under">
+        <p class="hint show" id="hint">✓ תוקן לבד. Backspace מיד אחרי מבטל.</p>
+        <div class="bubble" id="bubble" dir="ltr" hidden>
+          <p class="mean">Did you mean</p>
+          <p class="sug" id="sug"></p>
+          <p class="acts"><span class="act fix" id="fix"><kbd>Tab</kbd> <span id="fixLabel">Fix</span></span><span class="act"><kbd>Esc</kbd> Not now</span></p>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="langs" id="languages">
+  <div class="wrap langs-in">
+    <div class="langs-head">
+      <h2 class="he-only">עברית ואנגלית, ועוד עשר שפות.</h2>
+      <h2 class="no-he">רוסית, אוקראינית, יוונית וערבית עובדות לצד אנגלית ברגע שמוסיפים את המקלדת שלהן.</h2>
+      <p>כל שפה נבדקת לדיוק בשני הכיוונים לפני שהיא יוצאת.</p>
+    </div>
+    <div class="pairs">
+      <div class="pair-tabs" id="pair-tabs" role="group" aria-label="שפות"></div>
+      <ul class="pair-rows" id="pair-rows">
+        <li><span class="typed">akuo nv akunl</span><span class="arrow" aria-hidden="true"></span><span class="fixed" dir="rtl">שלום מה שלומך</span></li>
+        <li><span class="typed" dir="rtl">דקק טםו אםצםררם׳</span><span class="arrow" aria-hidden="true"></span><span class="fixed" dir="ltr">see you tomorrow</span></li>
+      </ul>
+      <p class="pair-note" id="pair-note"></p>
+    </div>
+  </div>
+</section>
+
+<section class="acc" id="accuracy">
+  <div class="wrap">
+    <h2>מספרים, לא הבטחות.</h2>
+    <div class="figs-text he-only"><p>בבדיקת עברית–אנגלית שלנו במק וב-Windows (טקסט אמיתי מסט בדיקה נפרד, הקלדה מדומה דרך פריסות המקלדת האמיתיות, הגדרות ברירת מחדל, גרסה 0.1.14):</p>
+    <ul>
+      <li>אנגלית שהוקלדה במקלדת עברית: 99.49% תוקנו אוטומטית; 0.301% מתוך 105,282 מילים פוספסו (0.312% במקלדת Hebrew – QWERTY במק).</li>
+      <li>עברית שהוקלדה במקלדת אנגלית: 99.41% תוקנו אוטומטית; 0.06% מתוך 106,661 מילים פוספסו.</li>
+      <li>טקסט נכון: 0 מתוך 99,265 מילים באנגלית שונו; 3 מתוך 114,317 מילים בעברית שונו, כולן בשורה אחת.</li>
+    </ul></div>
+    <p class="scope he-only">פוספסו: לא תוקנו וגם לא הוצעו בבועה.</p>
+    <dl class="figs no-he" id="figsOther"></dl>
+    <p class="scope no-he" id="scopeOther"></p>
+  </div>
+</section>
+
+<section class="priv" id="privacy">
+  <div class="wrap priv-in">
+    <div class="priv-head">
+      <h2>הוא רואה מה שאתם מקלידים. הנה בדיוק מה קורה עם זה.</h2>
+      <p class="links"><a href="/privacy">מדיניות פרטיות</a> <a href="/it">לצוותי IT</a></p>
+    </div>
+    <ul class="facts">
+      <li><h3>רק בזיכרון, אף פעם לא בדיסק</h3><p>נשמרת רק השורה שאתם מקלידים עכשיו, בזיכרון, עד דקה אחרי שסיימתם אותה. האפליקציה לא כותבת לדיסק שום דבר ממה שאתם מקלידים.</p></li>
+      <li><h3>בלי ענן, בלי לוח העתקה</h3><p>הזיהוי והתיקון קורים במחשב שלכם, גם בלי אינטרנט. התיקון מוקלד כהקשות, כך שמה שהעתקתם נשאר במקומו.</p></li>
+      <li><h3>מה נשלח, ומתי</h3><p>האפליקציה מתחברת לאינטרנט לשני דברים: בדיקה יומית של גרסה חדשה וקובצי שפה חדשים (היא משתמשת בהם רק אם הם חתומים על ידינו), ודיווח, רק כשאתם בוחרים לשלוח אותו. שום דבר מזה לא כולל את מה שאתם מקלידים, חוץ ממה שיש בדיווח ששלחתם: המילים, והגדרות האפליקציה שחלון הדיווח מראה לכם לפני השליחה.</p></li>
+      <li><h3>חתומה, ועברה את בדיקת Apple</h3><p>אפליקציית המק חתומה ב-Apple Developer ID שלנו ועברה את בדיקת האבטחה (notarization) של Apple, בכל גרסה מאז 0.1.6. אפליקציית הווינדוס עדיין לא חתומה.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="inst" id="install">
+  <div class="wrap inst-in">
+    <div class="inst-head">
+      <h2>התקנה</h2>
+      <div class="seg" role="tablist" aria-label="התקנה">
+        <button type="button" role="tab" id="t-mac" aria-controls="p-mac" aria-selected="true">מק</button>
+        <button type="button" role="tab" id="t-win" aria-controls="p-win" aria-selected="false">ווינדוס</button>
+      </div>
+      <p class="free">חינם בתקופת הבטא. בהמשך יהיו תוכניות בתשלום. <span class="he-only">צריך שיהיו במחשב מקלדת עברית ומקלדת אנגלית.</span></p>
+    </div>
+    <div class="inst-steps">
+      <ol class="steps-list" id="p-mac" role="tabpanel" aria-labelledby="t-mac">
+        <li>פותחים את <code><span class="nm">Typonik</span>-mac.dmg</code> שהורדתם וגוררים את <span class="nm">Typonik</span> לתיקיית Applications.</li><li>פותחים את האפליקציה. בפעם הראשונה macOS ישאל אם לפתוח אפליקציה שהורדה מהאינטרנט: לוחצים <b>פתח</b>.</li><li>חלון ההגדרה יבקש הרשאת נגישות (בחלק מהמחשבים גם ניטור קלט). לוחצים על הכפתור ומדליקים את <span class="nm">Typonik</span> ברשימה.</li><li>זהו. האפליקציה יושבת בשורת התפריטים למעלה ונפתחת לבד כשנכנסים למחשב.</li>
+      </ol>
+      <p class="note" data-panel="mac">מחשב של העבודה? אם אין לכם אפשרות להפעיל את הרשאת הנגישות, שלחו ל-IT את <a href="/it">עמוד ה-IT</a>. הם יכולים גם להתקין לכם את האפליקציה.</p>
+      <ol class="steps-list" id="p-win" role="tabpanel" aria-labelledby="t-win" hidden>
+        <li>מחלצים את <code><span class="nm">Typonik</span>-windows.zip</code> שהורדתם ומריצים את <code><span class="nm">Typonik</span>.exe</code>.</li><li>אם קופצת ההודעה "Windows protected your PC" (גרסת הבטא עוד לא חתומה): לוחצים <b>More info</b> ואז <b>Run anyway</b>.</li><li>זהו. האפליקציה יושבת במגש המערכת (החץ ^ ליד השעון) ועולה יחד עם ווינדוס.</li><li>זו גרסת הווינדוס הראשונה. אם משהו לא עובד, ראו <a href="#help">משהו לא עבד?</a> למטה.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="faq" id="faq">
+  <div class="wrap faq-in">
+    <div class="faq-head">
+      <h2>שאלות נפוצות</h2>
+      <p>"התפריט" הוא האייקון של <span class="nm">Typonik</span> בשורת התפריטים (מק) או במגש המערכת ליד השעון (ווינדוס).</p>
+    </div>
+    <div class="qs">
+      <details><summary>הוא מתקן גם מילה בודדת?</summary><p>כן. מילה בודדת שהוקלדה בשפה הלא נכונה, כמו <code>,usv</code> במקום תודה, מקבלת בועה כשעוצרים רגע לפני השליחה.</p></details>
+      <details><summary>ומה אם הוא שינה משהו שלא היה צריך?</summary><p>לוחצים Backspace מיד אחרי התיקון האוטומטי, והשורה חוזרת למה שהקלדתם. אחרי זה <span class="nm">Typonik</span> לא נוגע בה יותר.</p></details>
+      <details><summary>אפשר לכבות אותו באפליקציה מסוימת?</summary><p>כן. בתפריט, <b>Disable in …</b> מכבה את <span class="nm">Typonik</span> באפליקציה שאתם נמצאים בה.</p></details>
+      <details><summary>מה אפשר להגדיר?</summary><p>רגישות (Strict או Balanced), Smart mode (בדיקת AI שרצה על המחשב שלכם כשאתם עוצרים להקליד), ותיקון אוטומטי כשהוא בטוח. הכול בתפריט.</p></details>
+      <details><summary>איך מעדכנים?</summary><p>כשיוצאת גרסה חדשה, <span class="nm">Typonik</span> מודיע על זה פעם אחת. בוחרים בתפריט <b>Download version…</b> ומתקינים כמו בפעם הראשונה. הוא אף פעם לא מתקין גרסה חדשה לבד. קובצי שפה משופרים, חתומים על ידינו, מגיעים עם הבדיקה היומית.</p></details>
+      <details><summary>יש לי מחשב של העבודה. ה-IT יאשרו?</summary><p>שלחו להם את <a href="/it">עמוד ה-IT</a>. כתוב שם מה האפליקציה עושה ומה היא צריכה, והם יכולים גם להתקין אותה בשבילכם.</p></details>
+      <details class="he-only"><summary>מקלדת עברית לצד מקלדת רוסית או אוקראינית</summary><p>בבדיקות שלנו במק, במקלדות Russian – PC,‏ Russian,‏ Ukrainian ו-Ukrainian – Legacy, מילים נכונות ברוסית ובאוקראינית נשארו כמו שהוקלדו.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="help" id="help">
+  <div class="wrap help-in">
+    <div class="help-head">
+      <h2>משהו לא עבד? מדווחים בשתי לחיצות.</h2>
+      <p>כל דיווח מגיע ישירות למפתח. אתם רואים בדיוק אילו מילים נשלחות, ואפשר לבטל.</p>
+    </div>
+    <ul class="help-items">
+      <li><h3>הצעה שגויה</h3><p>לוחצים <b>Report</b> בבועה. מופיעה הודעה קטנה, <i>Sending to the developer…</i>, ואפשר לבטל בלחיצה על <b>Undo</b> תוך 4 שניות.</p></li>
+      <li><h3>תיקון שלא קרה, או כל בעיה אחרת</h3><p>בתפריט, <b>Report a problem…</b>: בוחרים מה קרה, מקלידים את המילים כמו שהן יצאו ולוחצים <b>Send</b>. אם רוצים תשובה, אפשר להוסיף מייל.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="close">
+  <div class="wrap close-in">
+    <span class="logo logo-xl" aria-hidden="true"><b>A</b><i class="glyph">ש</i></span>
+    <h2><span class="nm">Typonik</span></h2>
+    <p class="close-line">די להקליד מחדש.</p>
+    <a class="btn" href="/get/he">הורדה</a>
+    <p class="free">חינם בתקופת הבטא. בהמשך יהיו תוכניות בתשלום.</p>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p class="foot-brand"><span class="logo logo-sm" aria-hidden="true"><b>A</b><i class="glyph">ש</i></span><span class="nm">Typonik</span></p>
+    <p>די להקליד מחדש.</p>
+    <nav class="foot-links" aria-label="עזרה"><a href="/privacy">מדיניות פרטיות</a><a href="/terms">תנאי שימוש</a><a href="/it">לצוותי IT</a><a href="#help">דיווח על בעיה</a></nav>
+    <p class="fine"><span class="nm">Typonik</span> הוא מוצר עצמאי ואינו קשור לחברות שהמוצרים שלהן מוזכרים כאן. WhatsApp, Slack, Gmail, Jira, Claude Code, Apple, macOS, Sonoma ו-Windows הם סימנים מסחריים של בעליהם. © 2026 Assaf Kazakov</p>
+  </div>
+</footer>
+<script src="/assets/typonik/demo.js"></script>
+<script src="/assets/typonik/keys.js"></script>
+</body>
+</html>

@@ -1,59 +1,78 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>reverse.ai — download</title>
-<meta property="og:title" content="reverse.ai — download (Mac / Windows)">
-<meta property="og:description" content="Fixes Hebrew ⇄ English typed in the wrong keyboard. Free beta.">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='7.5' fill='%232b59ff'/%3E%3Cpath d='M8 11h11.5m0 0-3-3m3 3-3 3M20 17.5H8.5m0 0 3-3m-3 3 3 3' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<style>
-/* self-contained so the redirect starts at once; colours and fonts are the values in /assets/site.css */
-:root { --bg: #ffffff; --ink: #0c0e12; --muted: #6a707c; --line2: #d3d3ce; --accent: #2b59ff;
-  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans Hebrew", sans-serif; }
-@media (prefers-color-scheme: dark) { :root { --bg: #0b0c0f; --ink: #f2f3f5; --muted: #8a8f9a; --line2: #30343c; --accent: #6f8cff; } }
-body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--ink);
-  font: 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased; text-align: center; padding: 24px; box-sizing: border-box; }
-.mark { display: block; width: 44px; height: 44px; margin: 0 auto 14px; }
-p { margin: 6px 0; }
-b { font-weight: 600; font-size: 18px; letter-spacing: -.02em; }
-.muted { color: var(--muted); font-size: 15px; }
-a { color: var(--ink); text-decoration-color: var(--line2); text-underline-offset: 3px; text-decoration-thickness: 1px; }
-a:hover { text-decoration-color: currentColor; }
-</style>
+<title>Download Typonik</title>
+<link rel="icon" href="/assets/typonik/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/typonik/base.css">
+<link rel="stylesheet" href="/assets/typonik/style.css">
 </head>
-<body>
-<main>
-  <svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7.5" fill="var(--accent)"/><path d="M8 11h11.5m0 0-3-3m3 3-3 3M20 17.5H8.5m0 0 3-3m-3 3 3 3" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <div id="msg">
-    <p><b>reverse.ai</b></p>
-    <p class="muted"><a href="https://github.com/kazakov100/reverse-ai/releases/latest/download/reverse.ai-mac.dmg">Mac</a> · <a href="https://github.com/kazakov100/reverse-ai/releases/latest/download/reverse.ai-windows.zip">Windows</a></p>
+<body class="get">
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="/"><span class="logo" aria-hidden="true"><b>A</b><i class="glyph">ש</i></span><span class="nm">Typonik</span></a>
+  </div>
+</header>
+<main class="wrap get-in" id="main">
+  <!-- computer -->
+  <div class="get-pc" id="getPc">
+    <div class="get-head">
+      <span class="logo logo-xl" aria-hidden="true"><b>A</b><i class="glyph">ש</i></span>
+      <h1 data-os-only="mac">Downloading for Mac…</h1>
+      <h1 data-os-only="win" hidden>Downloading for Windows…</h1>
+      <p class="retry">Didn’t start? <a href="https://github.com/kazakov100/reverse-ai/releases/latest/download/reverse.ai-mac.dmg" data-os-only="mac">Download for Mac again</a><a href="https://github.com/kazakov100/reverse-ai/releases/latest/download/reverse.ai-windows.zip" data-os-only="win" hidden>Download for Windows again</a></p>
+    </div>
+    <div class="get-body">
+      <h2>How to install</h2>
+      <ol class="steps-list" data-os-only="mac">
+        <li>Open the downloaded <code><span class="nm">Typonik</span>-mac.dmg</code> and drag <span class="nm">Typonik</span> into Applications.</li><li>Open it. macOS asks once whether to open an app downloaded from the internet: click <b>Open</b>.</li><li>A setup window asks for one permission (Accessibility). Click the button and turn on <span class="nm">Typonik</span>.</li><li>That’s it. It lives in the menu bar and starts by itself when you log in.</li>
+      </ol>
+      <p class="perm" data-os-only="mac">Turn on Accessibility. That’s how it sees the keys and types the fix. Some Macs also ask for Input Monitoring; the setup window shows where.</p>
+      <ol class="steps-list" data-os-only="win" hidden>
+        <li>Unzip the downloaded <code><span class="nm">Typonik</span>-windows.zip</code> and run <code><span class="nm">Typonik</span>.exe</code>.</li><li>If Windows shows “Windows protected your PC” (this beta isn’t signed yet): <b>More info</b>, then <b>Run anyway</b>.</li><li>That’s it. It lives in the tray (^ near the clock) and starts with Windows.</li>
+      </ol>
+      <p class="free">Free while in beta. Paid plans will come later.</p>
+      <p class="get-links">
+        <a href="#win" data-os-only="mac">Need it for Windows?</a><a href="#mac" data-os-only="win" hidden>Need it for Mac?</a>
+        <a href="/#help">Help</a>
+        <a href="/it">For IT teams</a>
+      </p>
+      <p class="req">Mac: macOS 14 (Sonoma) or later, Apple silicon (M1 or newer). Windows: Windows 10 or 11, 64-bit (x64).</p>
+    </div>
+  </div>
+  <!-- phone -->
+  <div class="get-phone" id="getPhone" hidden>
+    <span class="logo logo-xl" aria-hidden="true"><b>A</b><i class="glyph">ש</i></span>
+    <h1>Open this link on your computer (Mac or Windows)</h1>
+    <button type="button" class="btn" id="copyLink" data-done="Copied">Copy link</button>
+    <p class="req">Mac: macOS 14 (Sonoma) or later, Apple silicon (M1 or newer). Windows: Windows 10 or 11, 64-bit (x64).</p>
   </div>
 </main>
 <script>
+/* system from #mac|#win|#phone, ?os=, or the user agent. The real page starts the download here. */
 (function () {
-  var R = 'https://github.com/kazakov100/reverse-ai/releases/latest/download/';
-  var ua = navigator.userAgent, touch = navigator.maxTouchPoints > 1;
-  var os = /Windows/.test(ua) ? 'win'
-         : (/iPhone|iPad|iPod|Android/.test(ua) || (/Macintosh/.test(ua) && touch)) ? 'phone'
-         : /Macintosh|Mac OS X/.test(ua) ? 'mac' : 'other';
-  var links = '<a href="' + R + 'reverse.ai-mac.dmg">Mac</a> · <a href="' + R + 'reverse.ai-windows.zip">Windows</a>';
-  var msg = document.getElementById('msg');
-  if (os === 'phone') {
-    msg.innerHTML = '<p><b>reverse.ai</b></p><p>Open this link on your computer (Mac or Windows)</p><p class="muted">פתחו את הקישור במחשב (מק או ווינדוס)</p>';
-    return;
+  // system: #mac, #win or #phone (links between pages and previews; query strings don't survive in hosted previews), else ?os=, else the user agent
+  function pickOs() {
+    var h = location.hash.slice(1), q = new URLSearchParams(location.search).get('os'), ua = navigator.userAgent, touch = navigator.maxTouchPoints > 1;
+    var os = ['mac', 'win', 'phone'].indexOf(h) > -1 ? h : q || (/Windows/.test(ua) ? 'win' : (/iPhone|iPad|iPod|Android/.test(ua) || (/Macintosh/.test(ua) && touch)) ? 'phone' : 'mac');
+    document.getElementById('getPc').hidden = os === 'phone'; document.getElementById('getPhone').hidden = os !== 'phone';
+    document.querySelectorAll('[data-os-only]').forEach(function (el) { el.hidden = el.dataset.osOnly !== (os === 'win' ? 'win' : 'mac'); });
+    return os;
   }
-  if (os === 'mac' || os === 'win') {
-    var mac = os === 'mac';
-    location.href = R + (mac ? 'reverse.ai-mac.dmg' : 'reverse.ai-windows.zip');
-    msg.innerHTML = '<p><b>reverse.ai</b> — ' + (mac ? 'downloading for Mac…' : 'downloading for Windows…') + '</p>' +
-      '<p class="muted" dir="rtl">' + (mac ? 'ההורדה למק התחילה' : 'ההורדה לווינדוס התחילה') + '</p>' +
-      '<p class="muted">Didn’t start? ' + links + '</p>';
-    return;
-  }
-  msg.innerHTML = '<p><b>reverse.ai</b></p><p class="muted">' + links + '</p>';
+  var os0 = pickOs(); window.addEventListener('hashchange', pickOs);
+  if ((os0 === 'mac' || os0 === 'win') && !location.hash && !new URLSearchParams(location.search).get('os'))
+    location.href = os0 === 'mac' ? 'https://github.com/kazakov100/reverse-ai/releases/latest/download/reverse.ai-mac.dmg' : 'https://github.com/kazakov100/reverse-ai/releases/latest/download/reverse.ai-windows.zip';
+  // Engineering: location.href = release URL for os here (see code/site-main/get/index.html)
+  var b = document.getElementById('copyLink');
+  b.onclick = function () {
+    var done = function () { b.textContent = b.dataset.done; };
+    if (navigator.clipboard) navigator.clipboard.writeText(location.origin + '/get').then(done, done); else done();
+  };
+  var g = { he: 'ש', ru: 'ф', uk: 'ф', el: 'α', ar: 'ش' }, L = (navigator.languages || ['en']).map(function (l) { return l.slice(0, 2); });
+  var hasHe = L.indexOf('he') > -1 || document.documentElement.lang === 'he';
+  var pick = hasHe ? 'ש' : (g[L.filter(function (l) { return g[l] && l !== 'he'; })[0]] || 'ф');
+  document.querySelectorAll('.glyph').forEach(function (el) { el.textContent = pick; });
 })();
 </script>
 </body>

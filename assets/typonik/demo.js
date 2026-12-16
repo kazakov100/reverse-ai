@@ -1,0 +1,189 @@
+/* Typonik site: hero typing loop + "Your languages" switch.
+   Runs in the page only. Reads navigator.languages to pick the visitor's pair; nothing is sent.
+   Example lines: marketing/drafts/2026-12-10-site-examples-by-language.md (reference detector, 0.2.0 tree;
+   Engineering re-checks in the built apps before launch, claim 10). */
+(function () {
+  var PAIRS = {
+    he: { en: 'Hebrew', he: 'עברית', mode: 'auto', kb: ['EN', 'HE'], lines: [
+      ['akuo nv akunl', 'שלום מה שלומך'], ['f,uc kh', 'כתוב לי'], ['tbh csrl', 'אני בדרך'] ],
+      back: [['דקק טםו אםצםררם׳', 'see you tomorrow'], ['םמ צט ׳שט', 'on my way'], ['אישמלד ש ךםא', 'thanks a lot']] },
+    ru: { en: 'Russian', he: 'רוסית', mode: 'auto', kb: ['EN', 'RU'], lines: [
+      ['ghbdtn rfr ltkf', 'привет как дела'], [',ele xthtp gznm vbyen', 'буду через пять минут'], ['cgfcb,j ,jkmijt', 'спасибо большое'] ],
+      back: [['ыуу нщг ещьщккщц', 'see you tomorrow'], ['ерфтлы ф дще', 'thanks a lot']] },
+    uk: { en: 'Ukrainian', he: 'אוקראינית', mode: 'auto', kb: ['EN', 'UK'], lines: [
+      ['dct lj,ht lzre.', 'все добре дякую'], ['crjhj ,ele', 'скоро буду'], ['pfhfp ,ele', 'зараз буду'] ],
+      back: [['іуу нщг ещьщккщц', 'see you tomorrow']] },
+    el: { en: 'Greek', he: 'יוונית', mode: 'auto', kb: ['EN', 'EL'], note: 'greek', lines: [
+      ['ti k;aneiw', 'τι κάνεις'], ['kalhm;era se ;oloyw', 'καλημέρα σε όλους'], ['eyxarist;v pol;y', 'ευχαριστώ πολύ'] ],
+      back: [['σεε υοθ τομορρος', 'see you tomorrow']] },
+    ar: { en: 'Arabic', he: 'ערבית', mode: 'bubble', kb: ['EN', 'AR'], note: 'arabic', lines: [
+      [';dt phg;', 'كيف حالك'], ['hjwg fd', 'اتصل بي'], ['a;g; jufhk', 'شكلك تعبان'] ],
+      back: [['سثث غخع فخةخققخص', 'see you tomorrow']] },
+    es: { en: 'Spanish', he: 'ספרדית', mode: 'auto', kb: ['HE', 'ES'], lines: [['יםךש /וק אשך', 'hola que tal'], ['מםד הקצםד ךוקעם', 'nos vemos luego']] },
+    fr: { en: 'French', he: 'צרפתית', mode: 'auto', kb: ['HE', 'FR'], lines: [['נםמחםור חק דוןד קמ רםואק', 'bonjour je suis en route'], ['חק רקהןקמד אםוא גק דוןאק', 'je reviens tout de suite']] },
+    de: { en: 'German', he: 'גרמנית', mode: 'auto', kb: ['HE', 'DE'], lines: [['עואקמ צםרעקמ', 'guten morgen'], ['ןבי לםצצק עךקןבי', 'ich komme gleich']] },
+    it: { en: 'Italian', he: 'איטלקית', mode: 'auto', kb: ['HE', 'IT'], lines: [['בןשם בםצק דאשן', 'ciao come stai'], ['שררןהם דונןאם', 'arrivo subito']] },
+    pt: { en: 'Portuguese', he: 'פורטוגזית', mode: 'auto', kb: ['HE', 'PT'], lines: [['אוגם נקצ', 'tudo bem'], ['קדאםו ביקעשמגם', 'estou chegando']] },
+    id: { en: 'Indonesian', he: 'אינדונזית', mode: 'auto', kb: ['HE', 'ID'], lines: [['שפש לשנשר', 'apa kabar'], ['אקרןצש לשדןי', 'terima kasih']] }
+  };
+  var ORDER = ['he', 'ru', 'uk', 'el', 'ar', 'es', 'fr', 'de', 'it', 'pt', 'id'];
+  var T = {
+    en: { typed: 'Typed on the wrong keyboard', fixed: 'Fixed', arabic: 'English typed on the Arabic keyboard is fixed as you type. Arabic typed on the English keyboard is offered in the bubble.', greek: 'Greek works on Mac only, for now.',
+          mean: 'Did you mean', tab: 'Fix', not: 'Not now', oneClick: 'Fixed in one click.' },
+    he: { typed: 'הוקלד בשפה הלא נכונה', fixed: 'תוקן', arabic: 'אנגלית שהוקלדה במקלדת ערבית מתוקנת תוך כדי הקלדה. ערבית שהוקלדה במקלדת אנגלית מוצעת בבועה.', greek: 'יוונית עובדת בינתיים רק במק.',
+          mean: 'Did you mean', tab: 'Fix', not: 'Not now', oneClick: 'מתקנים בלחיצה אחת.' }
+  };
+  var root = document.documentElement, ui = root.lang === 'he' ? 'he' : 'en', t = T[ui];
+  var RTL = /[֐-׿؀-ۿ]/;
+  function dirOf(s) { return RTL.test(s) ? 'rtl' : 'ltr'; }
+
+  // the visitor's pair: first supported language in the browser's list (Hebrew page: Hebrew)
+  var langs = (navigator.languages || [navigator.language || 'en']).map(function (l) { return l.slice(0, 2).toLowerCase(); });
+  var q = new URLSearchParams(location.search).get('pair'); // ?pair=ru to preview another visitor
+  // the browser can't list installed keyboards, so its language list stands in for them
+  // Hebrew shows only to visitors who have Hebrew (for example Arabic speakers in Israel). Without Hebrew, only the
+  // pairs that work next to English apply: Spanish, French, Portuguese, German, Italian and Indonesian work next to Hebrew only.
+  var hasHe = langs.indexOf('he') > -1 || q === 'he' || ui === 'he';
+  var WITH_EN = ['ru', 'uk', 'el', 'ar'];
+  var avail = hasHe ? ORDER.slice() : WITH_EN.slice();
+  root.dataset.he = hasHe ? '1' : '0';
+  var found = langs.filter(function (l, i) { return avail.indexOf(l) > -1 && langs.indexOf(l) === i; });
+  if (q && PAIRS[q] && avail.indexOf(q) > -1) found = [q];
+  else if (q === 'none') found = [];
+  var visitor = found[0] || (hasHe ? 'he' : 'ru');
+  // no supported language found: the hero rotates through several pairs, so the page reads as global
+  // hero: the visitor's pairs first, then Arabic and Russian mixes, each with its own lines (Assaf, 2026-12-13).
+  // Hebrew lines only for visitors with Hebrew.
+  var mix = hasHe ? ['he', 'ar', 'ru'] : ['ru', 'ar'];
+  // Assaf, 2026-12-14: the box shows only the visitor's own languages (the Hebrew page: Hebrew). The mix is only for
+  // visitors with no supported language, so the page still reads as global.
+  // Hebrew next to Russian, Ukrainian or Arabic is not supported (Legal/Marketing 2026-12-14): visitors with Hebrew never see
+  // those pairs together with Hebrew in the hero.
+  var mine = hasHe ? found.filter(function (k) { return ['ru', 'uk', 'ar'].indexOf(k) < 0; }) : found;
+  var heroPairs = mine.length ? mine.slice(0, 4) : (ui === 'he' || hasHe ? ['he'] : mix);
+  found = mine;
+  window.TYPONIK = { PAIRS: PAIRS, visitor: visitor, hasHe: hasHe, heroPairs: heroPairs, found: found, ui: ui }; // read by the keyboard picture (d-keys)
+
+  // menu language button: the first language in the visitor's list that isn't English, named in that language
+  // (Assaf, 2026-12-13). Preview with ?lang=fr. The Hebrew page always links to English.
+  // A language without a page falls back to the first of the visitor's languages that has one, else no button.
+  var sw = document.getElementById('lang-switch');
+  if (sw && ui !== 'he') {
+    var lq = new URLSearchParams(location.search).get('lang');
+    // shown only for languages that have a translated page (Assaf, 2026-12-13: hide until translated). Add a code here with its page.
+    var PAGES = ['he'];
+    var local = lq || langs.filter(function (l) { return l !== 'en'; })[0] || (q && q !== 'none' && q !== 'en' ? q : '');
+    if (local && PAGES.indexOf(local) < 0) local = langs.filter(function (l) { return PAGES.indexOf(l) > -1; })[0] || '';
+    if (local) {
+      var label = local;
+      try { label = new Intl.DisplayNames([local], { type: 'language' }).of(local); } catch (e) {}
+      label = label.charAt(0).toLocaleUpperCase(local) + label.slice(1);
+      sw.textContent = label; sw.lang = local; sw.hreflang = local;
+      sw.dir = RTL.test(label) ? 'rtl' : 'ltr';
+      sw.href = 'index.' + local + '.html';
+      sw.hidden = false;
+    }
+  } else if (sw) sw.hidden = false;
+
+  // system: Mac or Windows (Windows: bubble asks first, so the hero says "Fixed in one click.")
+  var ua = navigator.userAgent, qs = new URLSearchParams(location.search).get('os');
+  var os = qs || (/Windows/.test(ua) ? 'win' : /iPhone|iPad|iPod|Android/.test(ua) ? 'phone' : 'mac');
+  root.dataset.os = os;
+  document.querySelectorAll('[data-os-only]').forEach(function (el) { el.hidden = el.dataset.osOnly !== (os === 'win' ? 'win' : 'mac'); });
+  var promise = document.getElementById('promise');
+  if (promise && (os === 'win' || (found.length && PAIRS[found[0]].mode === 'bubble'))) promise.textContent = t.oneClick;
+
+  // ---------- languages switch ----------
+  var tabs = document.getElementById('pair-tabs'), rows = document.getElementById('pair-rows'), note = document.getElementById('pair-note');
+  function renderPair(k) {
+    var p = PAIRS[k], all = p.lines.concat(p.back || []);
+    rows.innerHTML = all.map(function (l) {
+      return '<li><span class="typed" dir="' + dirOf(l[0]) + '">' + l[0] + '</span><span class="arrow" aria-hidden="true"></span>' +
+             '<span class="fixed" dir="' + dirOf(l[1]) + '">' + l[1] + '</span></li>';
+    }).join('');
+    note.textContent = p.note ? t[p.note] : '';
+    tabs.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.k === k); });
+  }
+  if (tabs) {
+    var order = [visitor].concat(avail.filter(function (k) { return k !== visitor; }));
+    tabs.innerHTML = order.map(function (k) {
+      var p = PAIRS[k], other = p.kb[0] === 'HE' ? (ui === 'he' ? 'עברית' : 'Hebrew') : (ui === 'he' ? 'אנגלית' : 'English');
+      var name = k === 'he' ? (ui === 'he' ? 'עברית ⇄ אנגלית' : 'Hebrew ⇄ English') : p[ui] + ' ⇄ ' + other;
+      return '<button type="button" data-k="' + k + '">' + name + '</button>';
+    }).join('');
+    tabs.querySelectorAll('button').forEach(function (b) { b.onclick = function () { renderPair(b.dataset.k); document.dispatchEvent(new CustomEvent('typonik:pair', { detail: b.dataset.k })); }; });
+    renderPair(visitor);
+  }
+
+  // ---------- hero loop: the line typed in an app, then fixed ----------
+  var line = document.getElementById('line'), kb = document.getElementById('kb'), ctx = document.getElementById('ctx'),
+      appName = document.getElementById('appName'), hint = document.getElementById('hint'),
+      bubble = document.getElementById('bubble'), sug = document.getElementById('sug'), fix = document.getElementById('fix'), fixLabel = document.getElementById('fixLabel');
+  if (!line) return;
+  var NAMES = { EN: 'English', HE: 'Hebrew', RU: 'Russian', UK: 'Ukrainian', EL: 'Greek', AR: 'Arabic', ES: 'Spanish', FR: 'French', DE: 'German', IT: 'Italian', PT: 'Portuguese', ID: 'Indonesian' };
+  var NAMES_HE = { EN: 'אנגלית', HE: 'עברית', RU: 'רוסית', UK: 'אוקראינית', EL: 'יוונית', AR: 'ערבית', ES: 'ספרדית', FR: 'צרפתית', DE: 'גרמנית', IT: 'איטלקית', PT: 'פורטוגזית', ID: 'אינדונזית' };
+  // app names as text only (no logos); terminals always ask first
+  // app badges are a letter on a tile, never the app's logo (Legal: no third-party logos); contexts are the live site's
+  var APPS = [
+    { app: 'Slack', letter: 'S', color: '#4A154B', ctx: '<p class="ch"># product</p><p class="msg"><span class="av">N</span><span><b>Noa</b> the new build is ready for review</span></p>' },
+    { app: 'WhatsApp Web', letter: 'W', color: '#1DA851', ctx: hasHe ? '<p class="bub" dir="rtl">מה התוכניות לסופ״ש?</p>' : '<p class="ch">Dana</p>' },
+    { app: 'Gmail', letter: 'G', color: '#D93025', ctx: '<p class="ch">New message</p><p class="to">To <span>team@company.com</span></p>' },
+    { app: 'Jira', letter: 'J', color: '#0C66E4', ctx: '<p class="ch">Add a comment</p>' },
+    { app: 'Claude Code', letter: 'C', color: '#C15F3C', term: true, ctx: '<p class="tm">~/projects/web-app $</p>' }
+  ];
+  var script = [];
+  heroPairs.forEach(function (k) { // each pair shows its own example lines; Arabic always goes through the bubble (mode 'bubble')
+    var p = PAIRS[k];
+    script.push([p.lines[0], p.kb[0], p.kb[1], p.mode]);
+    if (k === heroPairs[0] && p.back && p.back[0]) script.push([p.back[0], p.kb[1], p.kb[0], p.mode]);
+  });
+
+  // the how-it-works keys follow the first line shown
+  var first = script[0][0], w0 = first[0].split(' ')[0], w1 = first[1].split(' ')[0];
+  var s1 = document.getElementById('step1'), s2 = document.getElementById('step2'), s3 = document.getElementById('step3'), s1w = document.getElementById('step1-word');
+  if (s1) { s1.textContent = w0.split('').join(' '); s3.textContent = /[\u0600-\u06FF]/.test(w1) ? w1 : w1.split('').join(' '); // Arabic letters must stay joined s3.dir = dirOf(w1); s3.removeAttribute('lang');
+    s2.textContent = script[0][1] + ' ⇄ ' + script[0][2]; if (s1w) { s1w.textContent = w1; s1w.removeAttribute('lang'); }
+    var kbn = document.getElementById('step1-kb'); if (kbn) kbn.textContent = (ui === 'he' ? NAMES_HE : NAMES)[script[0][1]]; }
+
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function setLine(text, state) { line.textContent = text; line.dir = dirOf(text); line.className = 'line ' + state; }
+  function hintFor(auto, to) {
+    if (ui === 'he') return auto ? '✓ תוקן לבד. Backspace מיד אחרי מבטל.' : '✓ השפה הוחלפה ל' + NAMES_HE[to] + '. ממשיכים להקליד.';
+    return auto ? '✓ Fixed by itself. Backspace right after undoes it.' : '✓ Keyboard switched to ' + NAMES[to] + '. Just keep typing.';
+  }
+  var badge = document.getElementById('appBadge');
+  function scene(n) { var a = APPS[n % APPS.length]; appName.textContent = a.app; badge.textContent = a.letter; badge.style.setProperty('--badge', a.color); ctx.innerHTML = a.ctx;
+    root.dataset.app = a.term ? 'term' : a.letter; return a; }
+
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var r = script[0]; scene(0); setLine(r[0][1], 'is-fixed'); kb.textContent = r[2]; hint.textContent = hintFor(r[3] === 'auto' && os !== 'win', r[2]); hint.classList.add('show');
+    return;
+  }
+  async function type(text, keep) {
+    if (!keep) line.textContent = '';
+    line.className = 'line is-typed'; line.dir = dirOf(line.textContent + text);
+    for (var i = 0; i < text.length; i++) { line.textContent += text[i]; await wait(text[i] === ' ' ? 150 : 70 + Math.random() * 55); }
+  }
+  (async function loop() {
+    for (var n = 0; ; n++) {
+      var s = script[n % script.length], src = s[0][0], dst = s[0][1], a = scene(n);
+      var auto = s[3] === 'auto' && !a.term && os !== 'win';
+      kb.textContent = s[1]; kb.parentNode.classList.remove('flash'); hint.classList.remove('show'); hint.textContent = '';
+      setLine('', 'is-typed'); await wait(600);
+      if (auto) { // sure after two words: fixed by itself, then you keep typing in the right language
+        var sw = src.split(' '), dw = dst.split(' '), k = Math.min(2, sw.length);
+        await type(sw.slice(0, k).join(' ') + (sw.length > k ? ' ' : ''));
+        await wait(300);
+        setLine(dw.slice(0, k).join(' ') + (dw.length > k ? ' ' : ''), 'is-fixed');
+        kb.textContent = s[2]; kb.parentNode.classList.add('flash'); hint.textContent = hintFor(true, s[2]); hint.classList.add('show');
+        if (dw.length > k) { await wait(500); await type(dw.slice(k).join(' '), true); line.className = 'line is-fixed'; }
+      } else { // not sure, Windows, or a terminal: the bubble asks, Tab fixes
+        await type(src);
+        await wait(450); sug.textContent = dst; sug.dir = dirOf(dst); fixLabel.textContent = 'Fix + switch to ' + NAMES[s[2]]; bubble.hidden = false;
+        await wait(1900); fix.classList.add('pressed'); await wait(220); fix.classList.remove('pressed'); bubble.hidden = true;
+        setLine(dst, 'is-fixed'); kb.textContent = s[2]; kb.parentNode.classList.add('flash'); hint.textContent = hintFor(false, s[2]); hint.classList.add('show');
+      }
+      await wait(2600);
+    }
+  })();
+})();

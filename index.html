@@ -1,534 +1,210 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>reverse.ai — the wrong keyboard, fixed as you type</title>
-<meta name="description" content="reverse.ai notices when you type Hebrew on the English keyboard, or the other way round, rewrites the line and switches the keyboard. Runs on your computer. Free beta for Mac and Windows.">
-<meta property="og:title" content="reverse.ai — the wrong keyboard, fixed as you type">
-<meta property="og:description" content="Typed a line on the wrong keyboard? It's already fixed. Runs on your computer, in most apps. Free beta for Mac and Windows.">
-<meta property="og:type" content="website">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='7.5' fill='%232b59ff'/%3E%3Cpath d='M8 11h11.5m0 0-3-3m3 3-3 3M20 17.5H8.5m0 0 3-3m-3 3 3 3' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="/assets/site.css">
+<title>Typonik: the wrong keyboard, fixed</title>
+<meta name="description" content="Stop retyping. Typonik fixes text typed on the wrong keyboard and switches the language for you. Mac and Windows.">
+<link rel="icon" href="/assets/typonik/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/typonik/base.css">
+<link rel="stylesheet" href="/assets/typonik/style.css">
 </head>
 <body>
-
-<div class="nav">
-  <div class="wrap">
-    <a class="brand" href="/"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7.5" fill="var(--accent)"/><path d="M8 11h11.5m0 0-3-3m3 3-3 3M20 17.5H8.5m0 0 3-3m-3 3 3 3" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>reverse.ai</span><span class="tag">Beta</span></a>
-    <nav aria-label="Sections">
-      <a href="#how"><span class="en">How it works</span><span class="he">איך זה עובד</span></a>
-      <a href="#accuracy"><span class="en">Accuracy</span><span class="he">דיוק</span></a>
-      <a href="#privacy"><span class="en">Privacy</span><span class="he">פרטיות</span></a>
-      <a href="#help"><span class="en">Help</span><span class="he">עזרה</span></a>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top"><span class="logo" aria-hidden="true"><b>A</b><i class="glyph">ש</i></span><span class="nm">Typonik</span></a>
+    <nav class="nav-links" aria-label="Where it works">
+      <a href="#apps">Where it works</a><a href="#languages">Languages</a><a href="#accuracy">Accuracy</a><a href="#privacy">Privacy</a><a href="#help">Help</a>
     </nav>
-    <button class="langbtn" id="lang" type="button"><span class="en">עברית</span><span class="he">English</span></button>
-    <a class="btn sm" href="#install"><span class="en">Download</span><span class="he">הורדה</span></a>
+    <a class="lang-switch" id="lang-switch" href="/index.he" hreflang="he" lang="he" hidden>עברית</a>
+    <a class="btn btn-sm" href="/get">Download</a>
   </div>
-</div>
+</header>
 
-<main>
-<section class="hero">
-  <div class="wrap">
-    <div>
-      <p class="eyebrow"><span class="en">For people who type in Hebrew and English</span><span class="he">למי שמקליד בעברית ובאנגלית</span></p>
-      <h1><span class="en">Typed it on the wrong keyboard? It’s already fixed.</span><span class="he">הקלדתם במקלדת הלא נכונה? זה כבר תוקן.</span></h1>
-      <p class="lead">
-        <span class="en">reverse.ai notices when a line comes out as <span class="k">akuo</span> instead of שלום. It rewrites the text and switches the keyboard for you: by itself when it’s sure, with one press of Tab when it asks. On Windows it asks first, unless you turn on automatic fixes.</span>
-        <span class="he">reverse.ai שם לב כשיוצא <span class="k">akuo</span> במקום שלום. הוא משכתב את הטקסט ומחליף את שפת המקלדת בשבילכם: לבד כשהוא בטוח, ובלחיצה אחת על Tab כשהוא שואל. בווינדוס הוא שואל קודם, אלא אם הפעלתם תיקון אוטומטי.</span>
-      </p>
-      <div data-get></div>
+<main id="main">
+<section class="hero" id="top">
+  <div class="wrap hero-in">
+    <div class="hero-copy">
+      <h1>Stop retyping.</h1>
+      <p class="ask">Typed it on the wrong keyboard? <span id="promise">It’s already fixed.</span></p>
+      <div class="save"><strong>Sound familiar?</strong><p>You type a whole line, look up, and it’s gibberish. Delete, switch the language, type it all again. With <span class="nm">Typonik</span> you just keep typing: it fixes the text and switches the language for you, so you almost never switch it yourself.</p></div>
+      <div class="cta">
+        <a class="btn" href="/get#mac" data-os-only="mac">Download for Mac</a>
+        <a class="btn" href="/get#win" data-os-only="win" hidden>Download for Windows</a>
+        <a class="alt" href="/get#win" data-os-only="mac">Windows</a>
+        <a class="alt" href="/get#mac" data-os-only="win" hidden>Mac</a>
+      </div>
+      <p class="free">Free while in beta. Paid plans will come later.</p>
     </div>
-
-    <div class="demo" aria-hidden="true">
-      <div class="window">
-        <div class="bar">
-          <span class="lights"><i></i><i></i><i></i></span>
-          <span class="app" id="app"><span id="appIcon"></span><span id="appName">WhatsApp Web</span></span>
-          <span class="kb" id="kb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.5 10h.01M10.5 10h.01M14.5 10h.01M17.5 10h.01M7.5 14h9"/></svg><b id="kbLang">EN</b></span>
+    <figure class="art" aria-label="The keys of a word, pressed on the wrong keyboard, then read in the right language">
+      <p class="readout"><span class="ro-typed" id="roTyped">akuo</span><span class="ro-arrow" aria-hidden="true"></span><span class="ro-fixed" id="roFixed" dir="rtl">שלום</span></p>
+      <div class="board">
+        <div class="row" id="wordRow">
+          <span class="cap on"><b>a</b><i>ש</i></span><span class="cap on"><b>k</b><i>ל</i></span><span class="cap on"><b>u</b><i>ו</i></span><span class="cap on"><b>o</b><i>ם</i></span>
         </div>
-        <div class="screen" id="screen">
-          <div class="ctx" id="ctx"></div>
-          <div class="row"><div class="field" id="field"><span id="typed"></span><span class="caret"></span></div><span class="send" id="send"></span></div>
+        <div class="row row-mods" aria-hidden="true">
+          <span class="cap mod w15">tab</span><span class="cap mod w2">shift</span><span class="cap space"></span><span class="cap esc">esc</span>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="apps" id="apps">
+  <div class="wrap apps-in">
+    <div class="apps-head">
+      <h2>In the apps you already type in.</h2>
+      <p>It runs across the whole system, on Mac and Windows, not as a plugin for one app.</p>
+      <p class="lede"><span class="nm">Typonik</span> rewrites the text and switches the keyboard for you: by itself when it’s sure, with one press of Tab when it asks.<span data-os-only="win" hidden> On Windows it asks first, unless you turn on automatic fixes.</span></p>
+    </div>
+    <figure class="demo">
+      <div class="window" dir="ltr">
+        <div class="bar">
+          <span class="app"><span class="badge" id="appBadge" aria-hidden="true">S</span><span id="appName">Slack</span></span>
+          <span class="kbd-ind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.5 10h.01M10.5 10h.01M14.5 10h.01M17.5 10h.01M7.5 14h9"/></svg><b id="kb">HE</b></span>
+        </div>
+        <div class="screen">
+          <div class="ctx" id="ctx"><p class="ch"># product</p><p class="msg"><span class="av">N</span><span><b>Noa</b> the new build is ready for review</span></p></div>
+          <div class="row">
+            <div class="field"><span class="line is-fixed" id="line" dir="rtl">שלום מה שלומך</span></div>
+            <span class="send" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 12 20 4l-4 16-4-6-8-2z"/></svg></span>
+          </div>
         </div>
       </div>
       <div class="under">
-        <p class="hint" id="hint"></p>
-        <div class="bubble" id="bubble">
-          <div class="bh"><svg viewBox="0 0 28 28" ><rect width="28" height="28" rx="7.5" fill="var(--accent)"/><path d="M8 11h11.5m0 0-3-3m3 3-3 3M20 17.5H8.5m0 0 3-3m-3 3 3 3" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>Did you mean</div>
-          <div class="sug" id="sug"></div>
-          <div class="acts">
-            <span class="act fix" id="fix"><span class="kc">Tab</span><span id="fixLabel"></span></span>
-            <span class="act no"><span class="kc">Esc</span>Not now</span>
-            <span class="act rep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4h11l-2 4 2 4H5"/></svg>Report</span>
-          </div>
+        <p class="hint show" id="hint">✓ Fixed by itself. Backspace right after undoes it.</p>
+        <div class="bubble" id="bubble" dir="ltr" hidden>
+          <p class="mean">Did you mean</p>
+          <p class="sug" id="sug"></p>
+          <p class="acts"><span class="act fix" id="fix"><kbd>Tab</kbd> <span id="fixLabel">Fix</span></span><span class="act"><kbd>Esc</kbd> Not now</span></p>
         </div>
       </div>
+    </figure>
+  </div>
+</section>
+
+<section class="langs" id="languages">
+  <div class="wrap langs-in">
+    <div class="langs-head">
+      <h2 class="he-only">Hebrew and English, plus ten more languages.</h2>
+      <h2 class="no-he">Russian, Ukrainian, Greek and Arabic work next to English as soon as you add that keyboard.</h2>
+      <p>Each language is tested for accuracy in both directions before it ships.</p>
+    </div>
+    <div class="pairs">
+      <div class="pair-tabs" id="pair-tabs" role="group" aria-label="Languages"></div>
+      <ul class="pair-rows" id="pair-rows">
+        <li><span class="typed">akuo nv akunl</span><span class="arrow" aria-hidden="true"></span><span class="fixed" dir="rtl">שלום מה שלומך</span></li>
+        <li><span class="typed" dir="rtl">דקק טםו אםצםררם׳</span><span class="arrow" aria-hidden="true"></span><span class="fixed" dir="ltr">see you tomorrow</span></li>
+      </ul>
+      <p class="pair-note" id="pair-note"></p>
     </div>
   </div>
 </section>
 
-<div class="facts">
+<section class="acc" id="accuracy">
   <div class="wrap">
-    <div class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/><path d="M10 3.5v3M14 3.5v3M10 17.5v3M14 17.5v3M3.5 10h3M3.5 14h3M17.5 10h3M17.5 14h3"/></svg><div><b><span class="en">Runs on your computer</span><span class="he">רץ על המחשב שלכם</span></b><span><span class="en">The app never saves what you type. Your text stays on your computer, except a report you choose to send.</span><span class="he">האפליקציה אף פעם לא שומרת את מה שמקלידים. הטקסט שלכם נשאר במחשב, חוץ מדיווח שאתם בוחרים לשלוח.</span></span></div></div>
-    <div class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 5.5 6v5.2c0 4.2 2.7 7.6 6.5 9.3 3.8-1.7 6.5-5.1 6.5-9.3V6z"/><path d="m9.2 12 2 2 3.8-4.2"/></svg><div><b><span class="en">Signed and notarized</span><span class="he">חתום ומאומת</span></b><span><span class="en">The current Mac app is signed and notarized by Apple. The Windows app isn't signed yet.</span><span class="he">אפליקציית המק הנוכחית חתומה ומאומתת על ידי אפל. אפליקציית ווינדוס עדיין לא חתומה.</span></span></div></div>
-    <div class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6.5" width="18" height="11" rx="2.2"/><path d="M7 10.5h.01M11 10.5h.01M15 10.5h.01M17.5 10.5h.01M8 14h8"/></svg><div><b><span class="en">Works in most apps</span><span class="he">עובד ברוב האפליקציות</span></b><span><span class="en">Fixes are typed as keystrokes. Your clipboard is never touched.</span><span class="he">התיקון מוקלד כהקשות. לוח ההעתקה לא משתנה.</span></span></div></div>
-  </div>
-</div>
-
-<section id="how">
-  <div class="wrap">
-    <div class="head">
-      <p class="eyebrow"><span class="en">How it works</span><span class="he">איך זה עובד</span></p>
-      <h2><span class="en">The same keys, read in the other language.</span><span class="he">אותם מקשים, בשפה השנייה.</span></h2>
-    </div>
-    <div class="steps">
-      <div class="step">
-        <div class="keys"><span class="key ">a</span><span class="key ">k</span><span class="key ">u</span><span class="key ">o</span></div>
-        <h3><span class="en">You type on the wrong keyboard</span><span class="he">מקלידים במקלדת הלא נכונה</span></h3>
-        <p><span class="en">The keys for שלום, pressed while the keyboard was on English.</span><span class="he">המקשים של שלום, כשהמקלדת על אנגלית.</span></p>
-      </div>
-      <div class="step">
-        <div class="keys rtl"><span class="key on">ש</span><span class="key on">ל</span><span class="key on">ו</span><span class="key on">ם</span></div>
-        <h3><span class="en">reverse.ai reads the keys both ways</span><span class="he">reverse.ai קורא את המקשים בשתי השפות</span></h3>
-        <p><span class="en">When they spell real words in the other language and nothing in this one, it knows what you meant.</span><span class="he">כשבשפה השנייה יוצאות מילים אמיתיות ובשפה הזו לא, הוא יודע למה התכוונתם.</span></p>
-      </div>
-      <div class="step">
-        <div class="keys"><span class="key wide">EN</span><span class="arrow">→</span><span class="key wide on">עב</span></div>
-        <h3><span class="en">It rewrites the line and switches the keyboard</span><span class="he">הוא משכתב את השורה ומחליף מקלדת</span></h3>
-        <p><span class="en">By itself when it’s sure, and Backspace right after undoes it. When it isn’t sure, a small bubble asks first.</span><span class="he">לבד כשהוא בטוח, ו-Backspace מיד אחרי מבטל. כשהוא לא בטוח, בועה קטנה שואלת קודם.</span></p>
-      </div>
-    </div>
-    <p class="small" style="margin-top:28px"><span class="en">On Windows the bubble asks first, unless you turn on automatic fixes in the menu.</span><span class="he">בווינדוס הבועה שואלת קודם, אלא אם הפעלתם תיקון אוטומטי בתפריט.</span></p>
+    <h2>Measured, not promised.</h2>
+    <div class="figs-text he-only"><p>In our Hebrew–English test on Mac and Windows (real text from a held-out test set, typing simulated through the real keyboard layouts, default settings, version 0.1.14):</p>
+    <ul>
+      <li>English typed on the Hebrew keyboard: 99.49% fixed automatically; 0.301% of 105,282 words missed (0.312% on the Mac’s Hebrew – QWERTY keyboard).</li>
+      <li>Hebrew typed on the English keyboard: 99.41% fixed automatically; 0.06% of 106,661 words missed.</li>
+      <li>Correct text: 0 of 99,265 English words changed; 3 of 114,317 Hebrew words changed, all in one line.</li>
+    </ul></div>
+    <p class="scope he-only">Missed means neither fixed nor offered in the bubble.</p>
+    <dl class="figs no-he" id="figsOther"></dl>
+    <p class="scope no-he" id="scopeOther"></p>
   </div>
 </section>
 
-<section class="soft" id="apps">
-  <div class="wrap split">
-    <div class="head">
-      <p class="eyebrow"><span class="en">Where it works</span><span class="he">איפה זה עובד</span></p>
-      <h2><span class="en">In the apps you already type in.</span><span class="he">באפליקציות שאתם כבר מקלידים בהן.</span></h2>
-      <p><span class="en">It runs across the whole system, on Mac and Windows, not as a plugin for one app.</span><span class="he">הוא עובד בכל המערכת, במק ובווינדוס, ולא כתוסף לאפליקציה אחת.</span></p>
+<section class="priv" id="privacy">
+  <div class="wrap priv-in">
+    <div class="priv-head">
+      <h2>It reads your keyboard. Here is exactly what it does with it.</h2>
+      <p class="links"><a href="/privacy">Privacy Policy</a> <a href="/it">For IT teams</a></p>
     </div>
-    <ul class="rows">
-      <li><h3 dir="ltr">Claude &amp; Claude Code</h3><p><span class="en">Prompts in Hebrew or English, in the desktop app or the terminal. Fixes are typed as keystrokes, so they work inside Claude Code too.</span><span class="he">פרומפטים בעברית או באנגלית, באפליקציה או בטרמינל. התיקון מוקלד כהקשות, אז הוא עובד גם בתוך Claude Code.</span></p></li>
-      <li><h3 dir="ltr">WhatsApp Web</h3><p><span class="en">Catches the gibberish before you press Enter and send it to the group.</span><span class="he">תופס את הג׳יבריש לפני שלוחצים Enter ושולחים אותו לקבוצה.</span></p></li>
-      <li><h3 dir="ltr">Slack, Gmail, Jira, Notion</h3><p><span class="en">Any text box, in the browser or in a desktop app.</span><span class="he">כל תיבת טקסט, בדפדפן או באפליקציה.</span></p></li>
-      <li><h3><span class="en">Terminal and IDE</span><span class="he">טרמינל ו-IDE</span></h3><p><span class="en">Commands like <code>git status</code> and <code>npm i</code> are left alone. In a terminal it only suggests and never changes text by itself.</span><span class="he">פקודות כמו <code>git status</code> ו-<code>npm i</code> נשארות כמו שהן. בטרמינל הוא רק מציע, ואף פעם לא משנה טקסט לבד.</span></p></li>
-      <li><h3><span class="en">Password fields</span><span class="he">שדות סיסמה</span></h3><p><span class="en">On the Mac, macOS hides password fields from it. On Windows it skips standard password boxes, but not every web or app password box is recognised. Password managers are turned off from the start.</span><span class="he">ב-Mac, macOS מסתירה ממנו שדות סיסמה. ב-Windows הוא מדלג על תיבות סיסמה רגילות, אבל לא כל תיבת סיסמה באתר או באפליקציה מזוהה. מנהלי סיסמאות כבויים מראש.</span></p></li>
+    <ul class="facts">
+      <li><h3>Kept in memory, never on disk</h3><p>Only the line you are typing is kept, in memory, for up to a minute after you finish it. The app never writes what you type to disk.</p></li>
+      <li><h3>No cloud, no clipboard</h3><p>Detection and fixes run on your computer and work offline. Fixes are typed as keystrokes, so your clipboard is never touched.</p></li>
+      <li><h3>What it sends, and when</h3><p>The app goes online for two things: a daily check for a new version and for newer language files, which it uses only if they carry our signature; and a report, only when you choose to send one. Neither holds what you type, except what’s in a report you send: the words, and the app setup the report window shows you before sending.</p></li>
+      <li><h3>Signed and notarized</h3><p>The Mac app is signed with an Apple Developer ID and notarized by Apple (every release since 0.1.6). The Windows app isn’t signed yet.</p></li>
     </ul>
   </div>
 </section>
 
-<section id="accuracy">
-  <div class="wrap">
-    <div class="head">
-      <p class="eyebrow"><span class="en">Accuracy</span><span class="he">דיוק</span></p>
-      <h2><span class="en">Measured, not promised.</span><span class="he">נמדד, לא מובטח.</span></h2>
-      <p><span class="en">Every rule is checked on text it was never tuned on: real messages, comments and sentences in Hebrew and English. 213,582 words typed correctly and 211,943 typed on the wrong keyboard (simulated from real text).</span><span class="he">כל כלל נבדק על טקסט שהוא לא כוונן עליו: הודעות, תגובות ומשפטים אמיתיים בעברית ובאנגלית. 213,582 מילים שהוקלדו נכון ו-211,943 מילים שהוקלדו במקלדת הלא נכונה (מדומה מתוך טקסט אמיתי).</span></p>
-    </div>
-    <div class="stats">
-      <div class="stat"><span class="n">3</span><b><span class="en">correct words changed by itself</span><span class="he">מילים נכונות ששונו לבד</span></b><p><span class="en">Of 213,582 correctly typed words, 3 were changed automatically. All 3 are in one line that the test data marks as correct, but it is really a typing slip.</span><span class="he">מתוך 213,582 מילים שהוקלדו נכון, 3 שונו אוטומטית. שלושתן באותה שורה, שבנתוני הבדיקה מסומנת כנכונה, אבל היא בעצם טעות הקלדה.</span></p></div>
-      <div class="stat"><span class="n">0.18%</span><b><span class="en">wrong-keyboard words missed</span><span class="he">מילים שפוספסו</span></b><p><span class="en">Of 211,943 words typed on the wrong keyboard, 99.5% were fixed automatically and most of the rest were offered in the bubble. 381 were missed.</span><span class="he">מתוך 211,943 מילים שהוקלדו במקלדת הלא נכונה, 99.5% תוקנו אוטומטית, ורוב השאר הוצעו בבועה. 381 פוספסו.</span></p></div>
-      <div class="stat"><span class="n">0.006%</span><b><span class="en">unneeded suggestions</span><span class="he">הצעות מיותרות</span></b><p><span class="en">On correct text, 13 of 213,582 words got a bubble you can ignore.</span><span class="he">בטקסט נכון, 13 מתוך 213,582 מילים קיבלו בועה שאפשר להתעלם ממנה.</span></p></div>
-    </div>
-    <p class="small method"><span class="en">Hebrew and English, version 0.1.13, held-out test set, default settings. Wrong-keyboard typing is simulated from real text, so real use can differ. Other languages have their own tests. When it gets something wrong for you, a report helps fix it for everyone.</span><span class="he">עברית ואנגלית, גרסה 0.1.13, סט בדיקה נפרד, בהגדרות ברירת המחדל. הקלדה במקלדת הלא נכונה מדומה מתוך טקסט אמיתי, ולכן בשימוש אמיתי התוצאות יכולות להיות שונות. לשפות האחרות יש בדיקות משלהן. כשמשהו משתבש אצלכם, דיווח עוזר לתקן את זה לכולם.</span></p>
-  </div>
-</section>
-
-<section class="soft" id="languages">
-  <div class="wrap split">
-    <div class="head">
-      <p class="eyebrow"><span class="en">Languages</span><span class="he">שפות</span></p>
-      <h2><span class="en">Hebrew and English, plus ten more languages.</span><span class="he">עברית ואנגלית, ועוד עשר שפות.</span></h2>
-      <p><span class="en">A language ships only after it passes the same tests, in both directions.</span><span class="he">שפה יוצאת רק אחרי שהיא עוברת את אותן בדיקות, בשני הכיוונים.</span></p>
-      <p class="small"><span class="en">Russian, Ukrainian, Greek and Arabic work next to English as soon as you add that keyboard. Spanish, French, Portuguese, German, Italian and Indonesian work next to Hebrew: turn on the ones you write in from the menu, under <b dir="ltr">Languages I write in</b>. On Mac, French, German, Spanish, Portuguese and Italian keyboards are read as they are. On Windows, for now, those languages need a US or UK keyboard. Arabic fixes always wait in the bubble. Greek works on Mac only, for now.</span><span class="he">רוסית, אוקראינית, יוונית וערבית עובדות לצד אנגלית ברגע שמוסיפים את המקלדת שלהן. ספרדית, צרפתית, פורטוגזית, גרמנית, איטלקית ואינדונזית עובדות לצד עברית: את אלה שכותבים בהן מפעילים בתפריט, תחת <b dir="ltr">Languages I write in</b>. במק, מקלדות צרפתית, גרמנית, ספרדית, פורטוגזית ואיטלקית נקראות כמו שהן. בווינדוס, בינתיים, השפות האלה צריכות מקלדת US או UK. בערבית התיקון תמיד מוצע בבועה. יוונית עובדת בינתיים רק במק.</span></p>
-    </div>
-    <div class="langs">
-      <div class="live"><b><span class="en">Hebrew</span><span class="he">עברית</span></b><span><span class="en">Available</span><span class="he">זמין</span></span></div>
-      <div class="live"><b><span class="en">English</span><span class="he">אנגלית</span></b><span><span class="en">Available</span><span class="he">זמין</span></span></div>
-      <div class="live"><b><span class="en">Spanish</span><span class="he">ספרדית</span></b><span><span class="en">Available</span><span class="he">זמין</span></span></div>
-      <div class="live"><b><span class="en">French</span><span class="he">צרפתית</span></b><span><span class="en">Available</span><span class="he">זמין</span></span></div>
-      <div class="live"><b><span class="en">Portuguese</span><span class="he">פורטוגזית</span></b><span><span class="en">Available</span><span class="he">זמין</span></span></div>
-      <div class="live"><b><span class="en">German</span><span class="he">גרמנית</span></b><span><span class="en">Available</span><span class="he">זמין</span></span></div>
-      <div class="live"><b><span class="en">Italian</span><span class="he">איטלקית</span></b><span><span class="en">Available</span><span class="he">זמין</span></span></div>
-      <div class="live"><b><span class="en">Indonesian</span><span class="he">אינדונזית</span></b><span><span class="en">Available</span><span class="he">זמין</span></span></div>
-      <div class="live"><b><span class="en">Russian</span><span class="he">רוסית</span></b><span><span class="en">Available</span><span class="he">זמין</span></span></div>
-      <div class="live"><b><span class="en">Ukrainian</span><span class="he">אוקראינית</span></b><span><span class="en">Available</span><span class="he">זמין</span></span></div>
-      <div class="live"><b><span class="en">Greek (Mac)</span><span class="he">יוונית (מק)</span></b><span><span class="en">Available</span><span class="he">זמין</span></span></div>
-      <div class="live"><b><span class="en">Arabic (bubble only)</span><span class="he">ערבית (בועה בלבד)</span></b><span><span class="en">Available</span><span class="he">זמין</span></span></div>
-    </div>
-  </div>
-</section>
-
-<section class="dark" id="privacy">
-  <div class="wrap">
-    <div class="head">
-      <p class="eyebrow"><span class="en">Privacy</span><span class="he">פרטיות</span></p>
-      <h2><span class="en">It reads your keyboard. Here is exactly what it does with it.</span><span class="he">הוא קורא את המקלדת שלכם. הנה בדיוק מה שהוא עושה עם זה.</span></h2>
-      <p><span class="en">A tool like this has to see what you type in order to fix it. That is a lot to ask, so the rules are strict, and you can check them.</span><span class="he">כלי כזה חייב לראות מה מקלידים כדי לתקן. זו בקשה גדולה, ולכן הכללים נוקשים, ואפשר לבדוק אותם.</span></p>
-    </div>
-    <div class="checks">
-      <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.6 12.2 2.3 2.3 4.6-5"/></svg><div><h3><span class="en">Kept in memory, never on disk</span><span class="he">בזיכרון בלבד, אף פעם לא בדיסק</span></h3><p><span class="en">Only the line you are typing is kept, in memory, for up to a minute after you finish it. The app never writes what you type to disk.</span><span class="he">נשמרת רק השורה שמקלידים, בזיכרון, עד דקה אחרי שסיימתם אותה. האפליקציה אף פעם לא כותבת לדיסק את מה שמקלידים.</span></p></div></div>
-      <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.6 12.2 2.3 2.3 4.6-5"/></svg><div><h3><span class="en">What it sends, and when</span><span class="he">מה הוא שולח, ומתי</span></h3><p><span class="en">The app goes online for two things: a daily check for a new version and for newer language files, which it uses only if they carry our signature; and a report, when you click Report. Neither holds what you type, except the words in a report you send. The first time you send a report, the app tells you what a report holds.</span><span class="he">האפליקציה מתחברת לרשת לשני דברים: בדיקה יומית אם יש גרסה חדשה וקובצי שפה חדשים, שבהם היא משתמשת רק אם הם חתומים על ידינו; ודיווח, כשלוחצים Report. אף אחד מהם לא כולל את מה שמקלידים, חוץ מהמילים בדיווח ששלחתם. בפעם הראשונה ששולחים דיווח, האפליקציה מסבירה מה יש בדיווח.</span></p></div></div>
-      <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.6 12.2 2.3 2.3 4.6-5"/></svg><div><h3><span class="en">Password fields are skipped</span><span class="he">שדות סיסמה מדולגים</span></h3><p><span class="en">On the Mac, macOS hides password fields from reverse.ai. On Windows it skips standard password boxes, but not every web or app password box is recognised. Password managers are excluded from the start.</span><span class="he">ב-Mac, macOS מסתירה שדות סיסמה מ-reverse.ai. ב-Windows הוא מדלג על תיבות סיסמה רגילות, אבל לא כל תיבת סיסמה באתר או באפליקציה מזוהה. מנהלי סיסמאות מוחרגים מראש.</span></p></div></div>
-      <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.6 12.2 2.3 2.3 4.6-5"/></svg><div><h3><span class="en">No cloud, no clipboard</span><span class="he">בלי ענן, בלי לוח העתקה</span></h3><p><span class="en">Detection and fixes run on your computer and work offline. Fixes are typed as keystrokes, so your clipboard is never touched.</span><span class="he">הזיהוי והתיקון רצים על המחשב שלכם ועובדים גם בלי רשת. התיקון מוקלד כהקשות, ולוח ההעתקה לא משתנה.</span></p></div></div>
-      <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.6 12.2 2.3 2.3 4.6-5"/></svg><div><h3><span class="en">Signed and notarized</span><span class="he">חתום ומאומת</span></h3><p><span class="en">The Mac app is signed with an Apple Developer ID and notarized by Apple (every release since 0.1.6). The Windows app isn't signed yet.</span><span class="he">אפליקציית המק חתומה ב-Apple Developer ID ועוברת אימות של אפל (בכל גרסה מ-0.1.6). אפליקציית ווינדוס עדיין לא חתומה.</span></p></div></div>
-      <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.6 12.2 2.3 2.3 4.6-5"/></svg><div><h3><span class="en">Ready for IT review</span><span class="he">מוכן לבדיקת IT</span></h3><p><span class="en">One page lists the permissions, processes and network addresses, with the settings a company can lock on the Mac.</span><span class="he">עמוד אחד מפרט את ההרשאות, התהליכים וכתובות הרשת, עם ההגדרות שארגון יכול לנעול ב-Mac.</span></p></div></div>
-    </div>
-    <div class="links">
-      <a href="/privacy"><span class="en">Privacy Policy</span><span class="he">מדיניות פרטיות</span></a>
-      <a href="/it"><span class="en">For IT teams</span><span class="he">לצוותי IT</span></a>
-      <a href="/terms"><span class="en">Terms of Use</span><span class="he">תנאי שימוש</span></a>
-    </div>
-  </div>
-</section>
-
-<section id="install">
-  <div class="wrap split">
-    <div class="head">
-      <p class="eyebrow"><span class="en">Install</span><span class="he">התקנה</span></p>
-      <h2><span class="en">Set up in about a minute.</span><span class="he">התקנה בדקה בערך.</span></h2>
-      <p><span class="en">Free while in beta. You need a Hebrew keyboard and an English keyboard installed.</span><span class="he">חינם בתקופת הבטא. צריך שיהיו מותקנות מקלדת עברית ומקלדת אנגלית.</span></p>
-      <div data-get></div>
-    </div>
-    <div>
-      <div class="tabs" role="tablist">
-        <button class="tab" role="tab" id="t-mac" aria-controls="p-mac" type="button">Mac</button>
-        <button class="tab" role="tab" id="t-win" aria-controls="p-win" type="button">Windows</button>
+<section class="inst" id="install">
+  <div class="wrap inst-in">
+    <div class="inst-head">
+      <h2>Install</h2>
+      <div class="seg" role="tablist" aria-label="Install">
+        <button type="button" role="tab" id="t-mac" aria-controls="p-mac" aria-selected="true">Mac</button>
+        <button type="button" role="tab" id="t-win" aria-controls="p-win" aria-selected="false">Windows</button>
       </div>
-      <div class="panel" id="p-mac" role="tabpanel" aria-labelledby="t-mac">
-    <ol class="he">
-      <li>פותחים את <code>reverse.ai-mac.dmg</code> שירד וגוררים את reverse.ai לתיקיית Applications.</li>
-      <li>פותחים את האפליקציה. macOS שואל פעם אחת אם לפתוח אפליקציה שהורדה מהאינטרנט: לוחצים <b>פתח</b>.</li>
-      <li>חלון הגדרה יבקש הרשאה אחת (נגישות). לוחצים על הכפתור ומפעילים את reverse.ai.</li>
-      <li>זהו. האפליקציה נמצאת בשורת התפריטים למעלה ועולה לבד בכניסה למחשב.</li>
-    </ol>
-    <ol class="en">
-      <li>Open the downloaded <code>reverse.ai-mac.dmg</code> and drag reverse.ai into Applications.</li>
-      <li>Open it. macOS asks once whether to open an app downloaded from the internet: click <b dir="ltr">Open</b>.</li>
-      <li>A setup window asks for one permission (Accessibility). Click the button and turn on reverse.ai.</li>
-      <li>That's it. It lives in the menu bar and starts by itself when you log in.</li>
-    </ol>
-    <p class="he">מק של העבודה? אם אי אפשר להפעיל את הרשאת הנגישות, שלחו ל-IT את <a href="/it">reverseai.vercel.app/it</a>. הם יכולים גם להתקין לכם את האפליקציה.</p>
-    <p class="en">Company Mac? If you can't turn on Accessibility, send your IT team <a href="/it">reverseai.vercel.app/it</a>. They can also install it for you.</p>
-  </div>
-      <div class="panel" id="p-win" role="tabpanel" aria-labelledby="t-win" hidden>
-    <ol class="he">
-      <li>מחלצים את <code>reverse.ai-windows.zip</code> שירד ומריצים את reverse.ai.exe.</li>
-      <li>אם מופיע "Windows protected your PC" (הבטא עוד לא חתומה): <b dir="ltr">More info</b> ← <b dir="ltr">Run anyway</b>.</li>
-      <li>זהו. האפליקציה נמצאת במגש המערכת (^ ליד השעון) ועולה עם ווינדוס.</li>
-      <li>גרסת ווינדוס ראשונה: אם משהו לא עובד, ראו <a href="#help">משהו לא עבד?</a> למטה.</li>
-    </ol>
-    <ol class="en">
-      <li>Unzip the downloaded <code>reverse.ai-windows.zip</code> and run reverse.ai.exe.</li>
-      <li>If Windows shows "Windows protected your PC" (this beta isn't signed yet): <b dir="ltr">More info</b> → <b dir="ltr">Run anyway</b>.</li>
-      <li>That's it. It lives in the tray (^ near the clock) and starts with Windows.</li>
-      <li>First Windows build: if something misbehaves, see <a href="#help">Something off?</a> below.</li>
-    </ol>
-  </div>
+      <p class="free">Free while in beta. Paid plans will come later. <span class="he-only">You need a Hebrew keyboard and an English keyboard installed.</span></p>
+    </div>
+    <div class="inst-steps">
+      <ol class="steps-list" id="p-mac" role="tabpanel" aria-labelledby="t-mac">
+        <li>Open the downloaded <code><span class="nm">Typonik</span>-mac.dmg</code> and drag <span class="nm">Typonik</span> into Applications.</li><li>Open it. macOS asks once whether to open an app downloaded from the internet: click <b>Open</b>.</li><li>A setup window asks for Accessibility (some Macs also ask for Input Monitoring). Click the button and turn on <span class="nm">Typonik</span>.</li><li>That’s it. It lives in the menu bar and starts by itself when you log in.</li>
+      </ol>
+      <p class="note" data-panel="mac">Company Mac? If you can’t turn on Accessibility, send your IT team <a href="/it">the IT page</a>. They can also install it for you.</p>
+      <ol class="steps-list" id="p-win" role="tabpanel" aria-labelledby="t-win" hidden>
+        <li>Unzip the downloaded <code><span class="nm">Typonik</span>-windows.zip</code> and run <code><span class="nm">Typonik</span>.exe</code>.</li><li>If Windows shows “Windows protected your PC” (this beta isn’t signed yet): <b>More info</b>, then <b>Run anyway</b>.</li><li>That’s it. It lives in the tray (^ near the clock) and starts with Windows.</li><li>First Windows build: if something misbehaves, see <a href="#help">Something off?</a> below.</li>
+      </ol>
     </div>
   </div>
 </section>
 
-<section class="soft" id="questions">
-  <div class="wrap split">
-    <div class="head">
-      <p class="eyebrow"><span class="en">Good to know</span><span class="he">כדאי לדעת</span></p>
-      <h2><span class="en">Questions people ask.</span><span class="he">שאלות ששואלים.</span></h2>
-      <p><span class="en">The menu is the reverse.ai icon in the menu bar (Mac) or in the tray near the clock (Windows).</span><span class="he">התפריט הוא האייקון של reverse.ai בשורת התפריטים (מק) או במגש המערכת ליד השעון (ווינדוס).</span></p>
+<section class="faq" id="faq">
+  <div class="wrap faq-in">
+    <div class="faq-head">
+      <h2>Good to know</h2>
+      <p>The menu is the <span class="nm">Typonik</span> icon in the menu bar (Mac) or in the tray near the clock (Windows).</p>
     </div>
-    <div class="faq">
-      <details open><summary><span class="en">Does it catch a single word?</span><span class="he">הוא תופס גם מילה אחת?</span></summary><div class="a">
-        <p class="en">Yes. A word typed alone on the wrong keyboard, like <span class="k">,usv</span> for תודה, gets the bubble when you pause before sending.</p>
-        <p class="he">כן. מילה שהוקלדה לבד במקלדת הלא נכונה, כמו <span class="k">,usv</span> במקום תודה, מקבלת בועה כשעוצרים רגע לפני ששולחים.</p></div></details>
-      <details><summary><span class="en">What if it changes something it shouldn’t?</span><span class="he">ומה אם הוא משנה משהו שלא היה צריך?</span></summary><div class="a">
-        <p><span class="en">Press Backspace right after an automatic fix and the line goes back to what you typed. reverse.ai then leaves that line alone.</span><span class="he">לוחצים Backspace מיד אחרי תיקון אוטומטי, והשורה חוזרת למה שהקלדתם. reverse.ai לא נוגע יותר בשורה הזו.</span></p></div></details>
-      <details><summary><span class="en">Can I turn it off in one app?</span><span class="he">אפשר לכבות אותו באפליקציה אחת?</span></summary><div class="a">
-        <p class="en">Menu → <b dir="ltr">Disable in …</b> turns reverse.ai off for the app you’re in.</p>
-        <p class="he">בתפריט ← <b dir="ltr">Disable in …</b> מכבה את reverse.ai באפליקציה שבה אתם נמצאים.</p></div></details>
-      <details><summary><span class="en">What can I change?</span><span class="he">מה אפשר לשנות?</span></summary><div class="a">
-        <p class="en"><b dir="ltr">Strict</b> or <b dir="ltr">Balanced</b> sensitivity, <b dir="ltr">Smart mode</b> (an AI check that runs on your computer when you pause), and automatic fixes when it’s sure. All in the menu.</p>
-        <p class="he">רגישות <b dir="ltr">Strict</b> או <b dir="ltr">Balanced</b>, <b dir="ltr">Smart mode</b> (בדיקת AI שרצה על המחשב שלכם כשעוצרים להקליד), ותיקון אוטומטי כשהוא בטוח. הכל בתפריט.</p></div></details>
-      <details><summary><span class="en">How do I get new versions?</span><span class="he">איך מקבלים גרסאות חדשות?</span></summary><div class="a">
-        <p class="en">When a new version is out, reverse.ai tells you once. Menu → <b dir="ltr">Download version…</b>, then install it like the first time. It never installs anything by itself.</p>
-        <p class="he">כשיוצאת גרסה חדשה, reverse.ai מודיע פעם אחת. בתפריט ← <b dir="ltr">Download version…</b>, ומתקינים כמו בפעם הראשונה. הוא אף פעם לא מתקין משהו לבד.</p></div></details>
-      <details><summary><span class="en">I’m on a company Mac. Will IT allow it?</span><span class="he">יש לי מק של העבודה. ה-IT יאשר?</span></summary><div class="a">
-        <p class="en">Send your IT team <a href="/it">reverseai.vercel.app/it</a>. It lists what the app does and needs, and they can install it for you.</p>
-        <p class="he">שלחו לצוות ה-IT את <a href="/it">reverseai.vercel.app/it</a>. העמוד מפרט מה האפליקציה עושה וצריכה, והם יכולים גם להתקין אותה בשבילכם.</p></div></details>
+    <div class="qs">
+      <details><summary>Does it catch a single word?</summary><p>Yes. A word typed alone on the wrong keyboard, like <code>,usv</code> for תודה, gets the bubble when you pause before sending.</p></details>
+      <details><summary>What if it changes something it shouldn’t?</summary><p>Press Backspace right after an automatic fix and the line goes back to what you typed. <span class="nm">Typonik</span> then leaves that line alone.</p></details>
+      <details><summary>Can I turn it off in one app?</summary><p>Menu, then <b>Disable in …</b> turns <span class="nm">Typonik</span> off for the app you’re in.</p></details>
+      <details><summary>What can I change?</summary><p>Strict or Balanced sensitivity, Smart mode (an AI check that runs on your computer when you pause), and automatic fixes when it’s sure. All in the menu.</p></details>
+      <details><summary>How do I get new versions?</summary><p>When a new version is out, <span class="nm">Typonik</span> tells you once. Menu, then <b>Download version…</b>, then install it like the first time. It never installs a new version by itself. Improved language files, signed by us, arrive with the daily check.</p></details>
+      <details><summary>I’m on a company Mac. Will IT allow it?</summary><p>Send your IT team <a href="/it">the IT page</a>. It lists what the app does and needs, and they can install it for you.</p></details>
+      <details class="he-only"><summary>Hebrew next to Russian or Ukrainian keyboards</summary><p>In our tests on Mac, on the Russian – PC, Russian, Ukrainian and Ukrainian – Legacy keyboards, correct Russian and Ukrainian words were left as typed.</p></details>
     </div>
   </div>
 </section>
 
-<section id="help">
-  <div class="wrap">
-    <div class="head">
-      <p class="eyebrow"><span class="en">Help</span><span class="he">עזרה</span></p>
-      <h2><span class="en">Something off? Report it in two clicks.</span><span class="he">משהו לא עבד? מדווחים בשתי לחיצות.</span></h2>
-      <p><span class="en">Every report goes straight to the developer and helps fix it for everyone. A report from the bubble waits 4 seconds so you can undo it, and "Report a problem…" lets you see what it sends before you click Send.</span><span class="he">כל דיווח מגיע ישר למפתח ועוזר לתקן את זה לכולם. דיווח מהבועה ממתין 4 שניות כדי שאפשר יהיה לבטל אותו, ו-"<span dir="ltr">Report a problem…</span>" מאפשר לראות מה נשלח לפני שלוחצים Send.</span></p>
+<section class="help" id="help">
+  <div class="wrap help-in">
+    <div class="help-head">
+      <h2>Something off? Report it in two clicks.</h2>
+      <p>Every report goes straight to the developer. You see the words being sent, and you can undo or cancel.</p>
     </div>
-    <div class="pics">
-      <div class="pic">
-        <div class="mock" aria-hidden="true">
-          <div class="bubble" id="rb">
-            <div class="bh"><svg viewBox="0 0 28 28" ><rect width="28" height="28" rx="7.5" fill="var(--accent)"/><path d="M8 11h11.5m0 0-3-3m3 3-3 3M20 17.5H8.5m0 0 3-3m-3 3 3 3" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>Did you mean</div>
-            <div class="sug" dir="rtl">אני רוצה שלום</div>
-            <div class="acts">
-              <span class="act fix"><span class="kc">Tab</span>Fix + switch to Hebrew</span>
-              <span class="act no"><span class="kc">Esc</span>Not now</span>
-              <span class="act rep" id="rbReport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4h11l-2 4 2 4H5"/></svg>Report</span>
-            </div>
-          </div>
-          <div class="toast" id="rt1"></div>
-        </div>
-        <h3><span class="en">A wrong suggestion</span><span class="he">הצעה שגויה</span></h3>
-        <p class="en">Click <b dir="ltr">Report</b> in the bubble. A small note says <b dir="ltr">Sending to the developer…</b>, and <b dir="ltr">Undo</b> within 4 seconds cancels it.</p>
-        <p class="he">לוחצים <b dir="ltr">Report</b> בבועה. מופיעה הודעה קטנה, <b dir="ltr">Sending to the developer…</b>, ולחיצה על <b dir="ltr">Undo</b> תוך 4 שניות מבטלת.</p>
-      </div>
-      <div class="pic">
-        <div class="mock" aria-hidden="true">
-          <div class="mbar"><span class="mi" id="rmIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v9a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4h0A2.5 2.5 0 0 1 4 14.5z"/><path d="M9.2 13.5 12 6.5l2.8 7M10.2 11h3.6" stroke-linecap="round"/></svg></span><span>Tue 10:42</span></div>
-          <div class="menu" id="rm">
-            <div class="ck">reverse.ai enabled</div>
-            <div class="gt">Sensitivity</div>
-            <div class="ck">Smart mode</div>
-            <div>Disable in WhatsApp</div>
-            <hr>
-            <div id="rmItem">Report a problem…</div>
-            <hr>
-            <div>Setup &amp; help…</div>
-            <div>Keep a diagnostic log (24 hours)</div>
-          </div>
-          <div class="dlg" id="rd">
-            <b>Report a problem</b>
-            <p>◉ A fix didn't happen<br>What did you type? The words as they came out</p>
-            <div class="in" id="rdIn"></div>
-            <div class="in ph">Anything to add? (optional)</div>
-            <div class="bt"><span>Cancel</span><span class="go" id="rdSend">Send</span></div>
-          </div>
-          <div class="toast" id="rt2"></div>
-        </div>
-        <h3><span class="en">A missed fix, or any other problem</span><span class="he">תיקון שפוספס, או כל בעיה אחרת</span></h3>
-        <p class="en">Menu → <b dir="ltr">Report a problem…</b>, pick what happened, type the words the way they came out (for example <span class="k">akuo ugkn</span>), and click <b dir="ltr">Send</b>. You can add your email if you'd like a reply.</p>
-        <p class="he">בתפריט ← <b dir="ltr">Report a problem…</b>, בוחרים מה קרה, מקלידים את המילים כמו שהן יצאו (למשל <span class="k">akuo ugkn</span>), ולוחצים <b dir="ltr">Send</b>. אפשר להוסיף מייל אם רוצים תשובה.</p>
-      </div>
-    </div>
-    <ul class="rows" style="margin-top:64px">
-      <li><h3><span class="en">What a report holds</span><span class="he">מה יש בדיווח</span></h3><div>
-        <div class="chips en"><span>The words</span><span>What reverse.ai changed them to, or would have</span><span>The keyboard languages</span><span>The app you typed in</span><span>reverse.ai and system versions</span><span>Your settings</span></div>
-        <div class="chips he"><span>המילים</span><span>למה reverse.ai שינה אותן, או היה משנה</span><span>שפות המקלדת</span><span>האפליקציה שבה הקלדתם</span><span>הגרסה של reverse.ai ושל המערכת</span><span>ההגדרות שלכם</span></div>
-        <p class="en">Never your name or anything that identifies you or your computer, and your email only if you add it for a reply. The first time, reverse.ai shows you this before anything is sent. <a href="/privacy">Privacy Policy</a></p>
-        <p class="he">אף פעם לא השם שלכם או משהו שמזהה אתכם או את המחשב, והמייל רק אם הוספתם אותו כדי לקבל תשובה. בפעם הראשונה reverse.ai מראה את זה לפני שמשהו נשלח. <a href="/privacy">מדיניות פרטיות</a></p></div></li>
-      <li><h3><span class="en">Something else not working?</span><span class="he">משהו אחר לא עובד?</span></h3><div>
-        <p class="en">Menu → <b dir="ltr">Keep a diagnostic log (24 hours)</b>, do what went wrong again, then Menu → <b dir="ltr">Report a problem…</b> → <b dir="ltr">Something else</b>, and tick <b dir="ltr">Attach the diagnostic log</b>. Or open the log folder from the menu and email <code>log.txt</code> to <a href="mailto:kazakov100+reverseai@gmail.com">kazakov100+reverseai@gmail.com</a>.</p>
-        <p class="he">בתפריט ← <b dir="ltr">Keep a diagnostic log (24 hours)</b>, עושים שוב את מה שלא עבד, ואז בתפריט ← <b dir="ltr">Report a problem…</b> ← <b dir="ltr">Something else</b>, ומסמנים <b dir="ltr">Attach the diagnostic log</b>. או פותחים את תיקיית היומן מהתפריט ושולחים את <code>log.txt</code> במייל אל <a href="mailto:kazakov100+reverseai@gmail.com" dir="ltr">kazakov100+reverseai@gmail.com</a></p>
-        <p><span class="en">The log holds only states and counts, never what you type, and it deletes itself after a week.</span><span class="he">ביומן יש רק מצבים וספירות, אף פעם לא מה שמקלידים, והוא נמחק לבד אחרי שבוע.</span></p></div></li>
+    <ul class="help-items">
+      <li><h3>A wrong suggestion</h3><p>Click <b>Report</b> in the bubble. A small note says <i>Sending to the developer…</i>, and <b>Undo</b> within 4 seconds cancels it.</p></li>
+      <li><h3>A missed fix, or any other problem</h3><p>Menu, then <b>Report a problem…</b>, pick what happened, type the words the way they came out, and click <b>Send</b>. You can add your email if you’d like a reply.</p></li>
     </ul>
   </div>
 </section>
 
-<section class="soft close">
-  <div class="wrap">
-    <h2><span class="en">Stop retyping.</span><span class="he">מספיק להקליד מחדש.</span></h2>
-    <div data-get data-center></div>
+<section class="close">
+  <div class="wrap close-in">
+    <span class="logo logo-xl" aria-hidden="true"><b>A</b><i class="glyph">ש</i></span>
+    <h2><span class="nm">Typonik</span></h2>
+    <p class="close-line">Stop retyping.</p>
+    <a class="btn" href="/get">Download</a>
+    <p class="free">Free while in beta. Paid plans will come later.</p>
   </div>
 </section>
 </main>
 
-<footer>
-  <div class="wrap">
-    <div class="fgrid">
-      <div>
-        <a class="brand" href="/"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7.5" fill="var(--accent)"/><path d="M8 11h11.5m0 0-3-3m3 3-3 3M20 17.5H8.5m0 0 3-3m-3 3 3 3" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>reverse.ai</span></a>
-        <p class="small" style="max-width:300px;margin-top:14px"><span class="en">Fixes text typed on the wrong keyboard, as you type. Made in Israel.</span><span class="he">מתקן טקסט שהוקלד במקלדת הלא נכונה, תוך כדי הקלדה. נוצר בישראל.</span></p>
-      </div>
-      <div><h4><span class="en">Product</span><span class="he">המוצר</span></h4><ul>
-        <li><a href="#how"><span class="en">How it works</span><span class="he">איך זה עובד</span></a></li>
-        <li><a href="#accuracy"><span class="en">Accuracy</span><span class="he">דיוק</span></a></li>
-        <li><a href="#languages"><span class="en">Languages</span><span class="he">שפות</span></a></li>
-        <li><a href="#install"><span class="en">Install</span><span class="he">התקנה</span></a></li>
-      </ul></div>
-      <div><h4><span class="en">Trust</span><span class="he">אמון</span></h4><ul>
-        <li><a href="/privacy"><span class="en">Privacy Policy</span><span class="he">מדיניות פרטיות</span></a></li>
-        <li><a href="/terms"><span class="en">Terms of Use</span><span class="he">תנאי שימוש</span></a></li>
-        <li><a href="/it"><span class="en">For IT teams</span><span class="he">לצוותי IT</span></a></li>
-      </ul></div>
-      <div><h4><span class="en">Help</span><span class="he">עזרה</span></h4><ul>
-        <li><a href="#help"><span class="en">Report a problem</span><span class="he">דיווח על בעיה</span></a></li>
-        <li><a href="#questions"><span class="en">Questions</span><span class="he">שאלות</span></a></li>
-        <li><a href="mailto:kazakov100+reverseai@gmail.com"><span class="en">Contact</span><span class="he">יצירת קשר</span></a></li>
-      </ul></div>
-    </div>
-    <p class="small" style="margin-top:20px"><span class="en">reverse.ai is independent and not affiliated with the companies whose products it names. WhatsApp, Slack, Gmail, Claude, Apple, macOS and Windows are trademarks of their owners.</span><span class="he">reverse.ai עצמאית ואינה קשורה לחברות שהמוצרים שלהן מוזכרים בה. WhatsApp, Slack, Gmail, Claude, Apple, macOS ו-Windows הם סימנים מסחריים של בעליהם.</span></p>
-    <div class="fnote"><span>© 2026 Assaf Kazakov</span><span dir="ltr">Beta · Mac (Apple M1+, macOS 14+) · Windows 10/11 64-bit</span></div>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p class="foot-brand"><span class="logo logo-sm" aria-hidden="true"><b>A</b><i class="glyph">ש</i></span><span class="nm">Typonik</span></p>
+    <p>Stop retyping.</p>
+    <nav class="foot-links" aria-label="Help"><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Use</a><a href="/it">For IT teams</a><a href="#help">Report a problem</a></nav>
+    <p class="fine"><span class="nm">Typonik</span> is independent and not affiliated with the companies whose products it names. WhatsApp, Slack, Gmail, Jira, Claude Code, Apple, macOS, Sonoma and Windows are trademarks of their owners. © 2026 Assaf Kazakov</p>
   </div>
 </footer>
-
-<script>
-(function () {
-  var root = document.documentElement;
-  function setLang(l) {
-    root.lang = l; root.dir = l === 'he' ? 'rtl' : 'ltr';
-    try { localStorage.setItem('lang', l); } catch (e) {}
-  }
-  var saved = null;
-  try { saved = localStorage.getItem('lang'); } catch (e) {}
-  setLang(saved === 'he' ? 'he' : 'en');
-  document.getElementById('lang').onclick = function () { setLang(root.lang === 'he' ? 'en' : 'he'); };
-
-  // which download to lead with
-  var ua = navigator.userAgent, touch = navigator.maxTouchPoints > 1;
-  var os = /Windows/.test(ua) ? 'win'
-         : (/iPhone|iPad|iPod|Android/.test(ua) || (/Macintosh/.test(ua) && touch)) ? 'mobile'
-         : /Macintosh|Mac OS X/.test(ua) ? 'mac' : 'other';
-  var R = 'https://github.com/kazakov100/reverse-ai/releases/latest/download/';
-  var icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>';
-  function file(which) { return R + (which === 'mac' ? 'reverse.ai-mac.dmg' : 'reverse.ai-windows.zip'); }
-  function btn(which) {
-    var mac = which === 'mac';
-    return '<a class="btn" href="' + file(which) + '">' + icon +
-      '<span class="he">הורדה ל' + (mac ? 'מק' : 'ווינדוס') + '</span><span class="en">Download for ' + (mac ? 'Mac' : 'Windows') + '</span></a>';
-  }
-  var note = os === 'mobile' ? '<p class="small sys"><span class="he">reverse.ai עובד על מחשב. פתחו את הקישור הזה במק או בווינדוס כדי להוריד.</span><span class="en">reverse.ai runs on computers. Open this link on your Mac or Windows PC to download.</span></p>' : '';
-  // the chosen system drives the download buttons, the Mac / Windows switch and the install steps
-  function show(which) {
-    ['mac', 'win'].forEach(function (k) {
-      document.getElementById('t-' + k).setAttribute('aria-selected', k === which);
-      document.getElementById('p-' + k).hidden = k !== which;
-    });
-    document.querySelectorAll('[data-get]').forEach(function (get) {
-      get.innerHTML = '<div class="cta">' + btn(which) +
-        '<div class="seg" role="group" aria-label="System">' +
-        '<button type="button" data-os="mac" aria-pressed="' + (which === 'mac') + '">Mac</button>' +
-        '<button type="button" data-os="win" aria-pressed="' + (which === 'win') + '">Windows</button></div></div>' + note +
-        '<p class="small sys"><span class="he">' + (which === 'mac' ? 'בטא חינמית · שבב של אפל (M1 ומעלה), macOS 14 ומעלה' : 'בטא חינמית · Windows 10/11, ‏64 ביט') + '</span>' +
-        '<span class="en">' + (which === 'mac' ? 'Free beta · Apple chip (M1 or newer), macOS 14+' : 'Free beta · Windows 10/11, 64-bit') + '</span></p>';
-      get.querySelectorAll('.seg button').forEach(function (b) { b.onclick = function () { show(b.dataset.os); }; });
-    });
-  }
-  document.getElementById('t-mac').onclick = function () { show('mac'); };
-  document.getElementById('t-win').onclick = function () { show('win'); };
-  show(os === 'win' ? 'win' : 'mac');
-
-  // demo: a wrong-keyboard line in four apps. When it's sure (auto: after that many words) it fixes the line by itself;
-  // otherwise (and always in terminals) the bubble asks and Tab fixes it. Either way the keyboard switches and you keep typing.
-  // plain letter badges: the demo shows where reverse.ai works without using other companies' logos
-  function badge(ch) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6" fill="#9AA0A6"/>' +
-    '<text x="12" y="16.4" text-anchor="middle" font-size="12" font-weight="600" fill="#fff" font-family="system-ui,sans-serif">' + ch + '</text></svg>'; }
-  var scenes = [
-    { app: 'WhatsApp Web', kind: 'wa', ctx: '<div class="msg">מה התוכניות לסופ״ש?</div>',
-      send: '<svg viewBox="0 0 24 24"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg>',
-      icon: badge('W'), src: 'tbh rumv kgau, navu fti', dst: 'אני רוצה לעשות משהו כאן', more: ', מי בא?', from: 'EN', target: 'Hebrew', auto: 2 },
-    { app: 'Slack', kind: 'slack', ctx: '<div class="sl-ch"># product</div><div class="sl-msg"><span class="av">N</span><span><b dir="ltr">Noa</b>the new build is ready for review</span></div>',
-      send: '<svg viewBox="0 0 24 24"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg>',
-      icon: badge('S'), src: "בשמ 'ק דטמב שכאקר ךומבי", dst: 'can we sync after lunch', more: ' tomorrow?', from: 'HE', target: 'English', auto: 2 },
-    { app: 'Gmail', kind: 'gmail', ctx: '<div class="gm-head">New message</div><div class="gm-line">To<span>team@company.com</span></div>',
-      send: 'Send',
-      icon: badge('G'), src: 'tanj keck gsfui gs njr', dst: 'אשמח לקבל עדכון עד מחר', more: ' בבוקר, תודה', from: 'EN', target: 'Hebrew' },
-    { app: 'Claude Code', kind: 'term', ctx: '<div class="tm-head"><i></i><i></i><i></i></div><div class="tm-line">✻ Welcome to Claude Code</div><div class="tm-line dim">cwd: ~/projects/web-app</div>',
-      send: '',
-      icon: badge('C'), src: 'כןס איק ךםעןמ נוע', dst: 'fix the login bug', more: ' and add a test', from: 'HE', target: 'English' }
-  ];
-  var appIcon = document.getElementById('appIcon'), screen = document.getElementById('screen'), ctx = document.getElementById('ctx'),
-      send = document.getElementById('send'), appName = document.getElementById('appName'), kb = document.getElementById('kb'), kbLang = document.getElementById('kbLang'),
-      field = document.getElementById('field'), typed = document.getElementById('typed'), bubble = document.getElementById('bubble'),
-      hint = document.getElementById('hint'), sug = document.getElementById('sug'), fix = document.getElementById('fix'),
-      fixLabel = document.getElementById('fixLabel');
-  function setScene(s) {
-    appName.textContent = s.app; appIcon.innerHTML = s.icon; screen.className = 'screen ' + s.kind; ctx.innerHTML = s.ctx;
-    send.className = 'send ' + s.kind; send.innerHTML = s.send; s.term = s.kind === 'term'; field.classList.toggle('term', s.term);
-    field.classList.toggle('rtl', !s.term && s.from === 'HE'); typed.textContent = ''; kbLang.textContent = s.from; hint.classList.remove('show');
-    sug.textContent = s.dst; sug.dir = s.target === 'Hebrew' ? 'rtl' : 'ltr'; fixLabel.textContent = 'Fix + switch to ' + s.target;
-    hint.innerHTML = s.auto
-      ? '<span class="en">✓ Fixed by itself. Backspace right after undoes it.</span><span class="he" dir="rtl">✓ תוקן לבד. Backspace מיד אחרי מבטל.</span>'
-      : '<span class="en">✓ Keyboard switched to ' + s.target + '. Just keep typing.</span>' +
-        '<span class="he" dir="rtl">✓ המקלדת עברה ל' + (s.target === 'Hebrew' ? 'עברית' : 'אנגלית') + '. פשוט ממשיכים להקליד.</span>';
-  }
-  function switched(s) {
-    field.classList.toggle('rtl', !s.term && s.target === 'Hebrew');
-    kbLang.textContent = s.target === 'Hebrew' ? 'HE' : 'EN'; kb.classList.add('flash'); hint.classList.add('show');
-  }
-  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    setScene(scenes[0]); typed.textContent = scenes[0].dst; switched(scenes[0]); kb.classList.remove('flash'); return;
-  }
-  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-  async function type(text) {
-    for (var i = 0; i < text.length; i++) {
-      typed.textContent += text[i];
-      field.scrollLeft = field.classList.contains('rtl') ? -field.scrollWidth : field.scrollWidth;
-      await wait(text[i] === ' ' ? 140 : 70 + Math.random() * 60);
-    }
-  }
-  async function loop() {
-    for (var n = 0; ; n++) {
-      var s = scenes[n % scenes.length];
-      setScene(s);
-      await wait(700);
-      if (s.auto) {                  // sure after a few words: fixed by itself, then you just keep typing
-        var src = s.src.split(' '), dst = s.dst.split(' ');
-        await type(src.slice(0, s.auto).join(' ') + ' ');
-        await wait(280);
-        typed.textContent = dst.slice(0, s.auto).join(' ') + ' '; switched(s);
-        await wait(900); kb.classList.remove('flash');
-        await type(dst.slice(s.auto).join(' ') + s.more);
-      } else {                       // not sure (or a terminal): the bubble asks, Tab fixes
-        await type(s.src);
-        await wait(450); bubble.classList.add('show');
-        await wait(1900); fix.classList.add('pressed');
-        await wait(220); fix.classList.remove('pressed'); bubble.classList.remove('show');
-        typed.textContent = s.dst; switched(s);
-        await wait(700); kb.classList.remove('flash');
-        await type(s.more);
-      }
-      await wait(2400); hint.classList.remove('show');
-      await wait(300);
-    }
-  }
-  loop();
-})();
-
-// report pictures: Report in the bubble (sends with 4 seconds to undo); "Report a problem…" in the menu, then its window (sends on Send)
-(function () {
-  var b = document.getElementById('rb'), rep = document.getElementById('rbReport'), t1 = document.getElementById('rt1'),
-      m = document.getElementById('rm'), item = document.getElementById('rmItem'), mi = document.getElementById('rmIcon'),
-      t2 = document.getElementById('rt2'), d = document.getElementById('rd'), dIn = document.getElementById('rdIn'),
-      dSend = document.getElementById('rdSend');
-  var plane = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg>';
-  var sending = plane + '<span>Sending to the developer…</span><span class="undo">Undo</span><span class="bar"></span>';
-  var sent = '<span>✓ Report sent, thank you</span>';
-  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    b.classList.add('show'); rep.classList.add('hl'); dIn.textContent = 'akuo ugkn'; d.classList.add('show'); return;
-  }
-  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-  async function send(t) {
-    t.innerHTML = sending; t.classList.add('show'); void t.offsetWidth; t.classList.add('run');
-    await wait(4000); t.classList.remove('run'); t.innerHTML = sent;
-    await wait(1300); t.classList.remove('show'); await wait(400);
-  }
-  (async function () {
-    for (;;) {
-      b.classList.add('show'); await wait(2200);
-      rep.classList.add('hl'); await wait(1000);
-      rep.classList.add('pressed'); await wait(200); rep.classList.remove('pressed', 'hl'); b.classList.remove('show');
-      await wait(250); await send(t1); await wait(300);
-    }
-  })();
-  (async function () {
-    await wait(1200);
-    for (;;) {
-      mi.classList.add('on'); m.classList.add('show'); await wait(1600);
-      item.classList.add('hi'); await wait(1100);
-      m.classList.remove('show'); mi.classList.remove('on'); await wait(200); item.classList.remove('hi');
-      dIn.textContent = ''; d.classList.add('show'); await wait(700);
-      for (var c of 'akuo ugkn') { dIn.textContent += c; await wait(c === ' ' ? 150 : 90 + Math.random() * 50); }
-      await wait(800); dSend.classList.add('pressed'); await wait(200); dSend.classList.remove('pressed');
-      d.classList.remove('show'); await wait(250);
-      t2.innerHTML = sent; t2.classList.add('show'); await wait(1800); t2.classList.remove('show'); await wait(900);
-    }
-  })();
-})();
-</script>
+<script src="/assets/typonik/demo.js"></script>
+<script src="/assets/typonik/keys.js"></script>
 </body>
 </html>

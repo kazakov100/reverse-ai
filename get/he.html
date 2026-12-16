@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הורדת Typonik</title>
+<link rel="icon" href="/assets/typonik/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/typonik/base.css">
+<link rel="stylesheet" href="/assets/typonik/style.css">
+</head>
+<body class="get">
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="/index.he"><span class="logo" aria-hidden="true"><b>A</b><i class="glyph">ש</i></span><span class="nm">Typonik</span></a>
+  </div>
+</header>
+<main class="wrap get-in" id="main">
+  <!-- computer -->
+  <div class="get-pc" id="getPc">
+    <div class="get-head">
+      <span class="logo logo-xl" aria-hidden="true"><b>A</b><i class="glyph">ש</i></span>
+      <h1 data-os-only="mac">ההורדה למק התחילה</h1>
+      <h1 data-os-only="win" hidden>ההורדה לווינדוס התחילה</h1>
+      <p class="retry">ההורדה לא התחילה? <a href="https://github.com/kazakov100/reverse-ai/releases/latest/download/reverse.ai-mac.dmg" data-os-only="mac">להוריד שוב למק</a><a href="https://github.com/kazakov100/reverse-ai/releases/latest/download/reverse.ai-windows.zip" data-os-only="win" hidden>להוריד שוב לווינדוס</a></p>
+    </div>
+    <div class="get-body">
+      <h2>איך מתקינים</h2>
+      <ol class="steps-list" data-os-only="mac">
+        <li>פותחים את <code><span class="nm">Typonik</span>-mac.dmg</code> שהורדתם וגוררים את <span class="nm">Typonik</span> לתיקיית Applications.</li><li>פותחים את האפליקציה. בפעם הראשונה macOS ישאל אם לפתוח אפליקציה שהורדה מהאינטרנט: לוחצים <b>פתח</b>.</li><li>חלון ההגדרה יבקש הרשאה אחת (נגישות). לוחצים על הכפתור ומדליקים את <span class="nm">Typonik</span> ברשימה.</li><li>זהו. האפליקציה יושבת בשורת התפריטים למעלה ונפתחת לבד כשנכנסים למחשב.</li>
+      </ol>
+      <p class="perm" data-os-only="mac">מפעילים את הרשאת הנגישות. כך הוא רואה את ההקשות ומקליד את התיקון. בחלק מהמחשבים macOS מבקש גם הרשאת ניטור קלט; חלון ההגדרה יראה לכם איפה.</p>
+      <ol class="steps-list" data-os-only="win" hidden>
+        <li>מחלצים את <code><span class="nm">Typonik</span>-windows.zip</code> שהורדתם ומריצים את <code><span class="nm">Typonik</span>.exe</code>.</li><li>אם קופצת ההודעה "Windows protected your PC" (גרסת הבטא עוד לא חתומה): לוחצים <b>More info</b> ואז <b>Run anyway</b>.</li><li>זהו. האפליקציה יושבת במגש המערכת (החץ ^ ליד השעון) ועולה יחד עם ווינדוס.</li>
+      </ol>
+      <p class="free">חינם בתקופת הבטא. בהמשך יהיו תוכניות בתשלום.</p>
+      <p class="get-links">
+        <a href="#win" data-os-only="mac">צריכים את זה לווינדוס?</a><a href="#mac" data-os-only="win" hidden>צריכים את זה למק?</a>
+        <a href="/index.he#help">עזרה</a>
+        <a href="/it">לצוותי IT</a>
+      </p>
+      <p class="req">מק: macOS 14 (Sonoma) ומעלה, עם שבב של Apple ‏(M1 ומעלה). ווינדוס: Windows 10 או 11, ‏64 ביט (x64).</p>
+    </div>
+  </div>
+  <!-- phone -->
+  <div class="get-phone" id="getPhone" hidden>
+    <span class="logo logo-xl" aria-hidden="true"><b>A</b><i class="glyph">ש</i></span>
+    <h1>פתחו את הקישור במחשב (מק או ווינדוס)</h1>
+    <button type="button" class="btn" id="copyLink" data-done="הועתק">העתקת קישור</button>
+    <p class="req">מק: macOS 14 (Sonoma) ומעלה, עם שבב של Apple ‏(M1 ומעלה). ווינדוס: Windows 10 או 11, ‏64 ביט (x64).</p>
+  </div>
+</main>
+<script>
+/* system from #mac|#win|#phone, ?os=, or the user agent. The real page starts the download here. */
+(function () {
+  // system: #mac, #win or #phone (links between pages and previews; query strings don't survive in hosted previews), else ?os=, else the user agent
+  function pickOs() {
+    var h = location.hash.slice(1), q = new URLSearchParams(location.search).get('os'), ua = navigator.userAgent, touch = navigator.maxTouchPoints > 1;
+    var os = ['mac', 'win', 'phone'].indexOf(h) > -1 ? h : q || (/Windows/.test(ua) ? 'win' : (/iPhone|iPad|iPod|Android/.test(ua) || (/Macintosh/.test(ua) && touch)) ? 'phone' : 'mac');
+    document.getElementById('getPc').hidden = os === 'phone'; document.getElementById('getPhone').hidden = os !== 'phone';
+    document.querySelectorAll('[data-os-only]').forEach(function (el) { el.hidden = el.dataset.osOnly !== (os === 'win' ? 'win' : 'mac'); });
+    return os;
+  }
+  var os0 = pickOs(); window.addEventListener('hashchange', pickOs);
+  if ((os0 === 'mac' || os0 === 'win') && !location.hash && !new URLSearchParams(location.search).get('os'))
+    location.href = os0 === 'mac' ? 'https://github.com/kazakov100/reverse-ai/releases/latest/download/reverse.ai-mac.dmg' : 'https://github.com/kazakov100/reverse-ai/releases/latest/download/reverse.ai-windows.zip';
+  // Engineering: location.href = release URL for os here (see code/site-main/get/index.html)
+  var b = document.getElementById('copyLink');
+  b.onclick = function () {
+    var done = function () { b.textContent = b.dataset.done; };
+    if (navigator.clipboard) navigator.clipboard.writeText(location.origin + '/get').then(done, done); else done();
+  };
+  var g = { he: 'ש', ru: 'ф', uk: 'ф', el: 'α', ar: 'ش' }, L = (navigator.languages || ['en']).map(function (l) { return l.slice(0, 2); });
+  var hasHe = L.indexOf('he') > -1 || document.documentElement.lang === 'he';
+  var pick = hasHe ? 'ש' : (g[L.filter(function (l) { return g[l] && l !== 'he'; })[0]] || 'ф');
+  document.querySelectorAll('.glyph').forEach(function (el) { el.textContent = pick; });
+})();
+</script>
+</body>
+</html>
