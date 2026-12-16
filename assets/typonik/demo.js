@@ -43,6 +43,17 @@
   // the browser can't list installed keyboards, so its language list stands in for them
   // Hebrew shows only to visitors who have Hebrew (for example Arabic speakers in Israel). Without Hebrew, only the
   // pairs that work next to English apply: Spanish, French, Portuguese, German, Italian and Indonesian work next to Hebrew only.
+  // Browser set to English only (common: people often keep the browser in English and type in their own language):
+  // guess the second keyboard from the time zone, read locally (Assaf, 2026-12-16: the keyboard must match the visitor).
+  var SUPPORTED = ['he', 'ru', 'uk', 'el', 'ar', 'es', 'fr', 'pt', 'de', 'it', 'id'];
+  if (!q && !langs.some(function (l) { return SUPPORTED.indexOf(l) > -1; })) {
+    var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    var TZ = { 'Asia/Jerusalem': 'he', 'Asia/Tel_Aviv': 'he', 'Europe/Moscow': 'ru', 'Europe/Kyiv': 'uk', 'Europe/Kiev': 'uk',
+      'Europe/Athens': 'el', 'Asia/Nicosia': 'el', 'Asia/Riyadh': 'ar', 'Asia/Dubai': 'ar', 'Africa/Cairo': 'ar', 'Asia/Amman': 'ar',
+      'Asia/Baghdad': 'ar', 'Asia/Kuwait': 'ar', 'Asia/Qatar': 'ar', 'Asia/Bahrain': 'ar', 'Asia/Muscat': 'ar', 'Asia/Beirut': 'ar',
+      'Asia/Damascus': 'ar', 'Africa/Casablanca': 'ar', 'Africa/Algiers': 'ar', 'Africa/Tunis': 'ar', 'Africa/Tripoli': 'ar' };
+    if (TZ[tz]) langs.push(TZ[tz]);
+  }
   var hasHe = langs.indexOf('he') > -1 || q === 'he' || ui === 'he';
   var WITH_EN = ['ru', 'uk', 'el', 'ar'];
   var avail = hasHe ? ORDER.slice() : WITH_EN.slice();
