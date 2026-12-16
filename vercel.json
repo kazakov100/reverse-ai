@@ -18,5 +18,18 @@
   },
   "regions": [
     "fra1"
+  ],
+  "redirects": [
+    {
+      "source": "/((?!update\\.json$|api/|model/|_vercel/).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "reverseai.vercel.app"
+        }
+      ],
+      "destination": "https://typonik.io/$1",
+      "statusCode": 301
+    }
   ]
 }
