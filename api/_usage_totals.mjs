@@ -10,6 +10,7 @@
 export const AGES = ['lt1w', '1to4w', '1to3m', 'gt3m'];
 /** "Days used in the last 7", 0 to 7. */
 export const DAYS_USED = ['0', '1', '2', '3', '4', '5', '6', '7'];
+// update_checks rows hold one OS each ('mac' / 'windows'): the day's total is their sum
 export const METRICS = { updateChecks: 'update_checks', daysUsed: 'days_used', age: 'install_age' };
 /** Totals from fewer installs than this are shown as "<10". */
 export const MIN_SHOWN = 10;
@@ -41,12 +42,17 @@ export const weeklyRows = (today, report) => [
   [isoWeek(today), METRICS.age, report.age, 1],
 ];
 
-// The User-Agent of each app's update check: the Mac app has sent its name since 0.1.2 ("reverse.ai", then
-// "Typeslip", "Harfio", "Typonik"); the Windows app sends none. Browsers, curl and crawlers all send something else.
-const APP_AGENTS = new Set(['', 'typonik', 'harfio', 'typeslip', 'reverse.ai']);
-/** Whether a request for update.json is an installed app's update check. */
-export const isAppCheck = request =>
-  request.method === 'GET' && APP_AGENTS.has((request.headers.get('user-agent') || '').trim().toLowerCase());
+/** The OS values of the update-check ping. */
+export const OSES = ['mac', 'windows'];
+
+/** The update-check ping `{"v":1,"os":"mac"|"windows"}`, or null if it is anything else. */
+export function parseCheck(raw) {
+  let b;
+  try { b = JSON.parse(raw); } catch { return null; }
+  if (b === null || typeof b !== 'object' || Array.isArray(b)) return null;
+  if (Object.keys(b).length !== 2 || b.v !== 1 || !OSES.includes(b.os)) return null;
+  return { os: b.os };
+}
 
 const SAFE = /^[a-z0-9_]*$/;
 const literal = list => `{${list.map(v => `"${v}"`).join(',')}}`;
@@ -78,17 +84,21 @@ export async function addTotals(sql, rows) {
 export const mask = n => (Number.isFinite(n) && n >= MIN_SHOWN ? n : HIDDEN);
 
 /**
- * One field's split, masked, with its total. When exactly one part is hidden but the total is shown, the next
- * smallest part is hidden too, so nobody can get the hidden one back by subtracting.
- * `counts` is {value: n}; returns {total, parts: {value: n | "<10"}}.
+ * One field's split, masked, with its total. Parts under 10 are hidden. While the total is shown, the hidden parts
+ * add up to total − the shown parts, so that sum must not be a small number either: as long as it is between 0 and 9
+ * (0 included: "all hidden are zero" is a fact too), the smallest shown part is hidden as well. A total under 10 hides
+ * everything. `counts` is {value: n}; returns {total, parts: {value: n | "<10"}}.
  */
 export function maskGroup(counts) {
   const entries = Object.entries(counts);
   const total = entries.reduce((s, [, n]) => s + n, 0);
   const hidden = new Set(entries.filter(([, n]) => n < MIN_SHOWN).map(([k]) => k));
-  if (total >= MIN_SHOWN && hidden.size === 1) {
+  if (total < MIN_SHOWN) entries.forEach(([k]) => hidden.add(k));
+  const hiddenSum = () => entries.filter(([k]) => hidden.has(k)).reduce((s, [, n]) => s + n, 0);
+  while (hidden.size > 0 && hiddenSum() < MIN_SHOWN) {
     const next = entries.filter(([k]) => !hidden.has(k)).sort((x, y) => x[1] - y[1])[0];
-    if (next) hidden.add(next[0]);
+    if (!next) break;                                   // all hidden: then their sum is the total, ≥ 10 here
+    hidden.add(next[0]);
   }
   return {
     total: mask(total),
@@ -98,8 +108,9 @@ export function maskGroup(counts) {
 
 /**
  * One finished ISO week of weekly reports: the days-used split and the install-age split, each on its own, and the
- * active installs (days used 1–7). Active is all reports minus the "0 days" part, so it is shown only when that part
- * is shown too; otherwise total − active would give back a hidden count.
+ * active installs (days used 1–7). "0 days" and "active" are a two-part split of the same total, so active is shown
+ * only when "0 days" is shown in the days-used split too. Then total − active is that shown part, and active minus
+ * the shown 1–7 parts is the days-used split's hidden sum, which maskGroup keeps at 10 or more.
  */
 function week(rows, monday) {
   const pick = (metric, value) => rows.filter(r => r.day === monday && r.metric === metric && r.value === value)
@@ -122,7 +133,7 @@ export function oldestDay(today, days) {
  * What the dashboard shows, from total rows [{day: 'YYYY-MM-DD', metric, value, n}]. Every count leaves here
  * already masked; nothing below 10 is ever sent, and nothing shown gives back a hidden count.
  * - updateChecks: one total a day for the `days` days ending `today` (UTC, today included: ≈ installs running that
- *   day, all versions). The average a day is shown only when no day of the period is hidden, since average × days
+ *   day, from the app version that sends the ping on), and yesterday's split by OS. The average a day is shown only when no day of the period is hidden, since average × days
  *   minus the shown days would give the hidden day back.
  * - weekly: the last finished ISO week (Monday–Sunday) of weekly reports; weeks: the finished weeks of the period,
  *   newest first. The week still running is never shown, so no week can be watched filling up report by report.
@@ -138,13 +149,18 @@ export function summarize(rows, today, days) {
   const anyHidden = series.some(p => p.n === HIDDEN);
   const dayAverage = anyHidden ? null : Math.round([...perDay.values()].reduce((s, n) => s + n, 0) / days);
 
+  // Mac and Windows for yesterday, the last full day: a split of one field, masked like the others
+  const yesterday = addDays(today, -1);
+  const byOs = maskGroup(Object.fromEntries(OSES.map(os => [os, rows
+    .filter(r => r.metric === METRICS.updateChecks && r.day === yesterday && r.value === os).reduce((s, r) => s + Number(r.n), 0)])));
+
   const thisWeek = isoWeek(today);
   const weeks = [];
   for (let i = 1; i <= weeksFor(days); i++) weeks.push(week(rows, addDays(thisWeek, -7 * i)));
 
   return {
     from, to: today, days,
-    updateChecks: { series, dayAverage },
+    updateChecks: { series, dayAverage, yesterday: { day: yesterday, ...byOs } },
     weekly: weeks[0],
     weeks: weeks.map(w => ({ from: w.from, to: w.to, active: w.active, reports: w.daysUsed.total })),
   };

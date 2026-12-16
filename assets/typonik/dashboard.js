@@ -1,6 +1,7 @@
 // The owner's dashboard (/dashboard). Reads the usage totals from /api/dashboard/data (signed in, already masked:
 // "<10" for anything from fewer than 10 installs) and per-file download counts from GitHub's public releases API.
-// No analytics, no cookies of its own, nothing stored in the browser.
+// No analytics and no cookies of its own. The one thing it stores in the browser is Umami's opt-out flag, and only
+// when you press "Don't count them" (see SELF below).
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -63,6 +64,8 @@
         u.updateChecks.dayAverage == null ? 'hidden: a day under 10 in the period' : `average, last ${u.days} days`),
       tile('Active installs', u.weekly.active, `week of ${short(u.weekly.from)}, 1+ days used`),
       tile('Weekly reports', u.weekly.daysUsed.total, `week of ${short(u.weekly.from)}`),
+      tile('Mac', u.updateChecks.yesterday.parts.mac, `update checks, ${short(u.updateChecks.yesterday.day)}`),
+      tile('Windows', u.updateChecks.yesterday.parts.windows, `update checks, ${short(u.updateChecks.yesterday.day)}`),
     );
     $('week-label').textContent = `${short(u.weekly.from)} – ${short(u.weekly.to)}`;
     bars($('checks-chart'), u.updateChecks.series);
@@ -108,28 +111,32 @@
   // Kept up to date: everything is read again once a day while the page is open, and whenever you come back to the
   // tab after a day away (browsers pause timers in background tabs). "Refresh" reads it all again now.
   const DAY_MS = 86_400_000;
-  let releasesLoaded = false, period = 30, loadedAt = 0;
+  let releasesLoaded = false, period = 30, loadedAt = 0, latest = 0;
   async function load(days, all = false) {
     period = days;
+    const ticket = ++latest;           // only the newest request may draw: a slower older one is dropped
     if (all) releasesLoaded = false;
     document.querySelectorAll('.dash-range button').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.days) === days)));
     try {
       const res = await fetch(`/api/dashboard/data?days=${days}`, { credentials: 'same-origin', cache: 'no-store' });
+      if (ticket !== latest) return;
       if (res.status === 401) { location.reload(); return; }
       const data = await res.json();
+      if (ticket !== latest) return;
       showUsage(data);
       if (!releasesLoaded) { releasesLoaded = true; loadDownloads(data.sample ? data.releases : null); }
       loadedAt = Date.now();
       $('updated').textContent = `Updated ${new Date(loadedAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`;
     } catch {
+      if (ticket !== latest) return;
       $('usage-tiles').replaceChildren(el('p', 'Could not load the usage totals.', 'dash-note'));
     }
   }
 
   document.querySelectorAll('.dash-range button').forEach(b => b.addEventListener('click', () => load(Number(b.dataset.days))));
   // Your own visits: Umami's documented opt-out (docs.umami.is/docs/exclude-my-own-visits) is a flag in this
-  // browser's storage for the site. The dashboard lives on the same site (typonik.io), so it can set it for you.
-  // This is the only thing the dashboard stores in the browser, and it switches counting off, never on.
+  // browser's storage for the site; the site's Vercel Analytics snippet drops events when it is set too (beforeSend).
+  // The dashboard lives on the same site (typonik.io), so it can set it for you.
   const SELF = 'umami.disabled';
   function showSelf() {
     let off = false, ok = true;

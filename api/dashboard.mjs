@@ -65,10 +65,10 @@ ${sample ? '<span class="dash-sample">Sample data</span>' : ''}
 
 <section class="dash-card" aria-labelledby="h-usage">
 <h2 id="h-usage">App usage</h2>
-<p class="dash-note">Totals only, with no install ID. Any number from fewer than 10 installs shows as “&lt;10”. UTC days.</p>
+<p class="dash-note">Totals only, with no install ID. “&lt;10” means hidden: under 10 installs, or hidden so that a small number can’t be worked out from the others. UTC days.</p>
 <div class="dash-tiles" id="usage-tiles"></div>
 <div id="usage-body">
-<h3>Update checks a day <span class="dash-sub">≈ installs running that day, all versions</span></h3>
+<h3>Update checks a day <span class="dash-sub">≈ installs running that day (app versions that send the check)</span></h3>
 <div class="dash-bars" id="checks-chart" role="img" aria-label="Update checks a day"></div>
 <p class="dash-note dash-week-note">Weekly reports, last finished week (<span id="week-label"></span>, Monday–Sunday UTC). Each install sends one a week; the week still running is not shown.</p>
 <div class="dash-split">
@@ -96,7 +96,7 @@ ${sample ? '<span class="dash-sample">Sample data</span>' : ''}
 <li><code>browser-languages</code> by <code>langs</code></li>
 </ul>
 <p class="dash-note"><b>Your own visits:</b> <span id="self-state"></span> <button class="dash-link" type="button" id="self-toggle" hidden></button><br>
-Umami skips this browser on typonik.io once it is excluded (a flag Umami reads on this computer; set it once on each browser and computer you use). Vercel Analytics has no such switch.</p>
+Once excluded, Umami and Vercel Analytics both skip this browser on typonik.io (one flag kept in this browser; set it once on each browser and computer you use). Visits already counted stay.</p>
 <p class="dash-actions"><a class="dash-btn" href="https://cloud.umami.is/" rel="noreferrer" target="_blank">Open Umami</a>
 <a class="dash-link" href="https://vercel.com/dashboard" rel="noreferrer" target="_blank">Vercel → reverseai → Analytics</a></p>
 </section>

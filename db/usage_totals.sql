@@ -2,7 +2,7 @@
 -- One row = one date + one metric + one value of that metric, and how many reports or checks it got.
 -- update_checks rows are dated by UTC day; weekly-report rows by their ISO week's Monday (never the day they came).
 -- Fields are never crossed: a row never holds two fields of one report. No IP, user agent or time of day.
---   update_checks / ''                           GET /update.json from an installed app (middleware.js), estimate A
+--   update_checks / 'mac' 'windows'              POST /api/v1/check, the app's automatic daily update check, estimate A
 --   days_used     / '0'..'7'                     weekly report (POST /api/v1/weekly), estimate B
 --   install_age   / 'lt1w' '1to4w' '1to3m' 'gt3m' weekly report, estimate B
 -- Run once against the Neon database (DATABASE_URL), e.g. in Neon's SQL editor.

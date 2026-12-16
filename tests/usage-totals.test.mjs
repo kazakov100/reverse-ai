@@ -2,8 +2,9 @@
 // The no-ID usage totals: the weekly report endpoint, the update-check count, the "<10" rule and the dashboard sums.
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
 import * as weekly from '../api/v1/weekly.mjs';
-import middleware, { COUNT_TIMEOUT_MS, countCheck } from '../middleware.js';
+import * as checks from '../api/v1/check.mjs';
 import { setSql } from '../api/_db.mjs';
 import { clock } from '../api/_shared.mjs';
 import { AGES, addDays, addTotals, isoWeek, mask, maskGroup, oldestDay, parseWeekly, summarize } from '../api/_usage_totals.mjs';
@@ -12,7 +13,7 @@ const NOW = Date.parse('2026-12-17T21:43:10Z');    // UTC today is 2026-12-17; t
 let queries, fail;
 
 beforeEach(() => {
-  weekly.resetLimits();
+  weekly.resetLimits(); checks.resetLimits();
   clock.now = () => NOW;
   process.env.DATABASE_URL = 'postgres://fake';
   queries = []; fail = false;
@@ -88,34 +89,38 @@ test('rate limit: the 31st report in an hour from one address is 429', async () 
   assert.equal((await send({ v: 1, days_used: 1, age: 'gt3m' }, '5.6.7.8')).status, 201);
 });
 
-// ---- the update-check count (middleware.js) ----
+// ---- the update-check ping (estimate A) ----
 
-const check = (ua, method = 'GET') => new Request('https://reverseai.vercel.app/update.json', { method, headers: ua ? { 'user-agent': ua } : {} });
+const ping = (body, ip = '1.2.3.4') => checks.POST(new Request('https://typonik.io/api/v1/check', {
+  method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': ip, 'user-agent': 'Typonik' },
+  body: typeof body === 'string' ? body : JSON.stringify(body),
+}));
 
-test('an update check from the app adds +1 to today\'s update_checks total, date only', async () => {
-  for (const ua of ['Typonik', '', 'Harfio', 'Typeslip', 'reverse.ai']) await countCheck(check(ua));
-  assert.equal(queries.length, 5);           // Mac names since 0.1.2; the Windows app sends no user agent
-  assert.deepEqual(queries[0].values, ['{"2026-12-17"}', '{"update_checks"}', '{""}', '{"1"}']);
+test('an update-check ping adds +1 to today\'s total for its OS, date only, and keeps nothing else', async () => {
+  assert.equal((await ping({ v: 1, os: 'mac' })).status, 201);
+  assert.equal((await ping({ v: 1, os: 'windows' })).status, 201);
+  assert.equal(queries.length, 2);
+  assert.deepEqual(queries[0].values, ['{"2026-12-17"}', '{"update_checks"}', '{"mac"}', '{"1"}']);
+  assert.deepEqual(queries[1].values[2], '{"windows"}');
+  const written = JSON.stringify(queries);
+  for (const leak of ['1.2.3.4', 'Typonik', '21:43']) assert.ok(!written.includes(leak), leak);
 });
 
-test('browsers, curl, crawlers and non-GET requests are not counted', async () => {
-  for (const ua of ['Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15', 'curl/8.7.1', 'Googlebot/2.1',
-    'python-requests/2.32', 'Typonik/2.0', 'Harfio CFNetwork']) await countCheck(check(ua));
-  await countCheck(check('Typonik', 'HEAD'));
+test('a ping with anything else is 400 and writes nothing; over 128 bytes 413; database errors 500 / 503', async () => {
+  for (const b of ['x', '[]', 'null', {}, { v: 1 }, { v: 2, os: 'mac' }, { v: 1, os: 'linux' }, { v: 1, os: 'mac', id: 'a' },
+    { v: 1, os: 'mac', app: '0.1.15' }]) assert.equal((await ping(b)).status, 400, JSON.stringify(b));
   assert.equal(queries.length, 0);
+  assert.equal((await ping(`{"v":1,"os":"mac"${' '.repeat(200)}}`)).status, 413);
+  fail = true;
+  assert.equal((await ping({ v: 1, os: 'mac' })).status, 500);
+  fail = false; delete process.env.DATABASE_URL; setSql(null);
+  assert.equal((await ping({ v: 1, os: 'mac' })).status, 503);
 });
 
-test('the middleware always lets update.json through, even with the database down or hanging', async () => {
-  fail = true;
-  const out = await middleware(check('Typonik'));
-  assert.equal(out.headers.get('x-middleware-next'), '1');
-  assert.equal(out.body, null);
-  fail = false;
-  setSql(() => new Promise(() => {}));        // a database that never answers: the count gives up after 1.5 s
-  const t0 = Date.now();
-  const slow = await middleware(check('Typonik'));
-  assert.equal(slow.headers.get('x-middleware-next'), '1');
-  assert.ok(Date.now() - t0 < COUNT_TIMEOUT_MS + 500);
+test('nothing sits in front of update.json any more: no middleware, no rewrite', () => {
+  assert.ok(!existsSync(new URL('../middleware.js', import.meta.url)));
+  const vercel = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
+  assert.ok(!JSON.stringify(vercel.rewrites || []).includes('update'));
 });
 
 // ---- the "<10" rule ----
@@ -130,12 +135,29 @@ test('maskGroup hides small parts, and one more when a single hidden part could 
   assert.deepEqual(maskGroup({ a: 40, b: 25, c: 12 }), { total: 77, parts: { a: 40, b: 25, c: 12 } });
   // only c is small: total − a − b would give it back, so the next smallest (b) is hidden too
   assert.deepEqual(maskGroup({ a: 40, b: 25, c: 3 }), { total: 68, parts: { a: 40, b: '<10', c: '<10' } });
-  // two small parts already hide each other
-  assert.deepEqual(maskGroup({ a: 40, b: 4, c: 3 }), { total: 47, parts: { a: 40, b: '<10', c: '<10' } });
+  // two small parts that add up to under 10 would be given back as a sum: hide more until the hidden sum is 10+
+  assert.deepEqual(maskGroup({ a: 40, b: 4, c: 3 }), { total: 47, parts: { a: '<10', b: '<10', c: '<10' } });
+  assert.deepEqual(maskGroup({ a: 40, b: 6, c: 7, d: 30 }), { total: 83, parts: { a: 40, b: '<10', c: '<10', d: 30 } });
   // a small total hides everything
   assert.deepEqual(maskGroup({ a: 6, b: 2 }), { total: '<10', parts: { a: '<10', b: '<10' } });
   // a zero part counts as small too
   assert.deepEqual(maskGroup({ a: 30, b: 0, c: 20 }), { total: 50, parts: { a: 30, b: '<10', c: '<10' } });
+  // the review's example: 1 and 0 hidden would add up to 1
+  assert.deepEqual(maskGroup({ a: 20, b: 1, c: 0, d: 30 }), { total: 51, parts: { a: '<10', b: '<10', c: '<10', d: 30 } });
+  assert.deepEqual(maskGroup({ a: 20, b: 0, c: 0, d: 30 }), { total: 50, parts: { a: '<10', b: '<10', c: '<10', d: 30 } });
+});
+
+test('maskGroup, any input: the hidden parts never add up to 1–9 or 0 next to a shown total', () => {
+  let seed = 7;
+  const rand = n => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
+  for (let i = 0; i < 5000; i++) {
+    const counts = Object.fromEntries(Array.from({ length: 1 + rand(8) }, (_, k) => [`k${k}`, rand(4) === 0 ? rand(60) : rand(12)]));
+    const g = maskGroup(counts);
+    const hiddenKeys = Object.keys(g.parts).filter(k => g.parts[k] === '<10');
+    const hiddenSum = hiddenKeys.reduce((s, k) => s + counts[k], 0);
+    for (const k of Object.keys(counts)) if (counts[k] < 10) assert.equal(g.parts[k], '<10');
+    if (g.total !== '<10' && hiddenKeys.length) assert.ok(hiddenSum >= 10, JSON.stringify(counts));
+  }
 });
 
 // ---- the dashboard sums ----
@@ -144,15 +166,17 @@ const row = (day, metric, value, n) => ({ day, metric, value, n });
 
 test('summarize: update checks per day, masked per day; the average only when no day is hidden', () => {
   const full = [];
-  for (let i = 0; i < 7; i++) full.push(row(addDays('2026-12-17', -i), 'update_checks', '', 20 + i));
-  full.push(row('2026-12-01', 'update_checks', '', 999));                  // outside 7 days
+  for (let i = 0; i < 7; i++) full.push(row(addDays('2026-12-17', -i), 'update_checks', 'mac', 12 + i), row(addDays('2026-12-17', -i), 'update_checks', 'windows', 8));
+  full.push(row('2026-12-01', 'update_checks', 'mac', 999));                  // outside 7 days
   const s = summarize(full, '2026-12-17', 7);
   assert.equal(s.from, '2026-12-11');
   assert.equal(s.updateChecks.series.length, 7);
   assert.deepEqual(s.updateChecks.series.slice(-2), [{ day: '2026-12-16', n: 21 }, { day: '2026-12-17', n: 20 }]);
   assert.equal(s.updateChecks.dayAverage, 23);                             // (20 + … + 26) / 7
   // one day under 10: it is hidden, and so is the average (average × 7 − the shown days would give it back)
-  const one = full.map(r => (r.day === '2026-12-15' ? { ...r, n: 4 } : r));
+  // yesterday by OS: Windows 8 is hidden, and Mac 13 too, or 21 − 13 would give 8 back
+  assert.deepEqual(s.updateChecks.yesterday, { day: '2026-12-16', total: 21, parts: { mac: '<10', windows: '<10' } });
+  const one = full.map(r => (r.day === '2026-12-15' ? { ...r, n: 2 } : r));
   const t = summarize(one, '2026-12-17', 7);
   assert.equal(t.updateChecks.series.find(p => p.day === '2026-12-15').n, '<10');
   assert.equal(t.updateChecks.dayAverage, null);
@@ -176,9 +200,11 @@ test('summarize: the weekly picture is the last finished ISO week, each field on
   assert.equal(s.weekly.daysUsed.total, 40);
   assert.equal(s.weekly.active, 28);                                       // 6 + 8 + 14
   assert.deepEqual(s.weekly.daysUsed.parts, { 0: 12, 1: '<10', 2: '<10', 3: '<10', 4: '<10', 5: '<10', 6: '<10', 7: 14 });
-  assert.deepEqual(s.weekly.ages.parts, { lt1w: '<10', '1to4w': 12, '1to3m': 25, gt3m: '<10' });
+  // lt1w 3 + gt3m 0 = 3 would be given back by 40 − 12 − 25, so 1to4w is hidden too
+  assert.deepEqual(s.weekly.ages.parts, { lt1w: '<10', '1to4w': '<10', '1to3m': 25, gt3m: '<10' });
   assert.equal(s.weeks.length, 5);
-  assert.deepEqual(s.weeks.slice(0, 2).map(w => [w.from, w.reports, w.active]), [['2026-12-07', 40, 28], ['2026-11-30', 50, 40]]);
+  // week of 30 Nov: days 2–7 are all 0, which 50 − 10 − 40 would show, so "0 days" is hidden, and with it active
+  assert.deepEqual(s.weeks.slice(0, 2).map(w => [w.from, w.reports, w.active]), [['2026-12-07', 40, 28], ['2026-11-30', 50, '<10']]);
   assert.ok(!JSON.stringify(s).includes('500'));
 });
 
@@ -192,6 +218,14 @@ test('summarize: active installs are hidden when the "0 days" part is, so total 
   // and when complementary hiding takes the "0 days" part as the next smallest, active goes too
   const t = summarize(weekRows('2026-12-07', { 0: 11, 1: 12, 2: 13, 3: 2, 4: 14, 5: 15, 6: 16, 7: 40 }, {}), '2026-12-17', 7);
   assert.deepEqual([t.weekly.daysUsed.parts['0'], t.weekly.daysUsed.parts['3'], t.weekly.active], ['<10', '<10', '<10']);
+});
+
+test('summarize: the review\'s example: "0 days" 45 and "3 days" 5 never give back active = 5; age 49 + 1 never gives 1', () => {
+  const s = summarize(weekRows('2026-12-07', { 0: 45, 3: 5 }, { gt3m: 49, lt1w: 1 }), '2026-12-17', 7);
+  assert.equal(s.weekly.daysUsed.total, 50);
+  assert.equal(s.weekly.active, '<10');
+  assert.ok(Object.values(s.weekly.daysUsed.parts).every(v => v === '<10'));
+  assert.ok(Object.values(s.weekly.ages.parts).every(v => v === '<10'));
 });
 
 test('summarize: no count under 10 ever leaves as a number, and no hidden count can be worked out from the shown ones', () => {

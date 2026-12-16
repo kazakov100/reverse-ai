@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="/assets/typonik/base.css">
 <link rel="stylesheet" href="/assets/typonik/style.css">
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-window.va('beforeSend', function (e) { var u = new URL(e.url); var os = /^\/get(\/he)?$/.test(u.pathname) && /^#(mac|win)$/.test(u.hash) ? u.hash : ''; return Object.assign({}, e, { url: u.origin + u.pathname + os }); });</script>
+window.va('beforeSend', function (e) { try { if (localStorage.getItem('umami.disabled') === '1') return null; } catch (x) {} var u = new URL(e.url); var os = /^\/get(\/he)?$/.test(u.pathname) && /^#(mac|win)$/.test(u.hash) ? u.hash : ''; return Object.assign({}, e, { url: u.origin + u.pathname + os }); });</script>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body class="get">

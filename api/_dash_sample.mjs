@@ -10,7 +10,8 @@ export function sampleRows(today, days) {
   for (let i = days - 1; i >= 0; i--) {
     const day = addDays(today, -i), t = days - i;                    // t grows towards today
     const wobble = (t * 37) % 7;
-    rows.push({ day, metric: METRICS.updateChecks, value: '', n: Math.round(4 + t * 0.9 + wobble) });
+    const checks = Math.round(4 + t * 0.9 + wobble);
+    rows.push({ day, metric: METRICS.updateChecks, value: 'mac', n: Math.round(checks * 0.55) }, { day, metric: METRICS.updateChecks, value: 'windows', n: checks - Math.round(checks * 0.55) });
     // weekly reports are filed under their ISO week's Monday: one batch a week, about one per running install
     if (day !== isoWeek(day)) continue;
     const reports = Math.round(4 + t * 0.9 + wobble);

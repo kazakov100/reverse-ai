@@ -1,19 +1,26 @@
 # Usage counts: what the app sends (contract for the app repo)
 
-_Engineering, 2026-12-17 (revised after review the same day). Server side: `api/v1/weekly.mjs`, `middleware.js`, `db/usage_totals.sql` on branch `dashboard`.
+_Engineering, 2026-12-17 (revised after review the same day). Server side: `api/v1/check.mjs`, `api/v1/weekly.mjs`, `db/usage_totals.sql` on branch `dashboard`.
 Rules: Legal's FINAL sign-off `legal/sign-offs/2026-12-17-usage-counts-on-by-default.md` (no-ID totals, on by default,
 first-run notice, one-click off switch, `DisableUsageCounts`). Metrics: `product/prds/usage-dashboard-metrics.md` (A and B)._
 
-## A. Daily update check: no app change
-The existing once-a-day `GET https://reverseai.vercel.app/update.json` is counted by the server as one check for that
-UTC day. Nothing is added to the request. The server keeps only the day's number (no IP, user agent or time).
-- Only the apps' own User-Agents count: exactly `Typonik`, `Harfio`, `Typeslip` or `reverse.ai` (the Mac app since
-  0.1.2), or none at all (the Windows app sends no User-Agent on this request). Browsers, curl and crawlers send
-  something else and are not counted. An empty User-Agent can also come from a script; that noise is accepted.
-- **Ask for the next app release (Windows):** send `User-Agent: Typonik` on the update check too, as the other Windows
-  requests already do. The server will keep counting the empty one for older versions.
-- The update check has its own switch and IT key already; turning off usage counts does not stop update checks. This
-  number therefore also includes installs with usage counts off. That is what A is meant to measure.
+## A. Daily update check: a small ping, new
+`update.json` stays a plain static file with nothing in front of it, so update checks never depend on our code or
+database. Instead, with its **automatic** once-a-day update check, the app also sends:
+```
+POST https://reverseai.vercel.app/api/v1/check
+Content-Type: application/json
+User-Agent: Typonik            (no cookies, ephemeral session, as for update.json)
+
+{"v":1,"os":"mac"}             ("mac" or "windows"; nothing else, at most 128 bytes)
+```
+- Send it only with the automatic daily check, **never with "Check for updates now"**, so one install counts at most
+  once a day. (Pressing that menu item would otherwise add a second check that day.)
+- Send it only when usage counts are on and the first-run notice has been shown; not with `DisableUsageCounts`.
+  So A counts installs with usage counts on, from the first version that sends it (older versions are not counted).
+- Fire and forget: whatever the answer (201, 4xx, 5xx, no network), don't retry. A missed day is one fewer in a total.
+- The server adds +1 to that UTC day's total for that OS (two one-field rows a day at most: mac, windows), and keeps
+  nothing else.
 
 ## B. Weekly report: new
 **Request**
@@ -46,7 +53,7 @@ Days older than 7 are dropped. No text, app names or websites.
 **Answers**
 | status | meaning | app does |
 |---|---|---|
-| 201 | added to the day's totals | set `lastWeeklySent` = now |
+| 201 | added to the week's totals | set `lastWeeklySent` = now |
 | 400, 413 | the body is wrong | drop this report, set `lastWeeklySent` = now (don't loop) |
 | 429, 5xx, network error | try later | retry at the next hourly tick, at most 3 times in that week, then skip the week |
 
@@ -66,6 +73,15 @@ The dashboard:
 
 ## Privacy notes
 - **No ID, no IP, no time of day, no user agent** is written to our database, and nothing is logged by our code.
+- **Neon's restore history** (point-in-time restore) keeps every change to the database, with its time, for the
+  project's history window, so for that window "+1 at 14:03" can be read back from it, though not who sent it.
+  Neon's defaults ([plans](https://neon.com/docs/introduction/plans),
+  [history window](https://neon.com/docs/postgres/backup-restore/history-window)): Free plan 6 hours (the maximum
+  too), paid plans 1 day (Launch up to 7 days, Scale up to 30). It can be shortened in the Neon Console: the project →
+  Settings → Postgres → History window; 0 turns restore off entirely. For a Neon database made through Vercel,
+  the plan is changed in Vercel → Storage, and the window in the Neon Console. Recommendation: set it to the
+  shortest the owner is comfortable with (for example 1 hour), and say in the privacy text that database backups
+  keep changes for at most that long. Legal decides the wording.
 - **Vercel's own request logs** (the platform, not our code) record each request with its IP address and time,
   including these two. They are kept for a short time under Vercel's log retention for our plan, and we don't copy,
   export or drain them anywhere. The privacy text should say "our server doesn't keep your IP address" only in that
