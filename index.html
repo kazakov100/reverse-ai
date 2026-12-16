@@ -26,6 +26,7 @@
 window.va('beforeSend', function (e) { try { if (localStorage.getItem('umami.disabled') === '1') return null; } catch (x) {} var u = new URL(e.url); var os = /^\/get(\/he)?$/.test(u.pathname) && /^#(mac|win)$/.test(u.hash) ? u.hash : ''; return Object.assign({}, e, { url: u.origin + u.pathname + os }); });</script>
 <script defer src="/_vercel/insights/script.js"></script>
 <script defer src="/assets/typonik/count.js"></script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="88516f1b-717d-4761-8946-27ea94dec8c3" data-exclude-search="true" data-exclude-hash="true" data-do-not-track="true"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>

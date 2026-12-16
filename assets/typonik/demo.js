@@ -48,6 +48,8 @@
 
   // the visitor's pair: first supported language in the browser's list (Hebrew page: Hebrew)
   var langs = (navigator.languages || [navigator.language || 'en']).map(function (l) { return l.slice(0, 2).toLowerCase(); });
+  // Umami: once per page view, the browser's first languages (2-letter codes only, at most 3), e.g. "he,en". Nothing else.
+  window.addEventListener('load', function () { var u = langs.filter(function (l, i) { return /^[a-z]{2}$/.test(l) && langs.indexOf(l) === i; }).slice(0, 3).join(','); if (window.umami && u) window.umami.track('browser-languages', { langs: u }); });
   var q = new URLSearchParams(location.search).get('pair'); // ?pair=ru to preview another visitor
   // the browser can't list installed keyboards, so its language list stands in for them
   // Hebrew shows only to visitors who have Hebrew (for example Arabic speakers in Israel). Without Hebrew, only the
