@@ -1,10 +1,36 @@
 // The website's own counter (api/v1/hit.mjs): sends a page view, a Download click and a download start to our own
-// server, as day totals. No cookie, no ID, nothing stored in the browser, nothing sent anywhere else. Off in this
+// server, as day totals. No cookie, no ID, nothing stored in a visitor's browser, nothing sent anywhere else. Off in this
 // browser when the owner's flag "umami.disabled" is set (the dashboard's "Don't count them"), with Do Not Track on,
 // and for automated browsers.
 (function () {
   'use strict';
-  try { if (localStorage.getItem('umami.disabled') === '1') return; } catch (e) { /* storage blocked: count */ }
+  // The owner's browser (flag set): nothing is sent. The only thing kept is how many installers this browser itself
+  // started, as {mac, win} in this browser's own storage, so the dashboard can take the owner's downloads off GitHub's
+  // counts. It starts when /get opens an installer (the same rule as get/index.html) or on a "Download again" link.
+  try {
+    if (localStorage.getItem('umami.disabled') === '1') {
+      var OWN = 'typonik.own_downloads';
+      var mine = function (o) {
+        try {
+          var c = JSON.parse(localStorage.getItem(OWN) || '{}');
+          c[o] = (Number(c[o]) || 0) + 1;
+          localStorage.setItem(OWN, JSON.stringify({ mac: Number(c.mac) || 0, win: Number(c.win) || 0 }));
+        } catch (e) { /* not counted */ }
+      };
+      var ua0 = navigator.userAgent, phone0 = /iPhone|iPad|iPod|Android/.test(ua0) || (/Macintosh/.test(ua0) && navigator.maxTouchPoints > 1);
+      if (/^\/get(\/he)?\/?$/.test(location.pathname) && !phone0 && !new URLSearchParams(location.search).get('os')) {
+        var h0 = location.hash.slice(1);
+        var o0 = h0 === 'mac' || h0 === 'win' ? h0 : h0 === 'phone' ? '' : (/Windows/.test(ua0) ? 'win' : 'mac');
+        if (o0) mine(o0);
+      }
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('[data-umami-event="download-again"]');
+        var o = a && a.getAttribute('data-umami-event-os');
+        if (o === 'mac' || o === 'win') mine(o);
+      }, true);
+      return;
+    }
+  } catch (e) { /* storage blocked: count */ }
   if (navigator.doNotTrack === '1' || navigator.webdriver) return;
   var send = function (body) {
     try {

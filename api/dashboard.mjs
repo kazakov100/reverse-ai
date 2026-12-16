@@ -113,7 +113,7 @@ ${sample ? '<span class="dash-sample">Sample data</span>' : ''}
 <li><b>Visits</b> = arriving on typonik.io from another site or a typed address, our own count with no cookies. <b>Download clicks</b> = presses on a Download button.</li>
 <li><b>Countries</b> come per finished calendar month, not for the period picked, so no small number shows up by comparing periods. Countries under 10 go into Other.</li>
 <li><b>Update checks</b> ≈ installs running that day (the app’s automatic daily check). <b>Active installs</b> = weekly reports with 1+ days used. No install ID, totals only.</li>
-<li><b>Downloads</b> are GitHub’s per-file counts; the updater never downloads them itself, so these are people.</li>
+<li><b>Downloads</b> are GitHub’s per-file counts; the updater never downloads them itself, so these are people. “New” leaves out the 128 from before 17 Dec (yours and testing) and the installers this browser started while it isn’t counted.</li>
 <li><b>This browser</b>: once not counted, our counts, Umami and Vercel Analytics all skip it on typonik.io (a flag in this browser; set it on each browser you use).</li>
 </ul>
 <p class="dash-links"><a href="https://cloud.umami.is/" rel="noreferrer" target="_blank">Umami</a> · <a href="https://vercel.com/dashboard" rel="noreferrer" target="_blank">Vercel Analytics</a></p>

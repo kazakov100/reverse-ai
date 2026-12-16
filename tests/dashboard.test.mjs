@@ -144,7 +144,8 @@ test('the dashboard adds no tracking to itself, and robots.txt and vercel.json k
   assert.doesNotMatch(js, /sessionStorage|document\.cookie|insights|umami\.js|cloud\.umami/);
   // the only thing it stores is Umami's own opt-out flag for this browser
   assert.deepEqual([...new Set(js.match(/localStorage\.\w+\(\w+/g))].sort(),
-    ['localStorage.getItem(SELF', 'localStorage.removeItem(SELF', 'localStorage.setItem(SELF']);
+    ['localStorage.getItem(OWN', 'localStorage.getItem(SELF', 'localStorage.removeItem(SELF', 'localStorage.setItem(SELF']);
+  assert.match(js, /const OWN = 'typonik\.own_downloads';/);
   assert.match(js, /const SELF = 'umami\.disabled';/);
   assert.match(readFileSync(new URL('../robots.txt', import.meta.url), 'utf8'), /^Disallow: \/dashboard$/m);
   const vercel = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));

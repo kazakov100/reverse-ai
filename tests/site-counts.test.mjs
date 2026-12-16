@@ -1,3 +1,4 @@
+import vm from 'node:vm';
 // node --test tests/*.test.mjs   The website's own counts: POST /api/v1/hit, the off switch, and the dashboard sums.
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
@@ -184,12 +185,56 @@ test('db/usage_totals.sql can be run again on an existing table: the metric list
   assert.match(readFileSync(new URL('../.vercelignore', import.meta.url), 'utf8'), /^docs\/$/m);
 });
 
+// count.js in a pretend browser: what it sends and what it stores
+function runCount({ flag, path = '/', hash = '', search = '', ua = 'Mozilla/5.0 (Macintosh)', stored = {} }) {
+  const store = { ...stored }, sent = [], listeners = [];
+  if (flag) store['umami.disabled'] = '1';
+  const ctx = {
+    localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } },
+    navigator: { userAgent: ua, maxTouchPoints: 0, doNotTrack: null, webdriver: false, sendBeacon: (u, b) => { sent.push(u); return true; } },
+    location: { pathname: path, hash, search, host: 'typonik.io' },
+    document: { referrer: '', addEventListener: (t, f) => listeners.push(f) },
+    Blob: class { constructor(parts) { this.parts = parts; } }, URL, URLSearchParams, JSON,
+  };
+  vm.runInNewContext(readFileSync(new URL('../assets/typonik/count.js', import.meta.url), 'utf8'), ctx);
+  const click = attrs => listeners.forEach(f => f({ target: { closest: sel => {
+    const m = sel.match(/^\[data-umami-event(?:="([^"]+)")?\]$/);
+    return m && (!m[1] || m[1] === attrs['data-umami-event']) ? { getAttribute: k => attrs[k] ?? null } : null;
+  } } }));
+  return { store, sent, click };
+}
+
+test('count.js, owner browser: sends nothing, and tallies only the installers it starts, in its own storage', () => {
+  let b = runCount({ flag: true, path: '/get', hash: '#win' });
+  assert.deepEqual(b.sent, []);
+  assert.deepEqual(JSON.parse(b.store['typonik.own_downloads']), { mac: 0, win: 1 });
+  b = runCount({ flag: true, path: '/get/he', stored: { 'typonik.own_downloads': '{"mac":2,"win":1}' } });   // Mac browser, no hash
+  assert.deepEqual(JSON.parse(b.store['typonik.own_downloads']), { mac: 3, win: 1 });
+  b.click({ 'data-umami-event': 'download-again', 'data-umami-event-os': 'win' });
+  assert.deepEqual(JSON.parse(b.store['typonik.own_downloads']), { mac: 3, win: 2 });
+  for (const opts of [{ path: '/get', search: '?os=mac' }, { path: '/get', hash: '#phone' }, { path: '/' }, { path: '/get', ua: 'Mozilla/5.0 (iPhone)' }]) {
+    assert.equal(runCount({ flag: true, ...opts }).store['typonik.own_downloads'], undefined, JSON.stringify(opts));
+  }
+  b = runCount({ flag: true, path: '/' });
+  b.click({ 'data-umami-event': 'download', 'data-umami-event-place': 'hero', 'data-umami-event-os': 'mac' });   // only opens /get
+  assert.equal(b.store['typonik.own_downloads'], undefined);
+  assert.deepEqual(b.sent, []);
+});
+
+test('count.js, a visitor: sends to /api/v1/hit and stores nothing', () => {
+  const b = runCount({ path: '/get', hash: '#mac' });
+  b.click({ 'data-umami-event': 'download-again', 'data-umami-event-os': 'mac' });
+  assert.deepEqual(b.sent, ['/api/v1/hit', '/api/v1/hit', '/api/v1/hit']);
+  assert.deepEqual(Object.keys(b.store), []);
+});
+
 test('the counter script: off with the owner flag, Do Not Track or automation; sends only to our own server', () => {
   const js = readFileSync(new URL('../assets/typonik/count.js', import.meta.url), 'utf8');
-  assert.match(js, /localStorage\.getItem\('umami\.disabled'\) === '1'\) return/);
+  assert.match(js, /localStorage\.getItem\('umami\.disabled'\) === '1'\) \{/);
   assert.match(js, /navigator\.doNotTrack === '1' \|\| navigator\.webdriver\) return/);
   assert.deepEqual([...new Set(js.match(/'\/api\/[^']+'|https?:\/\/[^'"\s)]+/g))], ["'/api/v1/hit'"]);
-  assert.doesNotMatch(js, /document\.cookie|setItem|sessionStorage/);
+  assert.doesNotMatch(js, /document\.cookie|sessionStorage/);
+  assert.deepEqual(js.match(/setItem\(\w+/g), ['setItem(OWN']);              // only the owner's own-download tally
   assert.match(js, /\.catch\(function \(\) \{\}\)/);
   for (const page of ['index.html', 'index.he.html', 'it.html', 'privacy.html', 'terms.html', 'get/index.html', 'get/he.html']) {
     assert.match(readFileSync(new URL(`../${page}`, import.meta.url), 'utf8'), /<script defer src="\/assets\/typonik\/count\.js"><\/script>/, page);

@@ -9,6 +9,9 @@
   const AGE_LABELS = { lt1w: 'Under 1 week', '1to4w': '1–4 weeks', '1to3m': '1–3 months', gt3m: 'Over 3 months' };
   const RELEASES = 'https://api.github.com/repos/kazakov100/reverse-ai/releases?per_page=100';
   // the release files people download; the names changed from reverse.ai-* to Typonik-* in 0.1.14
+  // GitHub's totals when Assaf set the baseline (17 Dec 2026, 23:09 UTC 16 Dec): all his own and test downloads
+  const BASELINE = { day: '2026-12-17', dmg: 51, pkg: 17, win: 60 };
+  const OWN = 'typonik.own_downloads';
   const KINDS = [
     { key: 'dmg', label: 'Mac .dmg', test: n => /-mac\.dmg$/i.test(n) },
     { key: 'pkg', label: 'Mac .pkg', test: n => /-mac\.pkg$/i.test(n) },
@@ -58,7 +61,7 @@
     const box = el('div', null, 'dash-split');
     if (title) box.append(el('span', title, 'dash-split-title'));
     const shown = isNum(mac) && isNum(win), sum = shown ? mac + win : 0;
-    const bar = el('div', null, shown && sum ? 'dash-split-bar' : 'dash-split-bar is-hidden');
+    const bar = el('div', null, shown ? 'dash-split-bar' : 'dash-split-bar is-hidden');   // 0 + 0 is an empty bar, not hatched
     if (shown && sum) { const m = el('i'), w = el('i'); m.style.width = `${(mac / sum) * 100}%`; w.style.width = `${(win / sum) * 100}%`; bar.append(m, w); }
     const legend = el('div', null, 'dash-split-legend'), side = (name, v) => {
       const s = el('span'); s.append(el('i', null, 'dot'), `${name} `, el('b', fmt(v)));
@@ -160,9 +163,16 @@
     });
     const sum = key => rows.reduce((s, r) => s + r.per[key], 0);
     const mac = sum('dmg') + sum('pkg'), win = sum('win');
+    // New since the baseline (Assaf, 17 Dec: everything until then was him and testing), less the installers this
+    // browser started itself (count.js keeps that number only in the owner's browser)
+    let own = { mac: 0, win: 0 };
+    try { const o = JSON.parse(localStorage.getItem(OWN) || '{}'); own = { mac: Number(o.mac) || 0, win: Number(o.win) || 0 }; } catch { /* none */ }
+    const newMac = Math.max(0, mac - BASELINE.dmg - BASELINE.pkg - own.mac), newWin = Math.max(0, win - BASELINE.win - own.win);
     const box = $('dl-split');
     box.replaceChildren();
-    split(box, `${fmt(mac + win)} downloads in all`, mac, win);
+    const mineNote = own.mac + own.win ? `, less ${fmt(own.mac + own.win)} of yours from this browser` : '';
+    split(box, `${fmt(newMac + newWin)} new since ${short(BASELINE.day)}${mineNote}`, newMac, newWin);
+    box.append(el('p', `${fmt(mac + win)} in all, including ${fmt(BASELINE.dmg + BASELINE.pkg + BASELINE.win)} before ${short(BASELINE.day)} (yours and testing).`, 'dash-meta'));
     const line = r => [`${r.tag} · ${r.date ? short(r.date) : ''}`, ...KINDS.map(k => r.per[k.key]), KINDS.reduce((s, k) => s + r.per[k.key], 0)];
     table($('downloads'), ['Release', ...KINDS.map(k => k.label), 'Total'], [
       ...rows.map(r => ({ cells: line(r) })),
