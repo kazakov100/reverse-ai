@@ -16,12 +16,17 @@
   ];
 
   const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
-  const tile = (label, value, sub) => {
-    const t = el('div', null, 'dash-tile');
-    t.append(el('span', label, 'dash-tile-label'), el('strong', fmt(value)));
-    if (sub) t.append(el('span', sub, 'dash-sub'));
+  const isNum = v => typeof v === 'number';
+  const short = day => new Date(`${day}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const span = (from, to) => (from === to ? short(from) : `${short(from)} – ${short(to)}`);
+  const NO_DATA = 'No data yet: counts appear after the first full day (UTC).';
+
+  const kpi = (label, value, meta) => {
+    const t = el('div', null, 'dash-kpi');
+    t.append(el('span', label, 'dash-kpi-label'), el('strong', fmt(value), isNum(value) ? null : 'is-hidden'), el('span', meta, 'dash-meta'));
     return t;
   };
+  const mini = (label, value) => { const t = el('div', null, 'dash-mini'); t.append(el('span', label), el('strong', fmt(value), isNum(value) ? null : 'is-hidden')); return t; };
   const table = (node, header, rows) => {
     node.replaceChildren();
     const thead = el('thead'), tr = el('tr');
@@ -30,84 +35,124 @@
     const tbody = el('tbody');
     rows.forEach(r => {
       const row = el('tr', null, r.cls);
-      r.cells.forEach((c, i) => row.append(el(i ? 'td' : 'th', fmt(c), i ? 'num' : null)));
+      r.cells.forEach((c, i) => row.append(el(i ? 'td' : 'th', fmt(c), i ? (isNum(c) || c === '–' ? 'num' : 'num is-hidden') : null)));
       tbody.append(row);
     });
     node.append(thead, tbody);
   };
-  const short = day => new Date(`${day}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  // a ranked list: label, number, and a thin bar against the biggest; "<10" gets a light hatched bar
+  function list(node, entries, labels = {}) {
+    node.replaceChildren();
+    if (!entries.length) { node.append(el('p', 'None yet.', 'dash-meta')); return; }
+    const max = Math.max(1, ...entries.map(([, v]) => (isNum(v) ? v : 0)));
+    entries.forEach(([k, v]) => {
+      const row = el('div', null, 'dash-row'), track = el('div', null, 'dash-track'), fill = el('i', null, isNum(v) ? null : 'is-hidden');
+      if (isNum(v)) fill.style.setProperty('--w', `${Math.max(1, (v / max) * 100)}%`);
+      track.append(fill);
+      row.append(el('b', labels[k] || k), el('span', fmt(v), isNum(v) ? null : 'is-hidden'), track);
+      node.append(row);
+    });
+  }
+  // Mac | Windows as one bar; if either side is hidden, the bar is hatched and only the labels show
+  function split(node, title, mac, win) {
+    const box = el('div', null, 'dash-split');
+    if (title) box.append(el('span', title, 'dash-split-title'));
+    const shown = isNum(mac) && isNum(win), sum = shown ? mac + win : 0;
+    const bar = el('div', null, shown && sum ? 'dash-split-bar' : 'dash-split-bar is-hidden');
+    if (shown && sum) { const m = el('i'), w = el('i'); m.style.width = `${(mac / sum) * 100}%`; w.style.width = `${(win / sum) * 100}%`; bar.append(m, w); }
+    const legend = el('div', null, 'dash-split-legend'), side = (name, v) => {
+      const s = el('span'); s.append(el('i', null, 'dot'), `${name} `, el('b', fmt(v)));
+      if (shown && sum) s.append(` · ${Math.round((v / sum) * 100)}%`);
+      return s;
+    };
+    legend.append(side('Mac', mac), side('Windows', win));
+    box.append(bar, legend);
+    node.append(box);
+  }
 
+  // daily bars: max labelled at the top of the y-axis; a hidden day is drawn up to the 10 line, light and hatched
   function bars(node, series) {
     node.replaceChildren();
-    const max = Math.max(10, ...series.map(p => (typeof p.n === 'number' ? p.n : 0)));
+    const max = Math.max(10, ...series.map(p => (isNum(p.n) ? p.n : 0)));
+    const nice = max <= 10 ? 10 : Math.ceil(max / 10 ** Math.floor(Math.log10(max))) * 10 ** Math.floor(Math.log10(max));
+    const y = el('div', null, 'dash-y'), plot = el('div', null, 'dash-plot'), x = el('div', null, 'dash-x');
+    y.append(el('span', fmt(nice)), el('span', fmt(nice / 2)), el('span', '0'));
     series.forEach(p => {
-      const hidden = typeof p.n !== 'number';
-      const b = el('span', null, hidden ? 'dash-bar is-hidden' : 'dash-bar');
-      b.style.setProperty('--h', `${hidden ? 100 : Math.max(2, (p.n / max) * 100)}%`);
+      const b = el('span', null, isNum(p.n) ? 'dash-bar' : 'dash-bar is-hidden');
+      b.style.setProperty('--h', `${isNum(p.n) ? (p.n ? Math.max(1.5, (p.n / nice) * 100) : 0) : Math.max(8, (10 / nice) * 100)}%`);
       b.title = `${short(p.day)}: ${fmt(p.n)}`;
-      node.append(b);
+      plot.append(b);
     });
-    const axis = el('div', null, 'dash-axis');
-    axis.append(el('span', short(series[0].day)), el('span', `max ${fmt(max)}`), el('span', short(series[series.length - 1].day)));
-    node.append(axis);
+    x.append(el('span', short(series[0].day)), el('span', short(series[series.length - 1].day)));
+    node.append(y, plot, x);
+  }
+  const empty = (id, text) => { const e = $(id); e.textContent = text || ''; e.hidden = !text; };
+
+  // the KPI row: one number each from the site, the downloads clicks, the weekly reports and the update checks
+  function showKpis(data) {
+    const s = data.site, u = data.usage, k = $('kpis');
+    const clicks = s ? Object.values(s.clicks.places).reduce((a, b) => a + b, 0) : null;
+    const last = u ? u.updateChecks.series[u.updateChecks.series.length - 1] : null;
+    k.replaceChildren(
+      kpi('Website visits', s ? s.visits : '—', s ? span(s.series[0].day, s.series[s.series.length - 1].day) : 'not available'),
+      kpi('Download clicks', s ? clicks : '—', s ? span(s.series[0].day, s.series[s.series.length - 1].day) : 'not available'),
+      kpi('Active installs', u ? u.weekly.active : '—', u ? `week ${span(u.weekly.from, u.weekly.to)}` : 'not available'),
+      kpi('Update checks', last ? last.n : '—', last ? `${short(last.day)}, last full day` : 'not available'),
+    );
   }
 
   function showUsage(data) {
-    const tiles = $('usage-tiles');
-    tiles.replaceChildren();
-    $('usage-body').hidden = !data.usage;
-    if (!data.usage) { tiles.append(el('p', data.error || 'No usage totals yet.', 'dash-note')); return; }
-    const u = data.usage, last = u.updateChecks.series[u.updateChecks.series.length - 1];
-    tiles.append(
-      tile('Update checks', last.n, `${short(last.day)}, the last full day`),
-      tile('Update checks a day', u.updateChecks.dayAverage ?? '—',
-        u.updateChecks.dayAverage == null ? 'hidden: a day under 10 in the period' : `average, last ${u.days} days`),
-      tile('Active installs', u.weekly.active, `week of ${short(u.weekly.from)}, 1+ days used`),
-      tile('Weekly reports', u.weekly.daysUsed.total, `week of ${short(u.weekly.from)}`),
-      tile('Mac', u.updateChecks.yesterday.parts.mac, `update checks, ${short(u.updateChecks.yesterday.day)}`),
-      tile('Windows', u.updateChecks.yesterday.parts.windows, `update checks, ${short(u.updateChecks.yesterday.day)}`),
-    );
-    $('week-label').textContent = `${short(u.weekly.from)} – ${short(u.weekly.to)}`;
-    bars($('checks-chart'), u.updateChecks.series);
-    table($('days-used'), ['Days used', 'Installs'],
-      Object.entries(u.weekly.daysUsed.parts).map(([k, n]) => ({ cells: [`${k} of 7`, n] })));
-    table($('ages'), ['Installed', 'Installs'],
-      Object.entries(u.weekly.ages.parts).map(([k, n]) => ({ cells: [AGE_LABELS[k] || k, n] })));
-    table($('weeks'), ['Week (Mon–Sun)', 'Weekly reports', 'Active installs'],
-      u.weeks.map(w => ({ cells: [`${short(w.from)} – ${short(w.to)}`, w.reports, w.active] })));
+    const u = data.usage;
+    // the empty state only when there is nothing at all: no day, no week (the last one or an older one) with a number
+    const nothing = u && u.updateChecks.series.every(p => !isNum(p.n)) && !isNum(u.weekly.daysUsed.total)
+      && u.weeks.every(w => !isNum(w.reports));
+    empty('usage-off', !u ? (data.error || 'Could not load the app numbers.') : nothing ? `${NO_DATA} Anything under 10 stays hidden.` : '');
+    $('usage-body').hidden = !u || nothing;
+    if (!u || nothing) { $('usage-range').textContent = ''; return; }
+    const c = u.updateChecks, ser = c.series;
+    $('usage-range').textContent = span(ser[0].day, ser[ser.length - 1].day);
+    $('checks-avg').textContent = c.dayAverage == null ? '' : `${fmt(c.dayAverage)} a day on average`;
+    bars($('checks-chart'), ser);
+    $('os-day').textContent = short(c.yesterday.day);
+    $('os-split').replaceChildren();
+    split($('os-split'), null, c.yesterday.parts.mac, c.yesterday.parts.windows);
+    $('week-label').textContent = span(u.weekly.from, u.weekly.to);
+    $('week-tiles').replaceChildren(mini('Reports', u.weekly.daysUsed.total), mini('Active installs', u.weekly.active));
+    list($('days-used'), Object.entries(u.weekly.daysUsed.parts).map(([k, n]) => [`${k} day${k === '1' ? '' : 's'}`, n]));
+    list($('ages'), Object.entries(u.weekly.ages.parts), AGE_LABELS);
+    table($('weeks'), ['Week (Mon–Sun)', 'Reports', 'Active'], u.weeks.map(w => ({ cells: [span(w.from, w.to), w.reports, w.active] })));
   }
 
   const PAGE_LABELS = { home: 'Home', home_he: 'Home (Hebrew)', get: 'Download page', get_he: 'Download page (Hebrew)',
-    privacy: 'Privacy', terms: 'Terms', it: 'IT teams', manage: 'Manage', thanks: 'Thanks', other: 'Other' };
+    privacy: 'Privacy', terms: 'Terms', it: 'IT teams', other: 'Other' };
   const PLACE_LABELS = { top: 'Top bar', hero: 'Hero', hero_other: 'Hero, other system', bottom: 'Bottom' };
   let countryName = c => c.toUpperCase();
   try { const dn = new Intl.DisplayNames(['en'], { type: 'region' }); countryName = c => (c === 'xx' ? 'Unknown' : dn.of(c.toUpperCase()) || c); } catch { /* codes */ }
+  const ranked = o => Object.entries(o).sort((a, b) => (isNum(b[1]) ? b[1] : 0) - (isNum(a[1]) ? a[1] : 0));
 
   function showSite(data) {
-    const s = data.site, off = !s || (s.visits === 0 && s.views === 0);
-    $('site-off').textContent = !s ? (data.error || '') : off ? 'No website counts yet. They start once SITE_COUNTS=on is set in Vercel (after the privacy page says so).' : '';
-    $('site-body').hidden = off;
-    if (off) return;
-    const c = s.clicks, n = o => Object.values(o).reduce((a, b) => a + b, 0);
-    $('site-tiles').replaceChildren(
-      tile('Visits', s.visits, `last ${s.series.length} days`), tile('Page views', s.views),
-      tile('Download clicks', n(c.places), 'all buttons'), tile('Downloads started', n(c.started), 'on /get, from a button'),
-    );
+    const s = data.site, none = s && s.visits === 0 && s.views === 0;
+    empty('site-off', !s ? (data.error || 'Could not load the website numbers.') : none ? NO_DATA : '');
+    $('site-body').hidden = !s || none;
+    $('site-range').textContent = s ? span(s.series[0].day, s.series[s.series.length - 1].day) : '';
+    if (!s || none) return;
+    const c = s.clicks;
     bars($('visits-chart'), s.series);
+    list($('pages'), ranked(s.pages), PAGE_LABELS);
+    list($('places'), ranked(c.places), PLACE_LABELS);
+    const os = $('site-os');
+    os.replaceChildren();
+    split(os, 'Download clicks that name a system', c.os.mac || 0, c.os.win || 0);
+    split(os, 'Downloads started on /get', c.started.mac || 0, c.started.win || 0);
+    if ((c.again.mac || 0) + (c.again.win || 0)) split(os, '“Download again” links', c.again.mac || 0, c.again.win || 0);
     const month = t => new Date(`${t.from}T00:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-    table($('countries'), ['Country', ...s.countries.map(month)], (() => {
-      const keys = [...new Set(s.countries.flatMap(t => Object.keys(t.parts)))].sort((a, b) => (a === 'other') - (b === 'other'));
-      return keys.map(k => ({ cells: [k === 'other' ? 'Other' : countryName(k), ...s.countries.map(t => t.parts[k] ?? '–')] }));
-    })());
-    table($('pages'), ['Page', 'Views'], Object.entries(s.pages).map(([k, v]) => ({ cells: [PAGE_LABELS[k] || k, v] })));
-    table($('places'), ['Button', 'Clicks'], Object.entries(c.places).map(([k, v]) => ({ cells: [PLACE_LABELS[k] || k, v] })));
-    table($('site-os'), ['', 'Mac', 'Windows'], [
-      { cells: ['Clicks', c.os.mac || 0, c.os.win || 0] }, { cells: ['Downloads started', c.started.mac || 0, c.started.win || 0] },
-      { cells: ['“Download again”', c.again.mac || 0, c.again.win || 0] },
-    ]);
+    const keys = [...new Set(s.countries.flatMap(t => Object.keys(t.parts)))].sort((a, b) => (a === 'other') - (b === 'other'));
+    if (!keys.length) { $('countries').replaceChildren(el('caption', 'None yet: the first finished month shows here.', 'dash-meta')); return; }
+    table($('countries'), ['Country', ...s.countries.map(month)],
+      keys.map(k => ({ cells: [k === 'other' ? 'Other' : countryName(k), ...s.countries.map(t => t.parts[k] ?? '–')] })));
   }
 
-  function showDownloads(releases, note) {
+  function showDownloads(releases) {
     const rows = releases.filter(r => !r.draft).map(r => {
       const per = Object.fromEntries(KINDS.map(k => [k.key, 0]));
       (r.assets || []).forEach(a => { const k = KINDS.find(x => x.test(a.name)); if (k) per[k.key] += a.download_count; });
@@ -115,26 +160,25 @@
     });
     const sum = key => rows.reduce((s, r) => s + r.per[key], 0);
     const mac = sum('dmg') + sum('pkg'), win = sum('win');
-    $('dl-tiles').replaceChildren(
-      tile('All downloads', mac + win), tile('Mac', mac, '.dmg + .pkg'), tile('Windows', win, '.zip'),
-      tile('Latest release', rows.length ? rows[0].per.dmg + rows[0].per.pkg + rows[0].per.win : 0, rows.length ? rows[0].tag : ''),
-    );
-    const line = r => [`${r.tag}  ·  ${r.date}`, ...KINDS.map(k => r.per[k.key]), KINDS.reduce((s, k) => s + r.per[k.key], 0)];
+    const box = $('dl-split');
+    box.replaceChildren();
+    split(box, `${fmt(mac + win)} downloads in all`, mac, win);
+    const line = r => [`${r.tag} · ${r.date ? short(r.date) : ''}`, ...KINDS.map(k => r.per[k.key]), KINDS.reduce((s, k) => s + r.per[k.key], 0)];
     table($('downloads'), ['Release', ...KINDS.map(k => k.label), 'Total'], [
       ...rows.map(r => ({ cells: line(r) })),
       { cls: 'is-total', cells: ['All releases', sum('dmg'), sum('pkg'), sum('win'), mac + win] },
     ]);
-    $('dl-note').textContent = note;
+    empty('dl-note', '');
   }
 
   async function loadDownloads(sample) {
-    if (sample) { showDownloads(sample, 'Sample data.'); return; }
+    if (sample) { showDownloads(sample); return; }
     try {
       const res = await fetch(RELEASES, { headers: { accept: 'application/vnd.github+json' }, credentials: 'omit', referrerPolicy: 'no-referrer' });
       if (!res.ok) throw new Error(String(res.status));
-      showDownloads(await res.json(), 'Counted by GitHub per file; the app’s updater never downloads them itself, so these are people.');
+      showDownloads(await res.json());
     } catch (e) {
-      $('dl-note').textContent = `Could not read GitHub releases (${e.message}). Try again in a minute.`;
+      empty('dl-note', `Could not read GitHub releases (${e.message}). Try again in a minute.`);
     }
   }
 
@@ -153,6 +197,7 @@
       if (res.status === 401) { location.reload(); return; }
       const data = await res.json();
       if (ticket !== latest) return;
+      showKpis(data);
       showUsage(data);
       showSite(data);
       if (!releasesLoaded) { releasesLoaded = true; loadDownloads(data.sample ? data.releases : null); }
@@ -160,7 +205,11 @@
       $('updated').textContent = `Updated ${new Date(loadedAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`;
     } catch {
       if (ticket !== latest) return;
-      $('usage-tiles').replaceChildren(el('p', 'Could not load the usage totals.', 'dash-note'));
+      const failed = { error: 'Could not load the numbers. Try Refresh.' };
+      showKpis(failed);
+      showUsage(failed);
+      showSite(failed);
+      if (!releasesLoaded) { releasesLoaded = true; loadDownloads(null); }   // GitHub is read on its own
     }
   }
 
@@ -172,11 +221,11 @@
   function showSelf() {
     let off = false, ok = true;
     try { off = localStorage.getItem(SELF) === '1'; } catch { ok = false; }
-    $('self-state').textContent = !ok ? 'this browser blocks site storage, so it can’t be excluded here.'
-      : off ? 'not counted in this browser.' : 'counted in this browser.';
+    $('self-state').textContent = !ok ? 'This browser blocks site storage, so it can’t be left out of the counts.'
+      : off ? 'This browser isn’t counted ✓' : 'This browser is counted.';
     const btn = $('self-toggle');
     btn.hidden = !ok;
-    btn.textContent = off ? 'Count them again' : 'Don’t count them';
+    btn.textContent = off ? 'Count it again' : 'Stop counting it';
   }
   $('self-toggle').addEventListener('click', () => {
     try { if (localStorage.getItem(SELF) === '1') localStorage.removeItem(SELF); else localStorage.setItem(SELF, '1'); } catch { /* shown by showSelf */ }

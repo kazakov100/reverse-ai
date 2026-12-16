@@ -29,7 +29,7 @@ const head = title => `<!doctype html>
 <link rel="stylesheet" href="/assets/typonik/dashboard.css">
 </head>`;
 
-const brand = '<span class="dash-brand"><img src="/assets/typonik/logo.svg" alt="" width="24" height="24"> Typonik numbers</span>';
+const brand = '<span class="dash-brand"><img src="/assets/typonik/logo.svg" alt="" width="22" height="22"> Typonik <span class="dash-brand-sub">numbers</span></span>';
 
 export function loginPage(message = '') {
   return `${head('Sign in')}
@@ -58,58 +58,66 @@ ${sample ? '<span class="dash-sample">Sample data</span>' : ''}
 <div class="dash-range" role="group" aria-label="Period">
 <button type="button" data-days="7">7 days</button><button type="button" data-days="30" aria-pressed="true">30 days</button><button type="button" data-days="90">90 days</button>
 </div>
-<span class="dash-updated"><span id="updated"></span> <button class="dash-link" type="button" id="refresh">Refresh</button></span>
-<form method="post" action="/dashboard"><input type="hidden" name="action" value="logout"><button class="dash-link" type="submit">Sign out</button></form>
+<div class="dash-tools">
+<span class="dash-updated" id="updated"></span>
+<button class="dash-icon" type="button" id="refresh" title="Refresh" aria-label="Refresh">↻</button>
+<form method="post" action="/dashboard"><input type="hidden" name="action" value="logout"><button class="dash-quiet" type="submit">Sign out</button></form>
+</div>
 </header>
 <main class="dash-main">
 
+<section class="dash-kpis" id="kpis" aria-label="Key numbers"></section>
+
 <section class="dash-card" aria-labelledby="h-web">
-<h2 id="h-web">Website <span class="dash-sub">our own counts, no cookies</span></h2>
-<p class="dash-note" id="site-off"></p>
+<header class="dash-card-head"><h2 id="h-web">Website</h2><span class="dash-meta" id="site-range"></span></header>
+<p class="dash-empty" id="site-off" hidden></p>
 <div id="site-body">
-<div class="dash-tiles" id="site-tiles"></div>
-<h3>Visits a day <span class="dash-sub">full days; a visit = arriving from another site or a typed address</span></h3>
-<div class="dash-bars" id="visits-chart" role="img" aria-label="Visits a day"></div>
-<div class="dash-split">
-<div><h3>Countries <span class="dash-sub">visits per finished calendar month (not the period above); under 10 go into Other, and the smallest join it until Other is 10+</span></h3><table class="dash-table" id="countries"></table></div>
-<div><h3>Pages <span class="dash-sub">page views</span></h3><table class="dash-table" id="pages"></table></div>
-</div>
-<div class="dash-split">
-<div><h3>Download clicks <span class="dash-sub">by button</span></h3><table class="dash-table" id="places"></table></div>
-<div><h3>Mac vs Windows <span class="dash-sub">clicks that name a system, downloads started on /get, “again” links</span></h3><table class="dash-table" id="site-os"></table></div>
+<div class="dash-chart" id="visits-chart" role="img" aria-label="Visits a day"></div>
+<div class="dash-grid">
+<div><h3>Top pages <span class="dash-meta">views</span></h3><div class="dash-list" id="pages"></div></div>
+<div><h3>Download clicks <span class="dash-meta">by button</span></h3><div class="dash-list" id="places"></div></div>
+<div class="dash-wide"><h3>Mac vs Windows</h3><div class="dash-splits" id="site-os"></div></div>
+<div class="dash-wide"><h3>Countries <span class="dash-meta">visits per finished month</span></h3><div class="dash-scroll"><table class="dash-table" id="countries"></table></div></div>
 </div>
 </div>
-<p class="dash-note"><b>Your own visits:</b> <span id="self-state"></span> <button class="dash-link" type="button" id="self-toggle" hidden></button><br>
-Once excluded, our counts, Umami and Vercel Analytics all skip this browser on typonik.io (one flag kept in this browser; set it once on each browser and computer you use). Visits already counted stay.</p>
-<p class="dash-actions"><a class="dash-link" href="https://cloud.umami.is/" rel="noreferrer" target="_blank">Umami</a>
-<a class="dash-link" href="https://vercel.com/dashboard" rel="noreferrer" target="_blank">Vercel → reverseai → Analytics</a></p>
 </section>
 
-
 <section class="dash-card" aria-labelledby="h-usage">
-<h2 id="h-usage">App usage</h2>
-<p class="dash-note">Totals only, with no install ID. “&lt;10” means hidden: under 10 installs, or hidden so that a small number can’t be worked out from the others. UTC days.</p>
-<div class="dash-tiles" id="usage-tiles"></div>
+<header class="dash-card-head"><h2 id="h-usage">App</h2><span class="dash-meta" id="usage-range"></span></header>
+<p class="dash-empty" id="usage-off" hidden></p>
 <div id="usage-body">
-<h3>Update checks a day <span class="dash-sub">≈ installs running that day (app versions that send the check)</span></h3>
-<div class="dash-bars" id="checks-chart" role="img" aria-label="Update checks a day"></div>
-<p class="dash-note dash-week-note">Weekly reports, last finished week (<span id="week-label"></span>, Monday–Sunday UTC). Each install sends one a week; the week still running is not shown.</p>
-<div class="dash-split">
-<div><h3>Days used, last 7 <span class="dash-sub">per report</span></h3><table class="dash-table" id="days-used"></table></div>
-<div><h3>Install age <span class="dash-sub">same reports, counted on their own</span></h3><table class="dash-table" id="ages"></table></div>
+<div class="dash-grid">
+<div class="dash-wide"><h3>Update checks a day <span class="dash-meta" id="checks-avg"></span></h3><div class="dash-chart" id="checks-chart" role="img" aria-label="Update checks a day"></div></div>
+<div><h3>Mac vs Windows <span class="dash-meta" id="os-day"></span></h3><div id="os-split"></div></div>
+<div><h3>Weekly report <span class="dash-meta" id="week-label"></span></h3><div class="dash-minis" id="week-tiles"></div></div>
+<div><h3>Days used of 7</h3><div class="dash-list" id="days-used"></div></div>
+<div><h3>Install age</h3><div class="dash-list" id="ages"></div></div>
+<div class="dash-wide"><h3>By week</h3><div class="dash-scroll"><table class="dash-table" id="weeks"></table></div></div>
 </div>
-<h3>By week <span class="dash-sub">finished weeks; active = reports with 1+ days used</span></h3>
-<table class="dash-table" id="weeks"></table>
 </div>
 </section>
 
 <section class="dash-card" aria-labelledby="h-downloads">
-<h2 id="h-downloads">Downloads <span class="dash-sub">GitHub release files, all time</span></h2>
-<div class="dash-tiles" id="dl-tiles"></div>
-<table class="dash-table" id="downloads"></table>
-<p class="dash-note" id="dl-note"></p>
+<header class="dash-card-head"><h2 id="h-downloads">Downloads</h2><span class="dash-meta">GitHub release files, all time</span></header>
+<div id="dl-split"></div>
+<div class="dash-scroll"><table class="dash-table" id="downloads"></table></div>
+<p class="dash-empty" id="dl-note" hidden></p>
 </section>
 </main>
+
+<footer class="dash-foot">
+<p class="dash-self"><span id="self-state"></span> <button class="dash-quiet" type="button" id="self-toggle" hidden></button></p>
+<ul class="dash-notes">
+<li><b>UTC days, full days only.</b> Today is left out until it ends; weeks run Monday–Sunday and only finished weeks show.</li>
+<li><b>&lt;10 = hidden:</b> under 10, or hidden so a small number can’t be worked out from the others. Hatched = hidden, in charts, lists and split bars.</li>
+<li><b>Visits</b> = arriving on typonik.io from another site or a typed address, our own count with no cookies. <b>Download clicks</b> = presses on a Download button.</li>
+<li><b>Countries</b> come per finished calendar month, not for the period picked, so no small number shows up by comparing periods. Countries under 10 go into Other.</li>
+<li><b>Update checks</b> ≈ installs running that day (the app’s automatic daily check). <b>Active installs</b> = weekly reports with 1+ days used. No install ID, totals only.</li>
+<li><b>Downloads</b> are GitHub’s per-file counts; the updater never downloads them itself, so these are people.</li>
+<li><b>This browser</b>: once not counted, our counts, Umami and Vercel Analytics all skip it on typonik.io (a flag in this browser; set it on each browser you use).</li>
+</ul>
+<p class="dash-links"><a href="https://cloud.umami.is/" rel="noreferrer" target="_blank">Umami</a> · <a href="https://vercel.com/dashboard" rel="noreferrer" target="_blank">Vercel Analytics</a></p>
+</footer>
 <script src="/assets/typonik/dashboard.js"></script>
 </body>
 </html>

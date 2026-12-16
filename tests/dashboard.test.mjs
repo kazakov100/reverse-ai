@@ -122,6 +122,21 @@ test('sample data only on this Mac: DASHBOARD_SAMPLE=1 is ignored on Vercel', as
   assert.equal(live.sample, false);
 });
 
+test('the dashboard page: KPI row, one footnote, owner toggle in the footer, and a friendly empty state', () => {
+  const html = page.dashboardPage(false);
+  for (const id of ['kpis', 'visits-chart', 'pages', 'places', 'site-os', 'countries', 'checks-chart', 'os-split', 'week-tiles', 'days-used', 'ages', 'weeks', 'downloads', 'self-toggle']) {
+    assert.match(html, new RegExp(`id="${id}"`), id);
+  }
+  assert.match(html, /<footer class="dash-foot">[\s\S]*id="self-toggle"[\s\S]*&lt;10 = hidden/);
+  assert.doesNotMatch(html, /class="dash-note"/);                        // no paragraph under every heading
+  const js = readFileSync(new URL('../assets/typonik/dashboard.js', import.meta.url), 'utf8');
+  assert.match(js, /No data yet: counts appear after the first full day \(UTC\)\./);
+  assert.doesNotMatch(js, /SITE_COUNTS/);
+  assert.match(js, /This browser isn’t counted ✓/);
+  const css = readFileSync(new URL('../assets/typonik/dashboard.css', import.meta.url), 'utf8');
+  assert.doesNotMatch(css, /@import|@font-face|url\(/);                    // no web fonts, nothing fetched
+});
+
 test('the dashboard adds no tracking to itself, and robots.txt and vercel.json keep it out of search', () => {
   const html = page.dashboardPage(false) + page.loginPage();
   assert.doesNotMatch(html, /umami\.js|script\.js|_vercel\/insights|data-website-id|gtag|plausible/i);
