@@ -31,5 +31,22 @@
       "destination": "https://typonik.io/$1",
       "statusCode": 301
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/dashboard",
+      "destination": "/api/dashboard"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(dashboard|api/dashboard)(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
   ]
 }

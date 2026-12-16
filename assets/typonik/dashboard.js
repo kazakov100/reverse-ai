@@ -1,0 +1,121 @@
+// The owner's dashboard (/dashboard). Reads the usage totals from /api/dashboard/data (signed in, already masked:
+// "<10" for anything from fewer than 10 installs) and per-file download counts from GitHub's public releases API.
+// No analytics, no cookies of its own, nothing stored in the browser.
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const fmt = n => (typeof n === 'number' ? n.toLocaleString('en-US') : String(n));
+  const AGE_LABELS = { lt1w: 'Under 1 week', '1to4w': '1–4 weeks', '1to3m': '1–3 months', gt3m: 'Over 3 months' };
+  const RELEASES = 'https://api.github.com/repos/kazakov100/reverse-ai/releases?per_page=100';
+  // the release files people download; the names changed from reverse.ai-* to Typonik-* in 0.1.14
+  const KINDS = [
+    { key: 'dmg', label: 'Mac .dmg', test: n => /-mac\.dmg$/i.test(n) },
+    { key: 'pkg', label: 'Mac .pkg', test: n => /-mac\.pkg$/i.test(n) },
+    { key: 'win', label: 'Windows .zip', test: n => /-windows\.zip$/i.test(n) },
+  ];
+
+  const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+  const tile = (label, value, sub) => {
+    const t = el('div', null, 'dash-tile');
+    t.append(el('span', label, 'dash-tile-label'), el('strong', fmt(value)));
+    if (sub) t.append(el('span', sub, 'dash-sub'));
+    return t;
+  };
+  const table = (node, header, rows) => {
+    node.replaceChildren();
+    const thead = el('thead'), tr = el('tr');
+    header.forEach((h, i) => tr.append(el('th', h, i ? 'num' : null)));
+    thead.append(tr);
+    const tbody = el('tbody');
+    rows.forEach(r => {
+      const row = el('tr', null, r.cls);
+      r.cells.forEach((c, i) => row.append(el(i ? 'td' : 'th', fmt(c), i ? 'num' : null)));
+      tbody.append(row);
+    });
+    node.append(thead, tbody);
+  };
+  const short = day => new Date(`${day}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+
+  function bars(node, series) {
+    node.replaceChildren();
+    const max = Math.max(10, ...series.map(p => (typeof p.n === 'number' ? p.n : 0)));
+    series.forEach(p => {
+      const hidden = typeof p.n !== 'number';
+      const b = el('span', null, hidden ? 'dash-bar is-hidden' : 'dash-bar');
+      b.style.setProperty('--h', `${hidden ? 100 : Math.max(2, (p.n / max) * 100)}%`);
+      b.title = `${short(p.day)}: ${fmt(p.n)}`;
+      node.append(b);
+    });
+    const axis = el('div', null, 'dash-axis');
+    axis.append(el('span', short(series[0].day)), el('span', `max ${fmt(max)}`), el('span', short(series[series.length - 1].day)));
+    node.append(axis);
+  }
+
+  function showUsage(data) {
+    const tiles = $('usage-tiles');
+    tiles.replaceChildren();
+    if (!data.usage) { tiles.append(el('p', data.error || 'No usage totals yet.', 'dash-note')); return; }
+    const u = data.usage, last = u.updateChecks.series[u.updateChecks.series.length - 1];
+    tiles.append(
+      tile('Update checks today', last.n, 'so far, UTC'),
+      tile('Update checks a day', u.updateChecks.dayAverage, `average, last ${u.days} days`),
+      tile('Active installs', u.weekly.active, 'last 7 days, 1+ days used'),
+      tile('Weekly reports', u.weekly.daysUsed.total, 'last 7 days'),
+    );
+    bars($('checks-chart'), u.updateChecks.series);
+    table($('days-used'), ['Days used', 'Installs'],
+      Object.entries(u.weekly.daysUsed.parts).map(([k, n]) => ({ cells: [`${k} of 7`, n] })));
+    table($('ages'), ['Installed', 'Installs'],
+      Object.entries(u.weekly.ages.parts).map(([k, n]) => ({ cells: [AGE_LABELS[k] || k, n] })));
+    table($('weeks'), ['Week', 'Active installs'],
+      u.weeks.map(w => ({ cells: [`${short(w.from)} – ${short(w.to)}${w.full ? '' : ' (part)'}`, w.active] })));
+  }
+
+  function showDownloads(releases, note) {
+    const rows = releases.filter(r => !r.draft).map(r => {
+      const per = Object.fromEntries(KINDS.map(k => [k.key, 0]));
+      (r.assets || []).forEach(a => { const k = KINDS.find(x => x.test(a.name)); if (k) per[k.key] += a.download_count; });
+      return { tag: r.tag_name.replace(/^v/, '').replace(/-beta$/, ''), date: (r.published_at || '').slice(0, 10), per };
+    });
+    const sum = key => rows.reduce((s, r) => s + r.per[key], 0);
+    const mac = sum('dmg') + sum('pkg'), win = sum('win');
+    $('dl-tiles').replaceChildren(
+      tile('All downloads', mac + win), tile('Mac', mac, '.dmg + .pkg'), tile('Windows', win, '.zip'),
+      tile('Latest release', rows.length ? rows[0].per.dmg + rows[0].per.pkg + rows[0].per.win : 0, rows.length ? rows[0].tag : ''),
+    );
+    const line = r => [`${r.tag}  ·  ${r.date}`, ...KINDS.map(k => r.per[k.key]), KINDS.reduce((s, k) => s + r.per[k.key], 0)];
+    table($('downloads'), ['Release', ...KINDS.map(k => k.label), 'Total'], [
+      ...rows.map(r => ({ cells: line(r) })),
+      { cls: 'is-total', cells: ['All releases', sum('dmg'), sum('pkg'), sum('win'), mac + win] },
+    ]);
+    $('dl-note').textContent = note;
+  }
+
+  async function loadDownloads(sample) {
+    if (sample) { showDownloads(sample, 'Sample data.'); return; }
+    try {
+      const res = await fetch(RELEASES, { headers: { accept: 'application/vnd.github+json' }, credentials: 'omit', referrerPolicy: 'no-referrer' });
+      if (!res.ok) throw new Error(String(res.status));
+      showDownloads(await res.json(), 'Counted by GitHub per file; the app’s updater never downloads them itself, so these are people.');
+    } catch (e) {
+      $('dl-note').textContent = `Could not read GitHub releases (${e.message}). Try again in a minute.`;
+    }
+  }
+
+  let releasesLoaded = false;
+  async function load(days) {
+    document.querySelectorAll('.dash-range button').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.days) === days)));
+    try {
+      const res = await fetch(`/api/dashboard/data?days=${days}`, { credentials: 'same-origin', cache: 'no-store' });
+      if (res.status === 401) { location.reload(); return; }
+      const data = await res.json();
+      showUsage(data);
+      if (!releasesLoaded) { releasesLoaded = true; loadDownloads(data.sample ? data.releases : null); }
+    } catch {
+      $('usage-tiles').replaceChildren(el('p', 'Could not load the usage totals.', 'dash-note'));
+    }
+  }
+
+  document.querySelectorAll('.dash-range button').forEach(b => b.addEventListener('click', () => load(Number(b.dataset.days))));
+  load(30);
+})();
