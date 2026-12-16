@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>For IT teams · reverse.ai</title>
-<meta name="description" content="reverse.ai for IT and security teams: identity, permissions, data handling, network connections and how to approve it.">
+<title>For IT teams · Typonik</title>
+<meta name="description" content="Typonik for IT and security teams: identity, permissions, data handling, network connections and how to approve it.">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='7.5' fill='%232b59ff'/%3E%3Cpath d='M8 11h11.5m0 0-3-3m3 3-3 3M20 17.5H8.5m0 0 3-3m-3 3 3 3' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="/assets/typonik/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css">
 <style>
 /* the code requirement is one long line: wrap it so all of it shows without scrolling */
@@ -18,7 +18,7 @@
 
 <div class="nav">
   <div class="wrap">
-    <a class="brand" href="/"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7.5" fill="var(--accent)"/><path d="M8 11h11.5m0 0-3-3m3 3-3 3M20 17.5H8.5m0 0 3-3m-3 3 3 3" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>reverse.ai</span><span class="tag">Beta</span></a>
+    <a class="brand" href="/"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7.5" fill="var(--accent)"/><path d="M8 11h11.5m0 0-3-3m3 3-3 3M20 17.5H8.5m0 0 3-3m-3 3 3 3" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Typonik</span><span class="tag">Beta</span></a>
     <nav aria-label="Sections">
       <a href="/#how"><span class="en">How it works</span><span class="he">איך זה עובד</span></a>
       <a href="/#accuracy"><span class="en">Accuracy</span><span class="he">דיוק</span></a>
@@ -33,7 +33,7 @@
 <main class="doc">
   <article class="en" lang="en" dir="ltr">
     <h1>For IT and security teams</h1>
-    <p class="updated">Last updated: 10 December 2026 · applies to version 0.1.7 and later; the .pkg installer and managed settings need 0.1.8; language-file updates and "Report a problem…" come with 0.1.13</p>
+    <p class="updated">Last updated: 17 December 2026 · applies to version 0.1.7 and later; the .pkg installer and managed settings need 0.1.8; language-file updates and "Report a problem…" come with 0.1.13; from 0.1.14 the app is called Typonik (formerly reverse.ai)</p>
 
     <div class="box">
       <h2>At a glance</h2>
@@ -53,13 +53,13 @@
       <dt>Team ID</dt><dd><code>29DJ3AH8CK</code></dd>
       <dt>Bundle ID</dt><dd><code>com.assafkazakov.reverseai</code></dd>
       <dt>Distribution</dt><dd>Notarized by Apple, ticket stapled to the app, the .dmg and the .pkg; hardened runtime; no entitlements; not sandboxed (the App Store sandbox doesn't allow the Accessibility permission this kind of app needs)</dd>
-      <dt>Installer</dt><dd><a href="https://github.com/kazakov100/reverse-ai/releases/latest/download/reverse.ai-mac.pkg">reverse.ai-mac.pkg</a> (0.1.8 and later): a flat package signed with Developer ID Installer: Assaf Kazakov (<code>29DJ3AH8CK</code>), notarized. It installs only <code>/Applications/reverse.ai.app</code>, has no install scripts, and its package ID is <code>com.assafkazakov.reverseai</code>.</dd>
+      <dt>Installer</dt><dd><a href="https://github.com/kazakov100/reverse-ai/releases/latest/download/Typonik-mac.pkg">Typonik-mac.pkg</a> (0.1.8 and later): a flat package signed with Developer ID Installer: Assaf Kazakov (<code>29DJ3AH8CK</code>), notarized. It installs only <code>/Applications/Typonik.app</code>, has no install scripts, and its package ID is <code>com.assafkazakov.reverseai</code>.</dd>
       <dt>Requirements</dt><dd>Apple silicon (M1 or newer), macOS 14 or later</dd>
       <dt>Official download</dt><dd><a href="https://github.com/kazakov100/reverse-ai/releases">github.com/kazakov100/reverse-ai/releases</a>, which <a href="/get">reverseai.vercel.app/get</a> links to</dd>
     </dl>
     <p>Designated code requirement (for allowlists and the PPPC profile):</p>
     <pre><code>identifier "com.assafkazakov.reverseai" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = "29DJ3AH8CK"</code></pre>
-    <p>To check a copy: <code>codesign -dr - /Applications/reverse.ai.app</code> and <code>spctl -a -vv /Applications/reverse.ai.app</code> (expect "Notarized Developer ID"). For the installer: <code>pkgutil --check-signature reverse.ai-mac.pkg</code> and <code>spctl -a -vv -t install reverse.ai-mac.pkg</code>.</p>
+    <p>To check a copy: <code>codesign -dr - /Applications/Typonik.app</code> and <code>spctl -a -vv /Applications/Typonik.app</code> (expect "Notarized Developer ID"). For the installer: <code>pkgutil --check-signature Typonik-mac.pkg</code> and <code>spctl -a -vv -t install Typonik-mac.pkg</code>.</p>
 
     <h2>2. What it does, and why it needs Accessibility</h2>
     <ul>
@@ -70,7 +70,7 @@
       <li><strong>Leaves alone:</strong> password fields (macOS Secure Event Input and secure text fields), apps on its exclusion list (password managers by default), and words containing digits.</li>
       <li><strong>Starts at login</strong> as a standard login item (<code>SMAppService</code>); macOS shows the usual "added a login item" notice, and the user can turn it off.</li>
       <li><strong>Permissions:</strong> only Accessibility is required. In rare cases macOS still refuses the keyboard event tap after Accessibility is on; the setup window then also asks the user to allow Input Monitoring. It never needs Screen Recording, Full Disk Access, Automation or any other permission.</li>
-      <li><strong>Other processes:</strong> it starts none in normal use. Only when the user clicks <strong>Reset and add again</strong> in the setup window does it run <code>/usr/bin/tccutil reset Accessibility</code> and <code>tccutil reset ListenEvent</code>, for its own bundle ID only. (Before 0.1.8 it also ran that Accessibility reset by itself at launch while it wasn't approved.) <strong>Restart reverse.ai</strong> reopens the app through Launch Services, without a shell. The setup buttons open System Settings at the right privacy page, closing it first if it's open so that the list refreshes.</li>
+      <li><strong>Other processes:</strong> it starts none in normal use. Only when the user clicks <strong>Reset and add again</strong> in the setup window does it run <code>/usr/bin/tccutil reset Accessibility</code> and <code>tccutil reset ListenEvent</code>, for its own bundle ID only. (Before 0.1.8 it also ran that Accessibility reset by itself at launch while it wasn't approved.) <strong>Restart Typonik</strong> reopens the app through Launch Services, without a shell. The setup buttons open System Settings at the right privacy page, closing it first if it's open so that the list refreshes.</li>
     </ul>
 
     <h2>3. Data handling</h2>
@@ -87,9 +87,9 @@
         <tr><th scope="col">Request</th><th scope="col">When</th><th scope="col">What it carries</th></tr>
       </thead>
       <tbody>
-        <tr><td><code>GET https://reverseai.vercel.app/update.json</code></td><td>Once a day, and on "Check for updates now". The user can turn the daily check off; <code>DisableUpdateCheck</code> turns off both (section 5).</td><td>Nothing about the user or device; the reply is the latest version number.</td></tr>
+        <tr><td><code>GET https://reverseai.vercel.app/update.json</code> (our website)</td><td>Once a day, and on "Check for updates now". The user can turn the daily check off; <code>DisableUpdateCheck</code> turns off both (section 5).</td><td>Nothing about the user or device; the reply is the latest version number.</td></tr>
         <tr><td><code>GET https://reverseai.vercel.app/model/manifest.json</code> and <code>manifest.sig</code>, then only the files a new manifest lists, under <code>/model/</code></td><td>With the daily check, while automatic checks are on (0.1.13 and later). <code>DisableUpdateCheck</code> turns it off (section 5).</td><td>Nothing about the user or device. The files are word lists, model weights and tuning values: data, never code. The app uses them only if the manifest's ECDSA P-256 signature matches the public key built into the app and every file matches its SHA-256 in the manifest.</td></tr>
-        <tr><td><code>POST https://reverseai.vercel.app/api/report</code></td><td>Only when the user clicks Report. The first time it shows what's included; every report can be undone for 4 seconds. <code>DisableReports</code> removes the option (section 5).</td><td>The reported words and what reverse.ai changed them to, the keyboard languages, the app's name, the reverse.ai and OS versions, its settings, and an optional note. No user, account or device identifiers.</td></tr>
+        <tr><td><code>POST https://reverseai.vercel.app/api/report</code></td><td>Only when the user clicks Report. The first time it shows what's included; every report can be undone for 4 seconds. <code>DisableReports</code> removes the option (section 5).</td><td>The reported words and what Typonik changed them to, the keyboard languages, the app's name, the Typonik and OS versions, its settings, and an optional note. No user, account or device identifiers.</td></tr>
         <tr><td><code>POST https://reverseai.vercel.app/api/report</code> ("Report a problem…")</td><td>Only when the user sends the "Report a problem…" window (0.1.13 and later), which shows everything included first. <code>DisableReports</code> removes it.</td><td>The user's description and any words they enter, optionally their email address for an answer, the app's setup (keyboards, language-file version, permissions, on the Mac whether Secure Input is on and which app holds it, settings, apps it's turned off in, the app in front) and, if the user leaves it ticked, the end of the diagnostic log. No device identifiers.</td></tr>
       </tbody>
     </table>
@@ -97,7 +97,7 @@
 
     <h2>5. Approving it with device management (macOS)</h2>
     <ul>
-      <li><strong>Install:</strong> deploy <code>reverse.ai-mac.pkg</code> (section 1) as a package in Jamf, Kandji or Munki, or as a line-of-business macOS app (PKG) in Intune. The <code>.dmg</code> also works with Intune's "macOS app (DMG)" type.</li>
+      <li><strong>Install:</strong> deploy <code>Typonik-mac.pkg</code> (section 1) as a package in Jamf, Kandji or Munki, or as a line-of-business macOS app (PKG) in Intune. The <code>.dmg</code> also works with Intune's "macOS app (DMG)" type.</li>
       <li><strong>Allow the app:</strong> by Team ID <code>29DJ3AH8CK</code>, or by the code requirement above, in your allowlisting tool. In Santa: <code>santactl rule --allow --signingid --identifier 29DJ3AH8CK:com.assafkazakov.reverseai</code> (or <code>--teamid --identifier 29DJ3AH8CK</code>).</li>
       <li><strong>Pre-approve Accessibility</strong> with a Privacy Preferences Policy Control (PPPC) payload, so users need no admin password:
         <dl>
@@ -121,18 +121,19 @@
         </table>
         <pre><code>&lt;key&gt;DisableReports&lt;/key&gt;&lt;true/&gt;
 &lt;key&gt;DisableUpdateCheck&lt;/key&gt;&lt;true/&gt;</code></pre>
-        With both set, reverse.ai makes no network connections at all.
+        With both set, Typonik makes no network connections at all.
       </li>
-      <li><strong>Endpoint security tools</strong> may flag any app that monitors the keyboard. Some osquery-based checks, for example, report every keyboard event tap from software not made by Apple. This page documents exactly what reverse.ai does, so you can allow it by Team ID, signing ID (<code>29DJ3AH8CK:com.assafkazakov.reverseai</code>) or code requirement.</li>
+      <li><strong>Endpoint security tools</strong> may flag any app that monitors the keyboard. Some osquery-based checks, for example, report every keyboard event tap from software not made by Apple. This page documents exactly what Typonik does, so you can allow it by Team ID, signing ID (<code>29DJ3AH8CK:com.assafkazakov.reverseai</code>) or code requirement.</li>
     </ul>
 
     <h2>6. Windows</h2>
     <ul>
-      <li><strong>File:</strong> a single <code>reverse.ai.exe</code> from the same GitHub releases. The Windows build isn't code-signed yet, so SmartScreen shows "Windows protected your PC" until it's allowed.</li>
+      <li><strong>File:</strong> a single <code>Typonik.exe</code>, in <code>Typonik-windows.zip</code> from the same GitHub releases. The Windows build isn't code-signed yet, so SmartScreen shows "Windows protected your PC" until it's allowed.</li>
       <li><strong>Runs per user,</strong> with no installer, administrator rights, services or drivers.</li>
       <li><strong>Keyboard and mouse:</strong> low-level hooks (<code>WH_KEYBOARD_LL</code>, <code>WH_MOUSE_LL</code>) for the same purpose as on the Mac; it types corrections with synthetic keystrokes.</li>
       <li><strong>Files:</strong> settings in <code>%APPDATA%\reverse.ai\settings.json</code>; working data and the optional log in <code>%LOCALAPPDATA%\reverse.ai</code>.</li>
       <li><strong>Startup:</strong> a <code>reverse.ai</code> value under <code>HKCU\Software\Microsoft\Windows\CurrentVersion\Run</code>, which the user can turn off.</li>
+      <li><strong>Link handler:</strong> <code>HKCU\Software\Classes\reverseai</code>, pointing the <code>reverseai://</code> link at Typonik.exe. Nothing in 0.1.14 uses it; it's kept for a later version.</li>
       <li><strong>Network:</strong> the same requests as on the Mac, and nothing else.</li>
     </ul>
 
@@ -142,7 +143,7 @@
 
   <article class="he" lang="he" dir="rtl">
     <h1>לצוותי IT ואבטחת מידע</h1>
-    <p class="updated">עדכון אחרון: 10 בדצמבר 2026 · חל על גרסה 0.1.7 ואילך; חבילת ה-pkg וההגדרות המנוהלות דורשות 0.1.8; עדכוני קובצי השפה ו-"Report a problem…" מגיעים עם 0.1.13</p>
+    <p class="updated">עדכון אחרון: 17 בדצמבר 2026 · חל על גרסה 0.1.7 ואילך; חבילת ה-pkg וההגדרות המנוהלות דורשות 0.1.8; עדכוני קובצי השפה ו-"Report a problem…" מגיעים עם 0.1.13; מגרסה 0.1.14 שם האפליקציה הוא Typonik (לשעבר reverse.ai)</p>
 
     <div class="box">
       <h2>בקצרה</h2>
@@ -162,13 +163,13 @@
       <dt>Team ID</dt><dd><code>29DJ3AH8CK</code></dd>
       <dt>Bundle ID</dt><dd><code>com.assafkazakov.reverseai</code></dd>
       <dt>הפצה</dt><dd>מאושרת (notarized) על ידי אפל, עם האישור מוצמד לאפליקציה ולקבצי ה-dmg וה-pkg; hardened runtime; בלי entitlements; לא ב-sandbox (ה-sandbox של ה-App Store לא מאפשר את הרשאת הנגישות שאפליקציה כזו צריכה)</dd>
-      <dt>חבילת התקנה</dt><dd><a href="https://github.com/kazakov100/reverse-ai/releases/latest/download/reverse.ai-mac.pkg">reverse.ai-mac.pkg</a> (מגרסה 0.1.8): חבילה שטוחה (flat) חתומה ב-Developer ID Installer: Assaf Kazakov (<code>29DJ3AH8CK</code>) ומאושרת על ידי אפל. היא מתקינה רק את <code>/Applications/reverse.ai.app</code>, בלי סקריפטים, ומזהה החבילה הוא <code>com.assafkazakov.reverseai</code>.</dd>
+      <dt>חבילת התקנה</dt><dd><a href="https://github.com/kazakov100/reverse-ai/releases/latest/download/Typonik-mac.pkg">Typonik-mac.pkg</a> (מגרסה 0.1.8): חבילה שטוחה (flat) חתומה ב-Developer ID Installer: Assaf Kazakov (<code>29DJ3AH8CK</code>) ומאושרת על ידי אפל. היא מתקינה רק את <code>/Applications/Typonik.app</code>, בלי סקריפטים, ומזהה החבילה הוא <code>com.assafkazakov.reverseai</code>.</dd>
       <dt>דרישות</dt><dd>שבב של אפל (M1 ומעלה), macOS 14 ומעלה</dd>
       <dt>הורדה רשמית</dt><dd><a href="https://github.com/kazakov100/reverse-ai/releases">github.com/kazakov100/reverse-ai/releases</a>, שאליו מפנה <a href="/get">reverseai.vercel.app/get</a></dd>
     </dl>
     <p>דרישת הקוד (designated requirement), לרשימות היתרים ולפרופיל PPPC:</p>
     <pre><code>identifier "com.assafkazakov.reverseai" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = "29DJ3AH8CK"</code></pre>
-    <p>לבדיקת עותק: <code>codesign -dr - /Applications/reverse.ai.app</code> ו-<code>spctl -a -vv /Applications/reverse.ai.app</code> (התוצאה הצפויה: "Notarized Developer ID"). לחבילת ההתקנה: <code>pkgutil --check-signature reverse.ai-mac.pkg</code> ו-<code>spctl -a -vv -t install reverse.ai-mac.pkg</code>.</p>
+    <p>לבדיקת עותק: <code>codesign -dr - /Applications/Typonik.app</code> ו-<code>spctl -a -vv /Applications/Typonik.app</code> (התוצאה הצפויה: "Notarized Developer ID"). לחבילת ההתקנה: <code>pkgutil --check-signature Typonik-mac.pkg</code> ו-<code>spctl -a -vv -t install Typonik-mac.pkg</code>.</p>
 
     <h2>2. מה היא עושה, ולמה היא צריכה נגישות</h2>
     <ul>
@@ -179,7 +180,7 @@
       <li><strong>לא נוגעת ב:</strong> שדות סיסמה (Secure Event Input ושדות טקסט מאובטחים), אפליקציות ברשימת ההחרגה (מנהלי סיסמאות כברירת מחדל), ומילים שיש בהן ספרות.</li>
       <li><strong>עולה בכניסה למחשב</strong> כפריט התחברות רגיל (<code>SMAppService</code>). macOS מציג את ההודעה הרגילה על פריט התחברות שנוסף, והמשתמש יכול לכבות אותו.</li>
       <li><strong>הרשאות:</strong> נדרשת רק הרשאת נגישות. במקרים נדירים macOS עדיין לא מאפשר את ה-event tap של המקלדת גם אחרי שהנגישות הופעלה; אז חלון ההגדרה מבקש מהמשתמש לאשר גם ניטור קלט (Input Monitoring). היא אף פעם לא צריכה הקלטת מסך, גישה מלאה לדיסק, אוטומציה או כל הרשאה אחרת.</li>
-      <li><strong>תהליכים אחרים:</strong> בשימוש רגיל היא לא מפעילה אף תהליך. רק כשהמשתמש לוחץ <strong>Reset and add again</strong> בחלון ההגדרה, היא מריצה <code>/usr/bin/tccutil reset Accessibility</code> ו-<code>tccutil reset ListenEvent</code>, ורק עבור מזהה האפליקציה שלה. (לפני גרסה 0.1.8 היא הריצה את איפוס הנגישות הזה גם לבד בהפעלה, כל עוד לא אושרה.) <strong>Restart reverse.ai</strong> פותח את האפליקציה מחדש דרך Launch Services, בלי shell. כפתורי ההגדרה פותחים את הגדרות המערכת בעמוד הפרטיות הנכון, וסוגרים אותן קודם אם הן פתוחות, כדי שהרשימה תתעדכן.</li>
+      <li><strong>תהליכים אחרים:</strong> בשימוש רגיל היא לא מפעילה אף תהליך. רק כשהמשתמש לוחץ <strong>Reset and add again</strong> בחלון ההגדרה, היא מריצה <code>/usr/bin/tccutil reset Accessibility</code> ו-<code>tccutil reset ListenEvent</code>, ורק עבור מזהה האפליקציה שלה. (לפני גרסה 0.1.8 היא הריצה את איפוס הנגישות הזה גם לבד בהפעלה, כל עוד לא אושרה.) <strong>Restart Typonik</strong> פותח את האפליקציה מחדש דרך Launch Services, בלי shell. כפתורי ההגדרה פותחים את הגדרות המערכת בעמוד הפרטיות הנכון, וסוגרים אותן קודם אם הן פתוחות, כדי שהרשימה תתעדכן.</li>
     </ul>
 
     <h2>3. טיפול במידע</h2>
@@ -196,9 +197,9 @@
         <tr><th scope="col">בקשה</th><th scope="col">מתי</th><th scope="col">מה היא כוללת</th></tr>
       </thead>
       <tbody>
-        <tr><td><code>GET https://reverseai.vercel.app/update.json</code></td><td>פעם ביום, וכשבוחרים "Check for updates now". המשתמש יכול לכבות את הבדיקה היומית; <code>DisableUpdateCheck</code> מכבה את שתיהן (סעיף 5).</td><td>שום מידע על המשתמש או המכשיר. התשובה היא מספר הגרסה האחרונה.</td></tr>
+        <tr><td><code>GET https://reverseai.vercel.app/update.json</code> (האתר שלנו)</td><td>פעם ביום, וכשבוחרים "Check for updates now". המשתמש יכול לכבות את הבדיקה היומית; <code>DisableUpdateCheck</code> מכבה את שתיהן (סעיף 5).</td><td>שום מידע על המשתמש או המכשיר. התשובה היא מספר הגרסה האחרונה.</td></tr>
         <tr><td><code>GET https://reverseai.vercel.app/model/manifest.json</code> ו-<code>manifest.sig</code>, ואז רק הקבצים שמניפסט חדש מונה, תחת <code>/model/</code></td><td>עם הבדיקה היומית, כשהבדיקות האוטומטיות פועלות (מגרסה 0.1.13). <code>DisableUpdateCheck</code> מכבה אותה (סעיף 5).</td><td>שום מידע על המשתמש או המכשיר. הקבצים הם רשימות מילים, משקולות של מודל וערכי כיול: נתונים, אף פעם לא קוד. האפליקציה משתמשת בהם רק אם חתימת ה-ECDSA P-256 של המניפסט תואמת למפתח הציבורי שמובנה באפליקציה, וכל קובץ תואם ל-SHA-256 שלו במניפסט.</td></tr>
-        <tr><td><code>POST https://reverseai.vercel.app/api/report</code></td><td>רק כשהמשתמש לוחץ Report. בפעם הראשונה מוצג מה נכלל, וכל דיווח אפשר לבטל תוך 4 שניות. <code>DisableReports</code> מסיר את האפשרות (סעיף 5).</td><td>המילים שדווחו ולמה reverse.ai שינה אותן, שפות המקלדת, שם האפליקציה, גרסאות reverse.ai ומערכת ההפעלה, ההגדרות, והערה אופציונלית. בלי מזהי משתמש, חשבון או מכשיר.</td></tr>
+        <tr><td><code>POST https://reverseai.vercel.app/api/report</code></td><td>רק כשהמשתמש לוחץ Report. בפעם הראשונה מוצג מה נכלל, וכל דיווח אפשר לבטל תוך 4 שניות. <code>DisableReports</code> מסיר את האפשרות (סעיף 5).</td><td>המילים שדווחו ולמה Typonik שינה אותן, שפות המקלדת, שם האפליקציה, גרסאות Typonik ומערכת ההפעלה, ההגדרות, והערה אופציונלית. בלי מזהי משתמש, חשבון או מכשיר.</td></tr>
         <tr><td><code>POST https://reverseai.vercel.app/api/report</code> ("Report a problem…")</td><td>רק כשהמשתמש שולח את החלון "Report a problem…" (מגרסה 0.1.13), שמציג קודם את כל מה שנכלל. <code>DisableReports</code> מסיר אותו.</td><td>התיאור של המשתמש וכל מילה שהזין, ואם רצה גם כתובת מייל לתשובה, פרטי ההתקנה של האפליקציה (מקלדות, גרסת קובצי השפה, הרשאות, במק גם האם Secure Input פועל ואיזו אפליקציה מחזיקה בו, הגדרות, אפליקציות שבהן היא כבויה, האפליקציה שבחזית), ואם התיבה נשארה מסומנת, גם סוף יומן האבחון. בלי מזהי מכשיר.</td></tr>
       </tbody>
     </table>
@@ -206,7 +207,7 @@
 
     <h2>5. אישור דרך ניהול מכשירים (macOS)</h2>
     <ul>
-      <li><strong>התקנה:</strong> הפיצו את <code>reverse.ai-mac.pkg</code> (סעיף 1) כחבילה ב-Jamf, Kandji או Munki, או כ-line-of-business macOS app (PKG) ב-Intune. גם ה-<code>.dmg</code> עובד, עם הסוג "macOS app (DMG)" של Intune.</li>
+      <li><strong>התקנה:</strong> הפיצו את <code>Typonik-mac.pkg</code> (סעיף 1) כחבילה ב-Jamf, Kandji או Munki, או כ-line-of-business macOS app (PKG) ב-Intune. גם ה-<code>.dmg</code> עובד, עם הסוג "macOS app (DMG)" של Intune.</li>
       <li><strong>אישור האפליקציה:</strong> לפי Team ID <code>29DJ3AH8CK</code>, או לפי דרישת הקוד שבסעיף 1, בכלי רשימת ההיתרים שלכם. ב-Santa: <code>santactl rule --allow --signingid --identifier 29DJ3AH8CK:com.assafkazakov.reverseai</code> (או <code>--teamid --identifier 29DJ3AH8CK</code>).</li>
       <li><strong>אישור מראש של נגישות</strong> ב-payload של Privacy Preferences Policy Control (PPPC), כך שהמשתמש לא יצטרך סיסמת מנהל:
         <dl>
@@ -230,18 +231,19 @@
         </table>
         <pre><code>&lt;key&gt;DisableReports&lt;/key&gt;&lt;true/&gt;
 &lt;key&gt;DisableUpdateCheck&lt;/key&gt;&lt;true/&gt;</code></pre>
-        כששני המפתחות מוגדרים, reverse.ai לא יוצרת שום חיבור רשת.
+        כששני המפתחות מוגדרים, Typonik לא יוצרת שום חיבור רשת.
       </li>
-      <li><strong>כלי אבטחה בקצה (EDR)</strong> עשויים לסמן כל אפליקציה שמנטרת את המקלדת. למשל, חלק מהבדיקות שמבוססות על osquery מדווחות על כל event tap של מקלדת מתוכנה שלא של אפל. העמוד הזה מתעד בדיוק מה reverse.ai עושה, כדי שתוכלו לאשר אותה לפי Team ID, לפי signing ID (<code>29DJ3AH8CK:com.assafkazakov.reverseai</code>) או לפי דרישת קוד.</li>
+      <li><strong>כלי אבטחה בקצה (EDR)</strong> עשויים לסמן כל אפליקציה שמנטרת את המקלדת. למשל, חלק מהבדיקות שמבוססות על osquery מדווחות על כל event tap של מקלדת מתוכנה שלא של אפל. העמוד הזה מתעד בדיוק מה Typonik עושה, כדי שתוכלו לאשר אותה לפי Team ID, לפי signing ID (<code>29DJ3AH8CK:com.assafkazakov.reverseai</code>) או לפי דרישת קוד.</li>
     </ul>
 
     <h2>6. ווינדוס</h2>
     <ul>
-      <li><strong>קובץ:</strong> <code>reverse.ai.exe</code> יחיד מאותו דף גרסאות ב-GitHub. גרסת הווינדוס עדיין לא חתומה, ולכן SmartScreen מציג "Windows protected your PC" עד שמאשרים אותה.</li>
+      <li><strong>קובץ:</strong> <code>Typonik.exe</code> יחיד, בתוך <code>Typonik-windows.zip</code> מאותו דף גרסאות ב-GitHub. גרסת הווינדוס עדיין לא חתומה, ולכן SmartScreen מציג "Windows protected your PC" עד שמאשרים אותה.</li>
       <li><strong>רצה לכל משתמש בנפרד,</strong> בלי התקנה, הרשאות מנהל, שירותים או דרייברים.</li>
       <li><strong>מקלדת ועכבר:</strong> hooks ברמה נמוכה (<code>WH_KEYBOARD_LL</code>, <code>WH_MOUSE_LL</code>) לאותה מטרה כמו במק; התיקון מוקלד בהקשות מדומות.</li>
       <li><strong>קבצים:</strong> הגדרות ב-<code>%APPDATA%\reverse.ai\settings.json</code>; נתוני עבודה והיומן האופציונלי ב-<code>%LOCALAPPDATA%\reverse.ai</code>.</li>
       <li><strong>הפעלה עם ווינדוס:</strong> ערך <code>reverse.ai</code> תחת <code>HKCU\Software\Microsoft\Windows\CurrentVersion\Run</code>, שהמשתמש יכול לכבות.</li>
+      <li><strong>מטפל בקישורים:</strong> <code>HKCU\Software\Classes\reverseai</code>, שמפנה קישורי <code>reverseai://</code> ל-Typonik.exe. שום דבר בגרסה 0.1.14 לא משתמש בו; הוא נשמר לגרסה עתידית.</li>
       <li><strong>רשת:</strong> אותן בקשות כמו במק, ותו לא.</li>
     </ul>
 
@@ -254,7 +256,7 @@
   <div class="wrap">
     <div class="fgrid">
       <div>
-        <a class="brand" href="/"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7.5" fill="var(--accent)"/><path d="M8 11h11.5m0 0-3-3m3 3-3 3M20 17.5H8.5m0 0 3-3m-3 3 3 3" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>reverse.ai</span></a>
+        <a class="brand" href="/"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7.5" fill="var(--accent)"/><path d="M8 11h11.5m0 0-3-3m3 3-3 3M20 17.5H8.5m0 0 3-3m-3 3 3 3" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Typonik</span></a>
         <p class="small" style="max-width:300px;margin-top:14px"><span class="en">Fixes text typed on the wrong keyboard, as you type. Made in Israel.</span><span class="he">מתקן טקסט שהוקלד במקלדת הלא נכונה, תוך כדי הקלדה. נוצר בישראל.</span></p>
       </div>
       <div><h4><span class="en">Product</span><span class="he">המוצר</span></h4><ul>
@@ -274,7 +276,7 @@
         <li><a href="mailto:kazakov100+reverseai@gmail.com"><span class="en">Contact</span><span class="he">יצירת קשר</span></a></li>
       </ul></div>
     </div>
-    <p class="small" style="margin-top:20px"><span class="en">reverse.ai is independent and not affiliated with the companies whose products it names.</span><span class="he">reverse.ai עצמאית ואינה קשורה לחברות שהמוצרים שלהן מוזכרים בה.</span></p>
+    <p class="small" style="margin-top:20px"><span class="en">Typonik is independent and not affiliated with the companies whose products it names.</span><span class="he" dir="rtl">Typonik הוא מוצר עצמאי ואינו קשור לחברות שהמוצרים שלהן מוזכרים בו.</span></p>
     <div class="fnote"><span>© 2026 Assaf Kazakov</span><span dir="ltr">Beta · Mac (Apple M1+, macOS 14+) · Windows 10/11 64-bit</span></div>
   </div>
 </footer>

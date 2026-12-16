@@ -11,28 +11,27 @@
 <body class="get">
 <header class="nav">
   <div class="wrap nav-in">
-    <a class="brand" href="/"><span class="logo" aria-hidden="true"><b>A</b><i class="glyph">ש</i></span><span class="nm">Typonik</span></a>
+    <a class="brand" href="/"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg></span><span class="nm">Typonik</span></a>
   </div>
 </header>
 <main class="wrap get-in" id="main">
   <!-- computer -->
   <div class="get-pc" id="getPc">
     <div class="get-head">
-      <span class="logo logo-xl" aria-hidden="true"><b>A</b><i class="glyph">ש</i></span>
+      <span class="logo logo-xl" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg></span>
       <h1 data-os-only="mac">Downloading for Mac…</h1>
       <h1 data-os-only="win" hidden>Downloading for Windows…</h1>
-      <p class="retry">Didn’t start? <a href="https://github.com/kazakov100/reverse-ai/releases/latest/download/reverse.ai-mac.dmg" data-os-only="mac">Download for Mac again</a><a href="https://github.com/kazakov100/reverse-ai/releases/latest/download/reverse.ai-windows.zip" data-os-only="win" hidden>Download for Windows again</a></p>
+      <p class="retry">Didn’t start? <a href="https://github.com/kazakov100/reverse-ai/releases/latest/download/Typonik-mac.dmg" data-os-only="mac">Download for Mac again</a><a href="https://github.com/kazakov100/reverse-ai/releases/latest/download/Typonik-windows.zip" data-os-only="win" hidden>Download for Windows again</a></p>
     </div>
     <div class="get-body">
       <h2>How to install</h2>
       <ol class="steps-list" data-os-only="mac">
-        <li>Open the downloaded <code><span class="nm">Typonik</span>-mac.dmg</code> and drag <span class="nm">Typonik</span> into Applications.</li><li>Open it. macOS asks once whether to open an app downloaded from the internet: click <b>Open</b>.</li><li>A setup window asks for one permission (Accessibility). Click the button and turn on <span class="nm">Typonik</span>.</li><li>That’s it. It lives in the menu bar and starts by itself when you log in.</li>
+        <li>Open the downloaded <code><span class="nm">Typonik</span>-mac.dmg</code> and drag <span class="nm">Typonik</span> into Applications.</li><li>Open it. macOS asks once whether to open an app downloaded from the internet: click <b>Open</b>.</li><li>A setup window asks for Accessibility (some Macs also ask for Input Monitoring). Click the button and turn on <span class="nm">Typonik</span>.</li><li>That’s it. It lives in the menu bar and starts by itself when you log in.</li>
       </ol>
       <p class="perm" data-os-only="mac">Turn on Accessibility. That’s how it sees the keys and types the fix. Some Macs also ask for Input Monitoring; the setup window shows where.</p>
       <ol class="steps-list" data-os-only="win" hidden>
         <li>Unzip the downloaded <code><span class="nm">Typonik</span>-windows.zip</code> and run <code><span class="nm">Typonik</span>.exe</code>.</li><li>If Windows shows “Windows protected your PC” (this beta isn’t signed yet): <b>More info</b>, then <b>Run anyway</b>.</li><li>That’s it. It lives in the tray (^ near the clock) and starts with Windows.</li>
       </ol>
-      <p class="free">Free while in beta. Paid plans will come later.</p>
       <p class="get-links">
         <a href="#win" data-os-only="mac">Need it for Windows?</a><a href="#mac" data-os-only="win" hidden>Need it for Mac?</a>
         <a href="/#help">Help</a>
@@ -43,7 +42,7 @@
   </div>
   <!-- phone -->
   <div class="get-phone" id="getPhone" hidden>
-    <span class="logo logo-xl" aria-hidden="true"><b>A</b><i class="glyph">ש</i></span>
+    <span class="logo logo-xl" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg></span>
     <h1>Open this link on your computer (Mac or Windows)</h1>
     <button type="button" class="btn" id="copyLink" data-done="Copied">Copy link</button>
     <p class="req">Mac: macOS 14 (Sonoma) or later, Apple silicon (M1 or newer). Windows: Windows 10 or 11, 64-bit (x64).</p>
@@ -62,7 +61,7 @@
   }
   var os0 = pickOs(); window.addEventListener('hashchange', pickOs);
   if ((os0 === 'mac' || os0 === 'win') && !location.hash && !new URLSearchParams(location.search).get('os'))
-    location.href = os0 === 'mac' ? 'https://github.com/kazakov100/reverse-ai/releases/latest/download/reverse.ai-mac.dmg' : 'https://github.com/kazakov100/reverse-ai/releases/latest/download/reverse.ai-windows.zip';
+    location.href = os0 === 'mac' ? 'https://github.com/kazakov100/reverse-ai/releases/latest/download/Typonik-mac.dmg' : 'https://github.com/kazakov100/reverse-ai/releases/latest/download/Typonik-windows.zip';
   // Engineering: location.href = release URL for os here (see code/site-main/get/index.html)
   var b = document.getElementById('copyLink');
   b.onclick = function () {

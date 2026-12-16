@@ -19,6 +19,15 @@
     ar: { en: 'Arabic', he: 'ערבית', mode: 'bubble', kb: ['EN', 'AR'], note: 'arabic', lines: [
       [';dt phg;', 'كيف حالك'], ['hjwg fd', 'اتصل بي'], ['a;g; jufhk', 'شكلك تعبان'] ],
       back: [['سثث غخع فخةخققخص', 'see you tomorrow']] },
+    // Hebrew next to Russian, Ukrainian and Arabic: in 0.1.14 (main ea3e9c8), automatic both ways when sure (state.md 2026-12-16).
+    // Lines checked 2026-12-16 with the 0.1.14 rules (bench/prototype reference + hafuch-bench parity, Smart mode on as shipped),
+    // on Hebrew standard, Russian – PC, Ukrainian (PC) and Arabic – PC: each is fixed by itself after its second word. Windows: standard PC keyboards only.
+    heru: { en: 'Russian', he: 'רוסית', mode: 'auto', kb: ['HE', 'RU'], note: 'ruwin', lines: [['עינגאמ רכר ךאלכ', 'привет как дела'], ['בעכבנתח תחלצןחא', 'спасибо большое']],
+      back: [['флгщ тм флгтд', 'שלום מה שלומך'], ['бгым ксм', 'תודה רבה']] },
+    heuk: { en: 'Ukrainian', he: 'אוקראינית', mode: 'auto', kb: ['HE', 'UK'], note: 'ukwin', lines: [['ךקףא ךזרקץ', 'дуже дякую'], ['גבא ךחתיא ךזרקץ', 'все добре дякую']],
+      back: [['флгщ тм флгтд', 'שלום מה שלומך'], ['бгім ксм', 'תודה רבה']] },
+    hear: { en: 'Arabic', he: 'ערבית', mode: 'auto', kb: ['HE', 'AR'], note: 'arwin', lines: [['ךהפכי ףגא פיעף', 'مرحبا كيف حالك'], ['שףהי עף', 'شكرا لك']],
+      back: [['شنعخ ىر شنعىم', 'שלום מה שלומך'], ['وعسر قؤر', 'תודה רבה']] },
     es: { en: 'Spanish', he: 'ספרדית', mode: 'auto', kb: ['HE', 'ES'], lines: [['יםךש /וק אשך', 'hola que tal'], ['מםד הקצםד ךוקעם', 'nos vemos luego']] },
     fr: { en: 'French', he: 'צרפתית', mode: 'auto', kb: ['HE', 'FR'], lines: [['נםמחםור חק דוןד קמ רםואק', 'bonjour je suis en route'], ['חק רקהןקמד אםוא גק דוןאק', 'je reviens tout de suite']] },
     de: { en: 'German', he: 'גרמנית', mode: 'auto', kb: ['HE', 'DE'], lines: [['עואקמ צםרעקמ', 'guten morgen'], ['ןבי לםצצק עךקןבי', 'ich komme gleich']] },
@@ -26,11 +35,11 @@
     pt: { en: 'Portuguese', he: 'פורטוגזית', mode: 'auto', kb: ['HE', 'PT'], lines: [['אוגם נקצ', 'tudo bem'], ['קדאםו ביקעשמגם', 'estou chegando']] },
     id: { en: 'Indonesian', he: 'אינדונזית', mode: 'auto', kb: ['HE', 'ID'], lines: [['שפש לשנשר', 'apa kabar'], ['אקרןצש לשדןי', 'terima kasih']] }
   };
-  var ORDER = ['he', 'ru', 'uk', 'el', 'ar', 'es', 'fr', 'de', 'it', 'pt', 'id'];
+  var ORDER = ['he', 'hear', 'heru', 'heuk', 'ru', 'uk', 'el', 'ar', 'es', 'fr', 'de', 'it', 'pt', 'id'];
   var T = {
-    en: { typed: 'Typed on the wrong keyboard', fixed: 'Fixed', arabic: 'English typed on the Arabic keyboard is fixed as you type. Arabic typed on the English keyboard is offered in the bubble.', greek: 'Greek works on Mac only, for now.',
+    en: { typed: 'Typed in the wrong language', fixed: 'Fixed', arabic: 'English typed on the Arabic keyboard is fixed as you type. Arabic typed on the English keyboard is offered in the bubble.', greek: 'Greek works on Mac only, for now.', ruwin: 'On Windows, only the standard Russian keyboard for now.', arwin: 'On Windows, only the standard Arabic keyboard for now.', ukwin: 'On Windows, only the standard Ukrainian keyboard for now.',
           mean: 'Did you mean', tab: 'Fix', not: 'Not now', oneClick: 'Fixed in one click.' },
-    he: { typed: 'הוקלד בשפה הלא נכונה', fixed: 'תוקן', arabic: 'אנגלית שהוקלדה במקלדת ערבית מתוקנת תוך כדי הקלדה. ערבית שהוקלדה במקלדת אנגלית מוצעת בבועה.', greek: 'יוונית עובדת בינתיים רק במק.',
+    he: { typed: 'הוקלד בשפה הלא נכונה', fixed: 'תוקן', arabic: 'אנגלית שהוקלדה במקלדת ערבית מתוקנת תוך כדי הקלדה. ערבית שהוקלדה במקלדת אנגלית מוצעת בבועה.', greek: 'יוונית עובדת בינתיים רק במק.', ruwin: 'בווינדוס, בינתיים רק עם המקלדת הרוסית הרגילה.', arwin: 'בווינדוס, בינתיים רק עם המקלדת הערבית הרגילה.', ukwin: 'בווינדוס, בינתיים רק עם המקלדת האוקראינית הרגילה.',
           mean: 'Did you mean', tab: 'Fix', not: 'Not now', oneClick: 'מתקנים בלחיצה אחת.' }
   };
   var root = document.documentElement, ui = root.lang === 'he' ? 'he' : 'en', t = T[ui];
@@ -43,6 +52,17 @@
   // the browser can't list installed keyboards, so its language list stands in for them
   // Hebrew shows only to visitors who have Hebrew (for example Arabic speakers in Israel). Without Hebrew, only the
   // pairs that work next to English apply: Spanish, French, Portuguese, German, Italian and Indonesian work next to Hebrew only.
+  // Browser set to English only (common: people often keep the browser in English and type in their own language):
+  // guess the second keyboard from the time zone, read locally (Assaf, 2026-12-16: the keyboard must match the visitor).
+  var SUPPORTED = ['he', 'ru', 'uk', 'el', 'ar', 'es', 'fr', 'pt', 'de', 'it', 'id'];
+  if (!q && !langs.some(function (l) { return SUPPORTED.indexOf(l) > -1; })) {
+    var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    var TZ = { 'Asia/Jerusalem': 'he', 'Asia/Tel_Aviv': 'he', 'Europe/Moscow': 'ru', 'Europe/Kyiv': 'uk', 'Europe/Kiev': 'uk',
+      'Europe/Athens': 'el', 'Asia/Nicosia': 'el', 'Asia/Riyadh': 'ar', 'Asia/Dubai': 'ar', 'Africa/Cairo': 'ar', 'Asia/Amman': 'ar',
+      'Asia/Baghdad': 'ar', 'Asia/Kuwait': 'ar', 'Asia/Qatar': 'ar', 'Asia/Bahrain': 'ar', 'Asia/Muscat': 'ar', 'Asia/Beirut': 'ar',
+      'Asia/Damascus': 'ar', 'Africa/Casablanca': 'ar', 'Africa/Algiers': 'ar', 'Africa/Tunis': 'ar', 'Africa/Tripoli': 'ar' };
+    if (TZ[tz]) langs.push(TZ[tz]);
+  }
   var hasHe = langs.indexOf('he') > -1 || q === 'he' || ui === 'he';
   var WITH_EN = ['ru', 'uk', 'el', 'ar'];
   var avail = hasHe ? ORDER.slice() : WITH_EN.slice();
@@ -57,9 +77,9 @@
   var mix = hasHe ? ['he', 'ar', 'ru'] : ['ru', 'ar'];
   // Assaf, 2026-12-14: the box shows only the visitor's own languages (the Hebrew page: Hebrew). The mix is only for
   // visitors with no supported language, so the page still reads as global.
-  // Hebrew next to Russian, Ukrainian or Arabic is not supported (Legal/Marketing 2026-12-14): visitors with Hebrew never see
-  // those pairs together with Hebrew in the hero.
-  var mine = hasHe ? found.filter(function (k) { return ['ru', 'uk', 'ar'].indexOf(k) < 0; }) : found;
+  // with Hebrew: Russian, Ukrainian and Arabic mean the Hebrew pairs (0.1.14); Hebrew always first.
+  var mine = hasHe ? found.map(function (k) { return k === 'ru' ? 'heru' : k === 'ar' ? 'hear' : k === 'uk' ? 'heuk' : k; }) : found;
+  if (hasHe && mine.indexOf('he') > 0) { mine.splice(mine.indexOf('he'), 1); mine.unshift('he'); }
   var heroPairs = mine.length ? mine.slice(0, 4) : (ui === 'he' || hasHe ? ['he'] : mix);
   found = mine;
   window.TYPONIK = { PAIRS: PAIRS, visitor: visitor, hasHe: hasHe, heroPairs: heroPairs, found: found, ui: ui }; // read by the keyboard picture (d-keys)
@@ -85,13 +105,13 @@
     }
   } else if (sw) sw.hidden = false;
 
-  // system: Mac or Windows (Windows: bubble asks first, so the hero says "Fixed in one click.")
+  // system: Mac or Windows (both fix by themselves when sure, 0.1.14; a bubble-only pair says "Fixed in one click.")
   var ua = navigator.userAgent, qs = new URLSearchParams(location.search).get('os');
   var os = qs || (/Windows/.test(ua) ? 'win' : /iPhone|iPad|iPod|Android/.test(ua) ? 'phone' : 'mac');
   root.dataset.os = os;
   document.querySelectorAll('[data-os-only]').forEach(function (el) { el.hidden = el.dataset.osOnly !== (os === 'win' ? 'win' : 'mac'); });
   var promise = document.getElementById('promise');
-  if (promise && (os === 'win' || (found.length && PAIRS[found[0]].mode === 'bubble'))) promise.textContent = t.oneClick;
+  if (promise && found.length && PAIRS[found[0]].mode === 'bubble') promise.textContent = t.oneClick;
 
   // ---------- languages switch ----------
   var tabs = document.getElementById('pair-tabs'), rows = document.getElementById('pair-rows'), note = document.getElementById('pair-note');
@@ -105,14 +125,26 @@
     tabs.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.k === k); });
   }
   if (tabs) {
-    var order = [visitor].concat(avail.filter(function (k) { return k !== visitor; }));
+    // order (Assaf, 2026-12-16): the visitor's own languages first; then, with Hebrew, every Hebrew pair; then the English pairs;
+    // inside each group by how widely the language is spoken (speakers in total, rounded public figures).
+    var FREQ = ['he', 'hear', 'heru', 'heuk', 'es', 'fr', 'pt', 'id', 'de', 'it', 'ar', 'ru', 'uk', 'el'];
+    var mineFirst = found.filter(function (k) { return avail.indexOf(k) > -1; });
+    var order = mineFirst.concat(FREQ.filter(function (k) { return avail.indexOf(k) > -1 && mineFirst.indexOf(k) < 0; }));
+    // heading for visitors without Hebrew: their language by name, e.g. "Arabic and English, plus three more languages."
+    var hNo = document.querySelector('h2.no-he');
+    if (hNo && !hasHe && mineFirst.length && order.length >= 3 && order.length <= 4 && !(order[0] === 'el' && os === 'win')) {   // Greek isn't supported on Windows: old heading (Legal)   // 2–3 more: NUM covers them, plural is right
+      var more = order.length - 1, NUM = { en: ['', 'one', 'two', 'three'], he: ['', 'אחת', 'שתיים', 'שלוש'] };
+      hNo.textContent = ui === 'he'
+        ? PAIRS[order[0]].he + ' ואנגלית, ועוד ' + NUM.he[more] + ' שפות. צריך שיהיו במחשב מקלדת בשפה שלכם ומקלדת אנגלית.'
+        : PAIRS[order[0]].en + ' and English, plus ' + NUM.en[more] + ' more languages. You need your language’s keyboard and an English keyboard installed.';
+    }
     tabs.innerHTML = order.map(function (k) {
       var p = PAIRS[k], other = p.kb[0] === 'HE' ? (ui === 'he' ? 'עברית' : 'Hebrew') : (ui === 'he' ? 'אנגלית' : 'English');
       var name = k === 'he' ? (ui === 'he' ? 'עברית ⇄ אנגלית' : 'Hebrew ⇄ English') : p[ui] + ' ⇄ ' + other;
       return '<button type="button" data-k="' + k + '">' + name + '</button>';
     }).join('');
     tabs.querySelectorAll('button').forEach(function (b) { b.onclick = function () { renderPair(b.dataset.k); document.dispatchEvent(new CustomEvent('typonik:pair', { detail: b.dataset.k })); }; });
-    renderPair(visitor);
+    renderPair(mineFirst[0] || visitor);
   }
 
   // ---------- hero loop: the line typed in an app, then fixed ----------
@@ -148,15 +180,15 @@
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function setLine(text, state) { line.textContent = text; line.dir = dirOf(text); line.className = 'line ' + state; }
   function hintFor(auto, to) {
-    if (ui === 'he') return auto ? '✓ תוקן לבד. Backspace מיד אחרי מבטל.' : '✓ השפה הוחלפה ל' + NAMES_HE[to] + '. ממשיכים להקליד.';
-    return auto ? '✓ Fixed by itself. Backspace right after undoes it.' : '✓ Keyboard switched to ' + NAMES[to] + '. Just keep typing.';
+    if (ui === 'he') return auto ? '✓ תוקן לבד.' : '✓ השפה הוחלפה ל' + NAMES_HE[to] + '. ממשיכים להקליד.';
+    return auto ? '✓ Fixed by itself.' : '✓ Keyboard switched to ' + NAMES[to] + '. Just keep typing.';
   }
   var badge = document.getElementById('appBadge');
   function scene(n) { var a = APPS[n % APPS.length]; appName.textContent = a.app; badge.textContent = a.letter; badge.style.setProperty('--badge', a.color); ctx.innerHTML = a.ctx;
     root.dataset.app = a.term ? 'term' : a.letter; return a; }
 
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    var r = script[0]; scene(0); setLine(r[0][1], 'is-fixed'); kb.textContent = r[2]; hint.textContent = hintFor(r[3] === 'auto' && os !== 'win', r[2]); hint.classList.add('show');
+    var r = script[0]; scene(0); setLine(r[0][1], 'is-fixed'); kb.textContent = r[2]; hint.textContent = hintFor(r[3] === 'auto', r[2]); hint.classList.add('show');
     return;
   }
   async function type(text, keep) {
@@ -167,7 +199,7 @@
   (async function loop() {
     for (var n = 0; ; n++) {
       var s = script[n % script.length], src = s[0][0], dst = s[0][1], a = scene(n);
-      var auto = s[3] === 'auto' && !a.term && os !== 'win';
+      var auto = s[3] === 'auto' && !a.term;
       kb.textContent = s[1]; kb.parentNode.classList.remove('flash'); hint.classList.remove('show'); hint.textContent = '';
       setLine('', 'is-typed'); await wait(600);
       if (auto) { // sure after two words: fixed by itself, then you keep typing in the right language
@@ -177,7 +209,7 @@
         setLine(dw.slice(0, k).join(' ') + (dw.length > k ? ' ' : ''), 'is-fixed');
         kb.textContent = s[2]; kb.parentNode.classList.add('flash'); hint.textContent = hintFor(true, s[2]); hint.classList.add('show');
         if (dw.length > k) { await wait(500); await type(dw.slice(k).join(' '), true); line.className = 'line is-fixed'; }
-      } else { // not sure, Windows, or a terminal: the bubble asks, Tab fixes
+      } else { // not sure, or a terminal: the bubble asks, Tab fixes
         await type(src);
         await wait(450); sug.textContent = dst; sug.dir = dirOf(dst); fixLabel.textContent = 'Fix + switch to ' + NAMES[s[2]]; bubble.hidden = false;
         await wait(1900); fix.classList.add('pressed'); await wait(220); fix.classList.remove('pressed'); bubble.hidden = true;

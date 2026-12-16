@@ -9,6 +9,56 @@
   document.querySelectorAll('.glyph').forEach(function (el) { el.textContent = g; });
 
 
+  // hero: the old way, played out: type, gibberish, delete, switch, type it all again; then the three chores are crossed out
+  (function () {
+    var box = document.getElementById('ugh'), txt = document.getElementById('ughText'), kbEl = document.getElementById('ughKb'), ch = document.getElementById('chores');
+    if (!box || !ch) return;
+    var k = H.hasHe ? 'he' : ((H.heroPairs && H.heroPairs[0]) || 'he'), p = H.PAIRS[k], LONG = {
+          // one long line per visitor language, typed on the English keyboard by mistake (standard layouts; Assaf 2026-12-17:
+          // the animation follows the visitor's keyboards, like the app demo; any visitor with Hebrew gets the Hebrew line).
+          // Pairs without one join their example lines.
+          he: ['tbh csrl vch,v utdhg cgus gar seu,', 'אני בדרך הביתה ואגיע בעוד עשר דקות'],
+          ru: ['z e;t tle ljvjq b ,ele xthtp ltcznm vbyen', 'я уже еду домой и буду через десять минут'],
+          uk: ['z d;t ]le ljljve s ,ele pf ltcznm [dbkby', 'я вже їду додому і буду за десять хвилин'],
+          ar: ["hkh td hg'vdr hgn hgfdj ,kgjrd fu] uav ]rhzr", 'انا في الطريق الى البيت ونلتقي بعد عشر دقائق'],
+          el: ['ua e;imai eke;i se d;eka lept;a', 'θα είμαι εκεί σε δέκα λεπτά']
+        },
+        // a long line, so the retyping feels long (Assaf 2026-12-17); other pairs join their example lines
+        ln = LONG[k] || [p.lines.map(function (l) { return l[0]; }).join(' '), p.lines.map(function (l) { return l[1]; }).join(' ')],
+        bad = ln[0], good = ln[1];
+    var lis = ch.querySelectorAll('li'), field = box.querySelector('.ugh-field');
+    function dirFor(t) { field.dir = RTL.test(t) ? 'rtl' : 'ltr'; }
+    function now(i) { lis.forEach(function (l, j) { l.classList.toggle('now', j === i); }); }
+    function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { dirFor(good); txt.textContent = good; kbEl.textContent = p.kb[1]; ch.classList.add('done'); return; }
+    async function run() {
+      for (;;) {
+        ch.classList.remove('done'); box.className = 'ugh'; kbEl.textContent = p.kb[0]; txt.textContent = ''; dirFor(bad); now(-1);
+        await wait(1800);
+        for (var i = 0; i < bad.length; i++) { txt.textContent += bad[i]; await wait(55 + Math.random() * 45); }
+        await wait(500); box.classList.add('bad'); await wait(1100);
+        now(0); box.classList.remove('bad');
+        while (txt.textContent.length) { txt.textContent = txt.textContent.slice(0, -1); await wait(30); }
+        await wait(300); now(1); await wait(350); box.classList.add('flip'); kbEl.textContent = p.kb[1]; await wait(600); box.classList.remove('flip');
+        now(2); dirFor(good); await wait(250);
+        for (var j = 0; j < good.length; j++) { txt.textContent += good[j]; await wait(110 + Math.random() * 70); }
+        await wait(500); now(-1); ch.classList.add('done'); await wait(3200);
+      }
+    }
+    // start when the field is in view and the app demo has mostly scrolled away, so the two animations never share a view
+    // and the loop never plays off-screen (the markup ships the end state for no-JS)
+    // until it starts: the chosen pair's end state (the markup ships the Hebrew one for no-JS)
+    dirFor(good); txt.textContent = good; kbEl.textContent = p.kb[1]; ch.classList.add('done');
+    var demo = document.querySelector('.hero .demo');
+    if (!('IntersectionObserver' in window) || !demo) { run(); return; }
+    var seen = false, demoShown = true;
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.target === box) seen = e.intersectionRatio >= 0.9; else demoShown = e.intersectionRatio > 0.25; });
+      if (seen && !demoShown) { io.disconnect(); run(); }
+    }, { threshold: [0, 0.25, 0.5, 0.9, 1] });
+    io.observe(box); io.observe(demo);
+  })();
+
   // install: Mac / Windows switch, starting on the visitor's system
   var tm = document.getElementById('t-mac'), tw = document.getElementById('t-win');
   function inst(which) {
@@ -32,10 +82,10 @@
   if (fo && !H.hasHe) {
     var a = ACC[H.visitor] || ACC.ru;
     fo.innerHTML = '<div><dt>correct words changed by mistake</dt><dd>' + a.changed + '</dd><p>Not one of the ' + a.name + ' words typed correctly in the test was changed.</p></div>' +
-      '<div><dt>wrong-keyboard words missed</dt><dd>' + a.missed + '</dd><p>' + a.name + ' typed on the English keyboard and left as it was.</p></div>';
+      '<div><dt>wrong-language words missed</dt><dd>' + a.missed + '</dd><p>' + a.name + ' typed in the wrong language and left as it was.</p></div>';
     // Legal claim 9: the "simulated" label sits right under the numbers. [version] still to fill.
     document.getElementById('scopeOther').textContent = 'Tested' + (H.visitor === 'el' ? ' on Mac' : '') + ' on ' + a.words + ' ' + a.name + ' words next to English (version 0.1.14). ' +
-      'The wrong-keyboard typing was simulated from real text and hasn’t been tried on a physical ' + a.name + ' keyboard yet. Missed means neither fixed nor offered in the bubble.';
+      'The wrong-language typing was simulated from real text and hasn’t been tried on a physical ' + a.name + ' keyboard yet. Missed means neither fixed nor offered in the bubble.';
   }
 
   var art = document.querySelector('.art'), row = document.getElementById('wordRow'), roT = document.getElementById('roTyped'), roF = document.getElementById('roFixed');
@@ -50,7 +100,7 @@
   function build(w) {
     var n = Math.min(w.src.length, w.dst.length), h = '';
     for (var i = 0; i < n; i++) h += '<span class="cap"><b>' + w.src[i] + '</b><i>' + w.dst[i] + '</i></span>';
-    row.innerHTML = h; roT.textContent = ''; roF.textContent = w.dst; roF.dir = RTL.test(w.dst) ? 'rtl' : 'ltr';
+    row.innerHTML = h; roT.textContent = ''; roT.dir = RTL.test(w.src) ? 'rtl' : 'ltr'; roF.textContent = w.dst; roF.dir = RTL.test(w.dst) ? 'rtl' : 'ltr';
     art.dataset.state = 'typing';
   }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
