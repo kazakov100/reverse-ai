@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="/assets/typonik/base.css">
 <link rel="stylesheet" href="/assets/typonik/style.css">
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-window.va('beforeSend', function (e) { var u = new URL(e.url); return Object.assign({}, e, { url: u.origin + u.pathname }); });</script>
+window.va('beforeSend', function (e) { var u = new URL(e.url); var os = /^\/get(\/he)?$/.test(u.pathname) && /^#(mac|win)$/.test(u.hash) ? u.hash : ''; return Object.assign({}, e, { url: u.origin + u.pathname + os }); });</script>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body class="get">
@@ -57,13 +57,14 @@ window.va('beforeSend', function (e) { var u = new URL(e.url); return Object.ass
   // system: #mac, #win or #phone (links between pages and previews; query strings don't survive in hosted previews), else ?os=, else the user agent
   function pickOs() {
     var h = location.hash.slice(1), q = new URLSearchParams(location.search).get('os'), ua = navigator.userAgent, touch = navigator.maxTouchPoints > 1;
-    var os = ['mac', 'win', 'phone'].indexOf(h) > -1 ? h : q || (/Windows/.test(ua) ? 'win' : (/iPhone|iPad|iPod|Android/.test(ua) || (/Macintosh/.test(ua) && touch)) ? 'phone' : 'mac');
+    var phone = /iPhone|iPad|iPod|Android/.test(ua) || (/Macintosh/.test(ua) && touch); // a phone never gets an installer, even from #mac/#win
+    var os = phone ? 'phone' : ['mac', 'win', 'phone'].indexOf(h) > -1 ? h : q || (/Windows/.test(ua) ? 'win' : 'mac');
     document.getElementById('getPc').hidden = os === 'phone'; document.getElementById('getPhone').hidden = os !== 'phone';
     document.querySelectorAll('[data-os-only]').forEach(function (el) { el.hidden = el.dataset.osOnly !== (os === 'win' ? 'win' : 'mac'); });
     return os;
   }
   var os0 = pickOs(); window.addEventListener('hashchange', pickOs);
-  if ((os0 === 'mac' || os0 === 'win') && !location.hash && !new URLSearchParams(location.search).get('os'))
+  if ((os0 === 'mac' || os0 === 'win') && !new URLSearchParams(location.search).get('os')) // #mac/#win come from the home buttons: download too
     location.href = os0 === 'mac' ? 'https://github.com/kazakov100/reverse-ai/releases/latest/download/Typonik-mac.dmg' : 'https://github.com/kazakov100/reverse-ai/releases/latest/download/Typonik-windows.zip';
   // Engineering: location.href = release URL for os here (see code/site-main/get/index.html)
   var b = document.getElementById('copyLink');
