@@ -11,6 +11,7 @@
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
+<p class="rename">‏reverse.ai הופך ל-Typonik. ההורדה עדיין נקראת reverse.ai עד העדכון הבא.</p>
 <header class="nav">
   <div class="wrap nav-in">
     <a class="brand" href="#top"><span class="logo" aria-hidden="true"><b>A</b><i class="glyph">ש</i></span><span class="nm">Typonik</span></a>
@@ -90,6 +91,7 @@
       <h2 class="he-only">עברית ואנגלית, ועוד עשר שפות.</h2>
       <h2 class="no-he">רוסית, אוקראינית, יוונית וערבית עובדות לצד אנגלית ברגע שמוסיפים את המקלדת שלהן.</h2>
       <p>כל שפה נבדקת לדיוק בשני הכיוונים לפני שהיא יוצאת.</p>
+    <p class="limit he-only">מקלדת עברית ומקלדת רוסית יחד עדיין לא נתמכות: כששתיהן מותקנות, reverse.ai עלול לשנות מילים נכונות ברוסית. תיקון בדרך.</p>
     </div>
     <div class="pairs">
       <div class="pair-tabs" id="pair-tabs" role="group" aria-label="שפות"></div>
@@ -105,13 +107,12 @@
 <section class="acc" id="accuracy">
   <div class="wrap">
     <h2>מספרים, לא הבטחות.</h2>
-    <div class="figs-text he-only"><p>בבדיקת עברית–אנגלית שלנו במק וב-Windows (טקסט אמיתי מסט בדיקה נפרד, הקלדה מדומה דרך פריסות המקלדת האמיתיות, הגדרות ברירת מחדל, גרסה 0.1.14):</p>
-    <ul>
-      <li>אנגלית שהוקלדה במקלדת עברית: 99.49% תוקנו אוטומטית; 0.301% מתוך 105,282 מילים פוספסו (0.312% במקלדת Hebrew – QWERTY במק).</li>
-      <li>עברית שהוקלדה במקלדת אנגלית: 99.41% תוקנו אוטומטית; 0.06% מתוך 106,661 מילים פוספסו.</li>
-      <li>טקסט נכון: 0 מתוך 99,265 מילים באנגלית שונו; 3 מתוך 114,317 מילים בעברית שונו, כולן בשורה אחת.</li>
-    </ul></div>
-    <p class="scope he-only">פוספסו: לא תוקנו וגם לא הוצעו בבועה.</p>
+    <dl class="figs he-only">
+      <div><dt>מילים נכונות ששונו בטעות</dt><dd>3</dd><p>3 מתוך 213,582 מילים שהוקלדו נכון.</p></div>
+      <div><dt>מילים בשפה הלא נכונה שפוספסו</dt><dd>0.18%</dd><p>מתוך 211,943 מילים שהוקלדו במקלדת הלא נכונה.</p></div>
+      <div><dt>בועות מיותרות</dt><dd>13</dd><p>13 מתוך 213,582 מילים שהוקלדו נכון קיבלו בועה שלא היה בה צורך. אפשר פשוט להתעלם.</p></div>
+    </dl>
+    <p class="scope he-only">עברית ואנגלית, גרסה 0.1.13, סט בדיקה נפרד, הגדרות ברירת מחדל, במק. ההקלדה במקלדת הלא נכונה נוצרה בסימולציה מטקסט אמיתי, כך שבשימוש אמיתי התוצאות יכולות להיות שונות. פוספסו: לא תוקנו וגם לא הוצעו בבועה.</p>
     <dl class="figs no-he" id="figsOther"></dl>
     <p class="scope no-he" id="scopeOther"></p>
   </div>
@@ -144,11 +145,11 @@
     </div>
     <div class="inst-steps">
       <ol class="steps-list" id="p-mac" role="tabpanel" aria-labelledby="t-mac">
-        <li>פותחים את <code><span class="nm">Typonik</span>-mac.dmg</code> שהורדתם וגוררים את <span class="nm">Typonik</span> לתיקיית Applications.</li><li>פותחים את האפליקציה. בפעם הראשונה macOS ישאל אם לפתוח אפליקציה שהורדה מהאינטרנט: לוחצים <b>פתח</b>.</li><li>חלון ההגדרה יבקש הרשאת נגישות (בחלק מהמחשבים גם ניטור קלט). לוחצים על הכפתור ומדליקים את <span class="nm">Typonik</span> ברשימה.</li><li>זהו. האפליקציה יושבת בשורת התפריטים למעלה ונפתחת לבד כשנכנסים למחשב.</li>
+        <li>פותחים את <code>reverse.ai-mac.dmg</code> שהורדתם וגוררים את reverse.ai לתיקיית Applications.</li><li>פותחים את האפליקציה. בפעם הראשונה macOS ישאל אם לפתוח אפליקציה שהורדה מהאינטרנט: לוחצים <b>פתח</b>.</li><li>חלון ההגדרה יבקש הרשאת נגישות (בחלק מהמחשבים גם ניטור קלט). לוחצים על הכפתור ומדליקים את reverse.ai ברשימה.</li><li>זהו. האפליקציה יושבת בשורת התפריטים למעלה ונפתחת לבד כשנכנסים למחשב.</li>
       </ol>
       <p class="note" data-panel="mac">מחשב של העבודה? אם אין לכם אפשרות להפעיל את הרשאת הנגישות, שלחו ל-IT את <a href="/it">עמוד ה-IT</a>. הם יכולים גם להתקין לכם את האפליקציה.</p>
       <ol class="steps-list" id="p-win" role="tabpanel" aria-labelledby="t-win" hidden>
-        <li>מחלצים את <code><span class="nm">Typonik</span>-windows.zip</code> שהורדתם ומריצים את <code><span class="nm">Typonik</span>.exe</code>.</li><li>אם קופצת ההודעה "Windows protected your PC" (גרסת הבטא עוד לא חתומה): לוחצים <b>More info</b> ואז <b>Run anyway</b>.</li><li>זהו. האפליקציה יושבת במגש המערכת (החץ ^ ליד השעון) ועולה יחד עם ווינדוס.</li><li>זו גרסת הווינדוס הראשונה. אם משהו לא עובד, ראו <a href="#help">משהו לא עבד?</a> למטה.</li>
+        <li>מחלצים את <code>reverse.ai-windows.zip</code> שהורדתם ומריצים את <code>reverse.ai.exe</code>.</li><li>אם קופצת ההודעה "Windows protected your PC" (גרסת הבטא עוד לא חתומה): לוחצים <b>More info</b> ואז <b>Run anyway</b>.</li><li>זהו. האפליקציה יושבת במגש המערכת (החץ ^ ליד השעון) ועולה יחד עם ווינדוס.</li><li>זו גרסת הווינדוס הראשונה. אם משהו לא עובד, ראו <a href="#help">משהו לא עבד?</a> למטה.</li>
       </ol>
     </div>
   </div>
@@ -158,7 +159,7 @@
   <div class="wrap faq-in">
     <div class="faq-head">
       <h2>שאלות נפוצות</h2>
-      <p>"התפריט" הוא האייקון של <span class="nm">Typonik</span> בשורת התפריטים (מק) או במגש המערכת ליד השעון (ווינדוס).</p>
+      <p>"התפריט" הוא האייקון של reverse.ai (בקרוב Typonik) בשורת התפריטים (מק) או במגש המערכת ליד השעון (ווינדוס).</p>
     </div>
     <div class="qs">
       <details><summary>הוא מתקן גם מילה בודדת?</summary><p>כן. מילה בודדת שהוקלדה בשפה הלא נכונה, כמו <code>,usv</code> במקום תודה, מקבלת בועה כשעוצרים רגע לפני השליחה.</p></details>
@@ -167,7 +168,7 @@
       <details><summary>מה אפשר להגדיר?</summary><p>רגישות (Strict או Balanced), Smart mode (בדיקת AI שרצה על המחשב שלכם כשאתם עוצרים להקליד), ותיקון אוטומטי כשהוא בטוח. הכול בתפריט.</p></details>
       <details><summary>איך מעדכנים?</summary><p>כשיוצאת גרסה חדשה, <span class="nm">Typonik</span> מודיע על זה פעם אחת. בוחרים בתפריט <b>Download version…</b> ומתקינים כמו בפעם הראשונה. הוא אף פעם לא מתקין גרסה חדשה לבד. קובצי שפה משופרים, חתומים על ידינו, מגיעים עם הבדיקה היומית.</p></details>
       <details><summary>יש לי מחשב של העבודה. ה-IT יאשרו?</summary><p>שלחו להם את <a href="/it">עמוד ה-IT</a>. כתוב שם מה האפליקציה עושה ומה היא צריכה, והם יכולים גם להתקין אותה בשבילכם.</p></details>
-      <details class="he-only"><summary>מקלדת עברית לצד מקלדת רוסית או אוקראינית</summary><p>בבדיקות שלנו במק, במקלדות Russian – PC,‏ Russian,‏ Ukrainian ו-Ukrainian – Legacy, מילים נכונות ברוסית ובאוקראינית נשארו כמו שהוקלדו.</p></details>
+      <details class="he-only"><summary>יש לי מקלדת עברית ומקלדת רוסית. זה עובד?</summary><p>מקלדת עברית ומקלדת רוסית יחד עדיין לא נתמכות: כששתיהן מותקנות, reverse.ai עלול לשנות מילים נכונות ברוסית. תיקון בדרך.</p></details>
     </div>
   </div>
 </section>

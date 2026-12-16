@@ -28,9 +28,9 @@
   };
   var ORDER = ['he', 'ru', 'uk', 'el', 'ar', 'es', 'fr', 'de', 'it', 'pt', 'id'];
   var T = {
-    en: { typed: 'Typed on the wrong keyboard', fixed: 'Fixed', arabic: 'English typed on the Arabic keyboard is fixed as you type. Arabic typed on the English keyboard is offered in the bubble.', greek: 'Greek works on Mac only, for now.',
+    en: { typed: 'Typed on the wrong keyboard', fixed: 'Fixed', arabic: 'Arabic fixes wait in the bubble.', greek: 'Greek works on Mac only, for now.',
           mean: 'Did you mean', tab: 'Fix', not: 'Not now', oneClick: 'Fixed in one click.' },
-    he: { typed: 'הוקלד בשפה הלא נכונה', fixed: 'תוקן', arabic: 'אנגלית שהוקלדה במקלדת ערבית מתוקנת תוך כדי הקלדה. ערבית שהוקלדה במקלדת אנגלית מוצעת בבועה.', greek: 'יוונית עובדת בינתיים רק במק.',
+    he: { typed: 'הוקלד בשפה הלא נכונה', fixed: 'תוקן', arabic: 'בערבית, התיקון מחכה בבועה.', greek: 'יוונית עובדת בינתיים רק במק.',
           mean: 'Did you mean', tab: 'Fix', not: 'Not now', oneClick: 'מתקנים בלחיצה אחת.' }
   };
   var root = document.documentElement, ui = root.lang === 'he' ? 'he' : 'en', t = T[ui];

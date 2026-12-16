@@ -11,6 +11,7 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<p class="rename">reverse.ai is becoming Typonik. The download is still called reverse.ai until the next update.</p>
 <header class="nav">
   <div class="wrap nav-in">
     <a class="brand" href="#top"><span class="logo" aria-hidden="true"><b>A</b><i class="glyph">ש</i></span><span class="nm">Typonik</span></a>
@@ -90,6 +91,7 @@
       <h2 class="he-only">Hebrew and English, plus ten more languages.</h2>
       <h2 class="no-he">Russian, Ukrainian, Greek and Arabic work next to English as soon as you add that keyboard.</h2>
       <p>Each language is tested for accuracy in both directions before it ships.</p>
+    <p class="limit he-only">Hebrew and Russian keyboards together aren’t supported yet: with both added, reverse.ai can change correct Russian words. A fix is on the way.</p>
     </div>
     <div class="pairs">
       <div class="pair-tabs" id="pair-tabs" role="group" aria-label="Languages"></div>
@@ -105,13 +107,12 @@
 <section class="acc" id="accuracy">
   <div class="wrap">
     <h2>Measured, not promised.</h2>
-    <div class="figs-text he-only"><p>In our Hebrew–English test on Mac and Windows (real text from a held-out test set, typing simulated through the real keyboard layouts, default settings, version 0.1.14):</p>
-    <ul>
-      <li>English typed on the Hebrew keyboard: 99.49% fixed automatically; 0.301% of 105,282 words missed (0.312% on the Mac’s Hebrew – QWERTY keyboard).</li>
-      <li>Hebrew typed on the English keyboard: 99.41% fixed automatically; 0.06% of 106,661 words missed.</li>
-      <li>Correct text: 0 of 99,265 English words changed; 3 of 114,317 Hebrew words changed, all in one line.</li>
-    </ul></div>
-    <p class="scope he-only">Missed means neither fixed nor offered in the bubble.</p>
+    <dl class="figs he-only">
+      <div><dt>correct words changed by mistake</dt><dd>3</dd><p>3 of 213,582 correctly typed words.</p></div>
+      <div><dt>wrong-keyboard words missed</dt><dd>0.18%</dd><p>Of 211,943 words typed on the wrong keyboard.</p></div>
+      <div><dt>unneeded bubbles</dt><dd>13</dd><p>13 of 213,582 correctly typed words got a bubble they didn’t need. You can ignore it.</p></div>
+    </dl>
+    <p class="scope he-only">Hebrew and English, version 0.1.13, held-out test set, default settings, on Mac. Wrong-keyboard typing is simulated from real text, so real use can differ. Missed means neither fixed nor offered in the bubble.</p>
     <dl class="figs no-he" id="figsOther"></dl>
     <p class="scope no-he" id="scopeOther"></p>
   </div>
@@ -144,11 +145,11 @@
     </div>
     <div class="inst-steps">
       <ol class="steps-list" id="p-mac" role="tabpanel" aria-labelledby="t-mac">
-        <li>Open the downloaded <code><span class="nm">Typonik</span>-mac.dmg</code> and drag <span class="nm">Typonik</span> into Applications.</li><li>Open it. macOS asks once whether to open an app downloaded from the internet: click <b>Open</b>.</li><li>A setup window asks for Accessibility (some Macs also ask for Input Monitoring). Click the button and turn on <span class="nm">Typonik</span>.</li><li>That’s it. It lives in the menu bar and starts by itself when you log in.</li>
+        <li>Open the downloaded <code>reverse.ai-mac.dmg</code> and drag reverse.ai into Applications.</li><li>Open it. macOS asks once whether to open an app downloaded from the internet: click <b>Open</b>.</li><li>A setup window asks for Accessibility (some Macs also ask for Input Monitoring). Click the button and turn on reverse.ai.</li><li>That’s it. It lives in the menu bar and starts by itself when you log in.</li>
       </ol>
       <p class="note" data-panel="mac">Company Mac? If you can’t turn on Accessibility, send your IT team <a href="/it">the IT page</a>. They can also install it for you.</p>
       <ol class="steps-list" id="p-win" role="tabpanel" aria-labelledby="t-win" hidden>
-        <li>Unzip the downloaded <code><span class="nm">Typonik</span>-windows.zip</code> and run <code><span class="nm">Typonik</span>.exe</code>.</li><li>If Windows shows “Windows protected your PC” (this beta isn’t signed yet): <b>More info</b>, then <b>Run anyway</b>.</li><li>That’s it. It lives in the tray (^ near the clock) and starts with Windows.</li><li>First Windows build: if something misbehaves, see <a href="#help">Something off?</a> below.</li>
+        <li>Unzip the downloaded <code>reverse.ai-windows.zip</code> and run <code>reverse.ai.exe</code>.</li><li>If Windows shows “Windows protected your PC” (this beta isn’t signed yet): <b>More info</b>, then <b>Run anyway</b>.</li><li>That’s it. It lives in the tray (^ near the clock) and starts with Windows.</li><li>First Windows build: if something misbehaves, see <a href="#help">Something off?</a> below.</li>
       </ol>
     </div>
   </div>
@@ -158,7 +159,7 @@
   <div class="wrap faq-in">
     <div class="faq-head">
       <h2>Good to know</h2>
-      <p>The menu is the <span class="nm">Typonik</span> icon in the menu bar (Mac) or in the tray near the clock (Windows).</p>
+      <p>The menu is the reverse.ai icon (soon Typonik) in the menu bar (Mac) or in the tray near the clock (Windows).</p>
     </div>
     <div class="qs">
       <details><summary>Does it catch a single word?</summary><p>Yes. A word typed alone on the wrong keyboard, like <code>,usv</code> for תודה, gets the bubble when you pause before sending.</p></details>
@@ -167,7 +168,7 @@
       <details><summary>What can I change?</summary><p>Strict or Balanced sensitivity, Smart mode (an AI check that runs on your computer when you pause), and automatic fixes when it’s sure. All in the menu.</p></details>
       <details><summary>How do I get new versions?</summary><p>When a new version is out, <span class="nm">Typonik</span> tells you once. Menu, then <b>Download version…</b>, then install it like the first time. It never installs a new version by itself. Improved language files, signed by us, arrive with the daily check.</p></details>
       <details><summary>I’m on a company Mac. Will IT allow it?</summary><p>Send your IT team <a href="/it">the IT page</a>. It lists what the app does and needs, and they can install it for you.</p></details>
-      <details class="he-only"><summary>Hebrew next to Russian or Ukrainian keyboards</summary><p>In our tests on Mac, on the Russian – PC, Russian, Ukrainian and Ukrainian – Legacy keyboards, correct Russian and Ukrainian words were left as typed.</p></details>
+      <details class="he-only"><summary>I have Hebrew and Russian keyboards. Does it work?</summary><p>Hebrew and Russian keyboards together aren’t supported yet: with both added, reverse.ai can change correct Russian words. A fix is on the way.</p></details>
     </div>
   </div>
 </section>

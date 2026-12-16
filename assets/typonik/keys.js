@@ -34,7 +34,7 @@
     fo.innerHTML = '<div><dt>correct words changed by mistake</dt><dd>' + a.changed + '</dd><p>Not one of the ' + a.name + ' words typed correctly in the test was changed.</p></div>' +
       '<div><dt>wrong-keyboard words missed</dt><dd>' + a.missed + '</dd><p>' + a.name + ' typed on the English keyboard and left as it was.</p></div>';
     // Legal claim 9: the "simulated" label sits right under the numbers. [version] still to fill.
-    document.getElementById('scopeOther').textContent = 'Tested' + (H.visitor === 'el' ? ' on Mac' : '') + ' on ' + a.words + ' ' + a.name + ' words next to English (version 0.1.14). ' +
+    document.getElementById('scopeOther').textContent = 'Tested on Mac on ' + a.words + ' ' + a.name + ' words next to English (version 0.1.13). ' +
       'The wrong-keyboard typing was simulated from real text and hasn’t been tried on a physical ' + a.name + ' keyboard yet. Missed means neither fixed nor offered in the bubble.';
   }
 
