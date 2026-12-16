@@ -71,6 +71,13 @@ The dashboard:
 - shows "active installs" (all reports minus the "0 days" part) only when the "0 days" part is shown;
 - shows the average update checks a day only when no day in the period is hidden.
 
+## Both requests
+- `Content-Type: application/json` is required, and a request with an `Origin` header is refused (415). That keeps
+  web pages in other people's browsers from sending them (a browser adds Origin to a cross-site POST, and JSON needs
+  a preflight we never answer). The apps send no Origin.
+- **The counts can be inflated:** anyone can send these requests from a script, and without an ID the server can't
+  tell. The per-address rate limit keeps it small; treat a sudden jump as suspect, not as growth.
+
 ## Privacy notes
 - **No ID, no IP, no time of day, no user agent** is written to our database, and nothing is logged by our code.
 - **Neon's restore history** (point-in-time restore) keeps every change to the database, with its time, for the

@@ -59,7 +59,7 @@
     if (!data.usage) { tiles.append(el('p', data.error || 'No usage totals yet.', 'dash-note')); return; }
     const u = data.usage, last = u.updateChecks.series[u.updateChecks.series.length - 1];
     tiles.append(
-      tile('Update checks today', last.n, 'so far, UTC'),
+      tile('Update checks', last.n, `${short(last.day)}, the last full day`),
       tile('Update checks a day', u.updateChecks.dayAverage ?? '—',
         u.updateChecks.dayAverage == null ? 'hidden: a day under 10 in the period' : `average, last ${u.days} days`),
       tile('Active installs', u.weekly.active, `week of ${short(u.weekly.from)}, 1+ days used`),
@@ -75,6 +75,36 @@
       Object.entries(u.weekly.ages.parts).map(([k, n]) => ({ cells: [AGE_LABELS[k] || k, n] })));
     table($('weeks'), ['Week (Mon–Sun)', 'Weekly reports', 'Active installs'],
       u.weeks.map(w => ({ cells: [`${short(w.from)} – ${short(w.to)}`, w.reports, w.active] })));
+  }
+
+  const PAGE_LABELS = { home: 'Home', home_he: 'Home (Hebrew)', get: 'Download page', get_he: 'Download page (Hebrew)',
+    privacy: 'Privacy', terms: 'Terms', it: 'IT teams', manage: 'Manage', thanks: 'Thanks', other: 'Other' };
+  const PLACE_LABELS = { top: 'Top bar', hero: 'Hero', hero_other: 'Hero, other system', bottom: 'Bottom' };
+  let countryName = c => c.toUpperCase();
+  try { const dn = new Intl.DisplayNames(['en'], { type: 'region' }); countryName = c => (c === 'xx' ? 'Unknown' : dn.of(c.toUpperCase()) || c); } catch { /* codes */ }
+
+  function showSite(data) {
+    const s = data.site, off = !s || (s.visits === 0 && s.views === 0);
+    $('site-off').textContent = !s ? (data.error || '') : off ? 'No website counts yet. They start once SITE_COUNTS=on is set in Vercel (after the privacy page says so).' : '';
+    $('site-body').hidden = off;
+    if (off) return;
+    const c = s.clicks, n = o => Object.values(o).reduce((a, b) => a + b, 0);
+    $('site-tiles').replaceChildren(
+      tile('Visits', s.visits, `last ${s.series.length} days`), tile('Page views', s.views),
+      tile('Download clicks', n(c.places), 'all buttons'), tile('Downloads started', n(c.started), 'on /get, from a button'),
+    );
+    bars($('visits-chart'), s.series);
+    const month = t => new Date(`${t.from}T00:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    table($('countries'), ['Country', ...s.countries.map(month)], (() => {
+      const keys = [...new Set(s.countries.flatMap(t => Object.keys(t.parts)))].sort((a, b) => (a === 'other') - (b === 'other'));
+      return keys.map(k => ({ cells: [k === 'other' ? 'Other' : countryName(k), ...s.countries.map(t => t.parts[k] ?? '–')] }));
+    })());
+    table($('pages'), ['Page', 'Views'], Object.entries(s.pages).map(([k, v]) => ({ cells: [PAGE_LABELS[k] || k, v] })));
+    table($('places'), ['Button', 'Clicks'], Object.entries(c.places).map(([k, v]) => ({ cells: [PLACE_LABELS[k] || k, v] })));
+    table($('site-os'), ['', 'Mac', 'Windows'], [
+      { cells: ['Clicks', c.os.mac || 0, c.os.win || 0] }, { cells: ['Downloads started', c.started.mac || 0, c.started.win || 0] },
+      { cells: ['“Download again”', c.again.mac || 0, c.again.win || 0] },
+    ]);
   }
 
   function showDownloads(releases, note) {
@@ -124,6 +154,7 @@
       const data = await res.json();
       if (ticket !== latest) return;
       showUsage(data);
+      showSite(data);
       if (!releasesLoaded) { releasesLoaded = true; loadDownloads(data.sample ? data.releases : null); }
       loadedAt = Date.now();
       $('updated').textContent = `Updated ${new Date(loadedAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`;

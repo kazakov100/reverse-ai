@@ -117,6 +117,18 @@ test('a ping with anything else is 400 and writes nothing; over 128 bytes 413; d
   assert.equal((await ping({ v: 1, os: 'mac' })).status, 503);
 });
 
+test('check and weekly refuse what a web page could send: no JSON content type, or an Origin header (415)', async () => {
+  for (const [handler, url, body] of [[checks.POST, '/api/v1/check', '{"v":1,"os":"mac"}'], [weekly.POST, '/api/v1/weekly', '{"v":1,"days_used":3,"age":"lt1w"}']]) {
+    const post = headers => handler(new Request(`https://typonik.io${url}`, { method: 'POST', headers: { 'x-forwarded-for': '1.2.3.4', ...headers }, body }));
+    assert.equal((await post({ 'content-type': 'text/plain' })).status, 415);
+    assert.equal((await post({})).status, 415);
+    assert.equal((await post({ 'content-type': 'application/json', origin: 'https://evil.example' })).status, 415);
+    assert.equal((await post({ 'content-type': 'application/json', origin: 'https://typonik.io' })).status, 415);
+    assert.equal((await post({ 'content-type': 'application/json; charset=utf-8' })).status, 201);
+  }
+  assert.equal(queries.length, 2);
+});
+
 test('nothing sits in front of update.json any more: no middleware, no rewrite', () => {
   assert.ok(!existsSync(new URL('../middleware.js', import.meta.url)));
   const vercel = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
@@ -147,6 +159,37 @@ test('maskGroup hides small parts, and one more when a single hidden part could 
   assert.deepEqual(maskGroup({ a: 20, b: 0, c: 0, d: 30 }), { total: 50, parts: { a: '<10', b: '<10', c: '<10', d: 30 } });
 });
 
+test('maskGroup, brute force: knowing the rule, no hidden part can be worked out to one exact value', () => {
+  // every split of 2–4 parts with a total up to 36: group inputs by what the dashboard would show, then check that
+  // each hidden part could still have at least two values (all inputs with the same total fit in 0..36, so none is missed)
+  const R = 36;
+  for (const n of [2, 3, 4]) {
+    const seen = new Map();
+    const parts = Array(n).fill(0);
+    const walk = (i, left) => {
+      if (i === n) {
+        const g = maskGroup(Object.fromEntries(parts.map((v, k) => [`k${k}`, v])));
+        if (g.total === '<10') return;
+        const key = JSON.stringify(g);
+        if (!seen.has(key)) seen.set(key, parts.map(() => new Set()));
+        parts.forEach((v, k) => seen.get(key)[k].add(v));
+        return;
+      }
+      for (let v = 0; v <= left; v++) { parts[i] = v; walk(i + 1, left - v); }
+    };
+    walk(0, R);
+    for (const [key, sets] of seen) {
+      const g = JSON.parse(key);
+      Object.values(g.parts).forEach((v, k) => { if (v === '<10') assert.ok(sets[k].size > 1, `${key}: part ${k} is always ${[...sets[k]]}`); });
+    }
+  }
+});
+
+test('maskGroup, the review\'s interval example: 9 and 19 hidden next to a shown 19 would be pinned down', () => {
+  const g = maskGroup({ 0: 50, 1: 9, 2: 19, 3: 19 });
+  assert.deepEqual(g, { total: 97, parts: { 0: 50, 1: '<10', 2: '<10', 3: '<10' } });
+});
+
 test('maskGroup, any input: the hidden parts never add up to 1–9 or 0 next to a shown total', () => {
   let seed = 7;
   const rand = n => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
@@ -156,7 +199,11 @@ test('maskGroup, any input: the hidden parts never add up to 1–9 or 0 next to 
     const hiddenKeys = Object.keys(g.parts).filter(k => g.parts[k] === '<10');
     const hiddenSum = hiddenKeys.reduce((s, k) => s + counts[k], 0);
     for (const k of Object.keys(counts)) if (counts[k] < 10) assert.equal(g.parts[k], '<10');
-    if (g.total !== '<10' && hiddenKeys.length) assert.ok(hiddenSum >= 10, JSON.stringify(counts));
+    if (g.total !== '<10' && hiddenKeys.length) {
+      assert.ok(hiddenSum >= 10, JSON.stringify(counts));
+      const shown = Object.keys(counts).filter(k => g.parts[k] !== '<10').map(k => counts[k]);
+      assert.ok(shown.every(v => v >= hiddenSum), JSON.stringify(counts));
+    }
   }
 });
 
@@ -168,16 +215,24 @@ test('summarize: update checks per day, masked per day; the average only when no
   const full = [];
   for (let i = 0; i < 7; i++) full.push(row(addDays('2026-12-17', -i), 'update_checks', 'mac', 12 + i), row(addDays('2026-12-17', -i), 'update_checks', 'windows', 8));
   full.push(row('2026-12-01', 'update_checks', 'mac', 999));                  // outside 7 days
+  full.push(row('2026-12-16', 'update_checks', '', 3));                      // not Mac or Windows: never in a total
+  full.push(row('2026-12-10', 'update_checks', 'mac', 0));
   const s = summarize(full, '2026-12-17', 7);
-  assert.equal(s.from, '2026-12-11');
+  // full days only: 10–16 Dec; today (17 Dec, still filling up) is left out
+  assert.equal(s.from, '2026-12-10');
+  assert.equal(s.to, '2026-12-16');
   assert.equal(s.updateChecks.series.length, 7);
-  assert.deepEqual(s.updateChecks.series.slice(-2), [{ day: '2026-12-16', n: 21 }, { day: '2026-12-17', n: 20 }]);
-  assert.equal(s.updateChecks.dayAverage, 23);                             // (20 + … + 26) / 7
+  assert.ok(!s.updateChecks.series.some(p => p.day === '2026-12-17'));
+  assert.deepEqual(s.updateChecks.series.slice(-2), [{ day: '2026-12-15', n: 22 }, { day: '2026-12-16', n: 21 }]);
+  assert.equal(s.updateChecks.series[0].n, '<10');                         // 10 Dec: no checks
+  assert.equal(s.updateChecks.dayAverage, null);
   // one day under 10: it is hidden, and so is the average (average × 7 − the shown days would give it back)
   // yesterday by OS: Windows 8 is hidden, and Mac 13 too, or 21 − 13 would give 8 back
   assert.deepEqual(s.updateChecks.yesterday, { day: '2026-12-16', total: 21, parts: { mac: '<10', windows: '<10' } });
+  const days6 = summarize(full, '2026-12-17', 6);                         // 11–16 Dec: all shown
+  assert.equal(days6.updateChecks.dayAverage, 24);                         // (21 + 22 + 23 + 24 + 25 + 26) / 6 = 23.5
   const one = full.map(r => (r.day === '2026-12-15' ? { ...r, n: 2 } : r));
-  const t = summarize(one, '2026-12-17', 7);
+  const t = summarize(one, '2026-12-17', 6);
   assert.equal(t.updateChecks.series.find(p => p.day === '2026-12-15').n, '<10');
   assert.equal(t.updateChecks.dayAverage, null);
 });
@@ -190,21 +245,21 @@ const weekRows = (monday, used, ages) => [
 
 test('summarize: the weekly picture is the last finished ISO week, each field on its own, masked', () => {
   const rows = [
-    ...weekRows('2026-12-07', { 0: 12, 2: 6, 5: 8, 7: 14 }, { lt1w: 3, '1to4w': 12, '1to3m': 25 }),
+    ...weekRows('2026-12-07', { 0: 30, 2: 6, 5: 8, 7: 40 }, { lt1w: 3, '1to4w': 30, '1to3m': 51 }),
     ...weekRows('2026-12-14', { 7: 500 }, { gt3m: 500 }),                  // the week still running: never shown
     ...weekRows('2026-11-30', { 0: 10, 1: 40 }, { gt3m: 50 }),
   ];
   const s = summarize(rows, '2026-12-17', 30);
   assert.equal(s.weekly.from, '2026-12-07');
   assert.equal(s.weekly.to, '2026-12-13');
-  assert.equal(s.weekly.daysUsed.total, 40);
-  assert.equal(s.weekly.active, 28);                                       // 6 + 8 + 14
-  assert.deepEqual(s.weekly.daysUsed.parts, { 0: 12, 1: '<10', 2: '<10', 3: '<10', 4: '<10', 5: '<10', 6: '<10', 7: 14 });
-  // lt1w 3 + gt3m 0 = 3 would be given back by 40 − 12 − 25, so 1to4w is hidden too
-  assert.deepEqual(s.weekly.ages.parts, { lt1w: '<10', '1to4w': '<10', '1to3m': 25, gt3m: '<10' });
+  assert.equal(s.weekly.daysUsed.total, 84);
+  assert.equal(s.weekly.active, 54);                                       // 6 + 8 + 40
+  assert.deepEqual(s.weekly.daysUsed.parts, { 0: 30, 1: '<10', 2: '<10', 3: '<10', 4: '<10', 5: '<10', 6: '<10', 7: 40 });
+  // lt1w 3 + gt3m 0 = 3 would be given back by 84 − 30 − 51, so 1to4w is hidden too
+  assert.deepEqual(s.weekly.ages.parts, { lt1w: '<10', '1to4w': '<10', '1to3m': 51, gt3m: '<10' });
   assert.equal(s.weeks.length, 5);
   // week of 30 Nov: days 2–7 are all 0, which 50 − 10 − 40 would show, so "0 days" is hidden, and with it active
-  assert.deepEqual(s.weeks.slice(0, 2).map(w => [w.from, w.reports, w.active]), [['2026-12-07', 40, 28], ['2026-11-30', 50, '<10']]);
+  assert.deepEqual(s.weeks.slice(0, 2).map(w => [w.from, w.reports, w.active]), [['2026-12-07', 84, 54], ['2026-11-30', 50, '<10']]);
   assert.ok(!JSON.stringify(s).includes('500'));
 });
 

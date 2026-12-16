@@ -84,21 +84,26 @@ export async function addTotals(sql, rows) {
 export const mask = n => (Number.isFinite(n) && n >= MIN_SHOWN ? n : HIDDEN);
 
 /**
- * One field's split, masked, with its total. Parts under 10 are hidden. While the total is shown, the hidden parts
- * add up to total − the shown parts, so that sum must not be a small number either: as long as it is between 0 and 9
- * (0 included: "all hidden are zero" is a fact too), the smallest shown part is hidden as well. A total under 10 hides
- * everything. `counts` is {value: n}; returns {total, parts: {value: n | "<10"}}.
+ * One field's split, masked, with its total. Parts under 10 are hidden. While the total is shown, the hidden parts add
+ * up to total − the shown parts (S), and the rule itself is public, so two things must hold for the hidden ones:
+ * - S is 10 or more (0 included: "all hidden are zero" is a fact too);
+ * - every shown part is at least S. Otherwise a hidden part that was hidden only to cover a small one is known to be
+ *   no bigger than the smallest shown part, and with S that can pin it down (9 + 19 = 28 next to a shown 19).
+ * So the smallest shown part is hidden as well until both hold. A total under 10 hides everything.
+ * `counts` is {value: n}; returns {total, parts: {value: n | "<10"}}.
  */
 export function maskGroup(counts) {
   const entries = Object.entries(counts);
   const total = entries.reduce((s, [, n]) => s + n, 0);
   const hidden = new Set(entries.filter(([, n]) => n < MIN_SHOWN).map(([k]) => k));
   if (total < MIN_SHOWN) entries.forEach(([k]) => hidden.add(k));
-  const hiddenSum = () => entries.filter(([k]) => hidden.has(k)).reduce((s, [, n]) => s + n, 0);
-  while (hidden.size > 0 && hiddenSum() < MIN_SHOWN) {
-    const next = entries.filter(([k]) => !hidden.has(k)).sort((x, y) => x[1] - y[1])[0];
-    if (!next) break;                                   // all hidden: then their sum is the total, ≥ 10 here
-    hidden.add(next[0]);
+  for (;;) {
+    if (hidden.size === 0) break;
+    const shown = entries.filter(([k]) => !hidden.has(k)).sort((x, y) => x[1] - y[1]);
+    if (!shown.length) break;                           // all hidden: their sum is the total, 10 or more here
+    const sum = entries.filter(([k]) => hidden.has(k)).reduce((s, [, n]) => s + n, 0);
+    if (sum >= MIN_SHOWN && shown[0][1] >= sum) break;
+    hidden.add(shown[0][0]);
   }
   return {
     total: mask(total),
@@ -125,32 +130,35 @@ function week(rows, monday) {
 export const weeksFor = days => Math.ceil(days / 7);
 /** The first date the dashboard needs rows from: the period's first day, or the oldest week's Monday if earlier. */
 export function oldestDay(today, days) {
-  const from = addDays(today, -(days - 1)), monday = addDays(isoWeek(today), -7 * weeksFor(days));
+  const from = addDays(today, -days), monday = addDays(isoWeek(today), -7 * weeksFor(days));
   return monday < from ? monday : from;
 }
 
 /**
  * What the dashboard shows, from total rows [{day: 'YYYY-MM-DD', metric, value, n}]. Every count leaves here
  * already masked; nothing below 10 is ever sent, and nothing shown gives back a hidden count.
- * - updateChecks: one total a day for the `days` days ending `today` (UTC, today included: ≈ installs running that
- *   day, from the app version that sends the ping on), and yesterday's split by OS. The average a day is shown only when no day of the period is hidden, since average × days
+ * - updateChecks: one total a day (Mac + Windows) for the `days` full UTC days ending yesterday (≈ installs running
+ *   that day, from the app version that sends the ping on), and yesterday's split by OS. The average a day is shown only when no day of the period is hidden, since average × days
  *   minus the shown days would give the hidden day back.
  * - weekly: the last finished ISO week (Monday–Sunday) of weekly reports; weeks: the finished weeks of the period,
  *   newest first. The week still running is never shown, so no week can be watched filling up report by report.
  */
 export function summarize(rows, today, days) {
-  const from = addDays(today, -(days - 1));
+  // full days only: the `days` days ending yesterday (today is still filling up, check by check)
+  const yesterday = addDays(today, -1), from = addDays(today, -days);
   const perDay = new Map();
   for (const r of rows) {
-    if (r.metric === METRICS.updateChecks && r.day >= from && r.day <= today) perDay.set(r.day, (perDay.get(r.day) || 0) + Number(r.n));
+    // the day's total is Mac + Windows only, the same parts as the split below, so nothing else can be subtracted out
+    if (r.metric === METRICS.updateChecks && OSES.includes(r.value) && r.day >= from && r.day <= yesterday) {
+      perDay.set(r.day, (perDay.get(r.day) || 0) + Number(r.n));
+    }
   }
   const series = [];
-  for (let i = days - 1; i >= 0; i--) { const d = addDays(today, -i); series.push({ day: d, n: mask(perDay.get(d) || 0) }); }
+  for (let i = days; i >= 1; i--) { const d = addDays(today, -i); series.push({ day: d, n: mask(perDay.get(d) || 0) }); }
   const anyHidden = series.some(p => p.n === HIDDEN);
   const dayAverage = anyHidden ? null : Math.round([...perDay.values()].reduce((s, n) => s + n, 0) / days);
 
   // Mac and Windows for yesterday, the last full day: a split of one field, masked like the others
-  const yesterday = addDays(today, -1);
   const byOs = maskGroup(Object.fromEntries(OSES.map(os => [os, rows
     .filter(r => r.metric === METRICS.updateChecks && r.day === yesterday && r.value === os).reduce((s, r) => s + Number(r.n), 0)])));
 
@@ -159,7 +167,7 @@ export function summarize(rows, today, days) {
   for (let i = 1; i <= weeksFor(days); i++) weeks.push(week(rows, addDays(thisWeek, -7 * i)));
 
   return {
-    from, to: today, days,
+    from, to: yesterday, days,
     updateChecks: { series, dayAverage, yesterday: { day: yesterday, ...byOs } },
     weekly: weeks[0],
     weeks: weeks.map(w => ({ from: w.from, to: w.to, active: w.active, reports: w.daysUsed.total })),

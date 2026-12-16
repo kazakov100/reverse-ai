@@ -12,6 +12,17 @@ export function sampleRows(today, days) {
     const wobble = (t * 37) % 7;
     const checks = Math.round(4 + t * 0.9 + wobble);
     rows.push({ day, metric: METRICS.updateChecks, value: 'mac', n: Math.round(checks * 0.55) }, { day, metric: METRICS.updateChecks, value: 'windows', n: checks - Math.round(checks * 0.55) });
+    // the website's own counts
+    const visits = Math.round(20 + t * 0.6 + wobble * 3);
+    rows.push({ day, metric: 'site_visits', value: '', n: visits },
+      { day, metric: 'site_views', value: 'home', n: Math.round(visits * 0.9) }, { day, metric: 'site_views', value: 'get', n: Math.round(visits * 0.35) },
+      { day, metric: 'site_views', value: 'home_he', n: Math.round(visits * 0.3) }, { day, metric: 'site_views', value: 'privacy', n: wobble % 3 },
+      { day, metric: 'site_country', value: 'il', n: Math.round(visits * 0.55) }, { day, metric: 'site_country', value: 'us', n: Math.round(visits * 0.2) },
+      { day, metric: 'site_country', value: 'de', n: Math.round(visits * 0.1) }, { day, metric: 'site_country', value: 'fr', n: wobble % 2 },
+      { day, metric: 'site_click_place', value: 'hero', n: Math.round(visits * 0.12) }, { day, metric: 'site_click_place', value: 'top', n: Math.round(visits * 0.05) },
+      { day, metric: 'site_click_place', value: 'bottom', n: wobble % 3 }, { day, metric: 'site_click_os', value: 'mac', n: Math.round(visits * 0.08) },
+      { day, metric: 'site_click_os', value: 'win', n: Math.round(visits * 0.05) }, { day, metric: 'site_start', value: 'mac', n: Math.round(visits * 0.08) },
+      { day, metric: 'site_start', value: 'win', n: Math.round(visits * 0.05) }, { day, metric: 'site_again', value: 'mac', n: wobble % 2 });
     // weekly reports are filed under their ISO week's Monday: one batch a week, about one per running install
     if (day !== isoWeek(day)) continue;
     const reports = Math.round(4 + t * 0.9 + wobble);

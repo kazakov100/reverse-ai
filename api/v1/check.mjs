@@ -12,6 +12,11 @@ const MAX_BYTES = 128;
 const limits = limiter({ windowMs: 3_600_000, perAddress: 30, perInstance: 5000 });
 
 export async function POST(request) {
+  // apps only: a web page in someone's browser can't send this without a CORS preflight (JSON content type), and
+  // browsers always add Origin to a cross-site POST, so either is refused
+  if (!/^application\/json\b/i.test(request.headers.get('content-type') || '') || request.headers.has('origin')) {
+    return reply(415, { error: 'send JSON from the app' });
+  }
   const raw = await readCapped(request, MAX_BYTES);
   if (raw === null) return reply(413, { error: 'too big' });
   const check = parseCheck(raw);

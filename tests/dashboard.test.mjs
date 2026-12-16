@@ -97,16 +97,17 @@ test('sign out clears the cookie', async () => {
 
 test('signed in: the data endpoint reads the window\'s totals and sends them masked', async () => {
   const cookie = cookieOf(await login());
-  rows = [{ day: '2026-12-17', metric: 'update_checks', value: '', n: 7 }, { day: '2026-12-16', metric: 'update_checks', value: '', n: 25 }];
+  rows = [{ day: '2026-12-15', metric: 'update_checks', value: 'mac', n: 7 }, { day: '2026-12-16', metric: 'update_checks', value: 'windows', n: 25 },
+    { day: '2026-12-17', metric: 'update_checks', value: 'mac', n: 40 }];
   const res = await data.GET(req('/api/dashboard/data?days=7', { cookie }));
   assert.equal(res.headers.get('cache-control'), 'no-store');
   const body = await res.json();
   assert.equal(body.sample, false);
-  assert.deepEqual(queries[0].values, ['2026-12-07', '2026-12-17']);    // from the last finished week's Monday
-  assert.deepEqual(body.usage.updateChecks.series.slice(-2), [{ day: '2026-12-16', n: 25 }, { day: '2026-12-17', n: '<10' }]);
+  assert.deepEqual(queries[0].values, ['2026-11-01', '2026-12-17']);    // from the last finished month (countries)
+  assert.deepEqual(body.usage.updateChecks.series.slice(-2), [{ day: '2026-12-15', n: '<10' }, { day: '2026-12-16', n: 25 }]);
   // an unknown period falls back to 30 days
   await data.GET(req('/api/dashboard/data?days=5', { cookie }));
-  assert.equal(queries[1].values[0], '2026-11-09');
+  assert.equal(queries[1].values[0], '2026-11-01');
 });
 
 test('sample data only on this Mac: DASHBOARD_SAMPLE=1 is ignored on Vercel', async () => {

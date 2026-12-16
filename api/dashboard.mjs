@@ -63,6 +63,29 @@ ${sample ? '<span class="dash-sample">Sample data</span>' : ''}
 </header>
 <main class="dash-main">
 
+<section class="dash-card" aria-labelledby="h-web">
+<h2 id="h-web">Website <span class="dash-sub">our own counts, no cookies</span></h2>
+<p class="dash-note" id="site-off"></p>
+<div id="site-body">
+<div class="dash-tiles" id="site-tiles"></div>
+<h3>Visits a day <span class="dash-sub">full days; a visit = arriving from another site or a typed address</span></h3>
+<div class="dash-bars" id="visits-chart" role="img" aria-label="Visits a day"></div>
+<div class="dash-split">
+<div><h3>Countries <span class="dash-sub">visits per finished calendar month (not the period above); under 10 go into Other, and the smallest join it until Other is 10+</span></h3><table class="dash-table" id="countries"></table></div>
+<div><h3>Pages <span class="dash-sub">page views</span></h3><table class="dash-table" id="pages"></table></div>
+</div>
+<div class="dash-split">
+<div><h3>Download clicks <span class="dash-sub">by button</span></h3><table class="dash-table" id="places"></table></div>
+<div><h3>Mac vs Windows <span class="dash-sub">clicks that name a system, downloads started on /get, “again” links</span></h3><table class="dash-table" id="site-os"></table></div>
+</div>
+</div>
+<p class="dash-note"><b>Your own visits:</b> <span id="self-state"></span> <button class="dash-link" type="button" id="self-toggle" hidden></button><br>
+Once excluded, our counts, Umami and Vercel Analytics all skip this browser on typonik.io (one flag kept in this browser; set it once on each browser and computer you use). Visits already counted stay.</p>
+<p class="dash-actions"><a class="dash-link" href="https://cloud.umami.is/" rel="noreferrer" target="_blank">Umami</a>
+<a class="dash-link" href="https://vercel.com/dashboard" rel="noreferrer" target="_blank">Vercel → reverseai → Analytics</a></p>
+</section>
+
+
 <section class="dash-card" aria-labelledby="h-usage">
 <h2 id="h-usage">App usage</h2>
 <p class="dash-note">Totals only, with no install ID. “&lt;10” means hidden: under 10 installs, or hidden so that a small number can’t be worked out from the others. UTC days.</p>
@@ -86,21 +109,6 @@ ${sample ? '<span class="dash-sample">Sample data</span>' : ''}
 <table class="dash-table" id="downloads"></table>
 <p class="dash-note" id="dl-note"></p>
 </section>
-
-<section class="dash-card" aria-labelledby="h-web">
-<h2 id="h-web">Website</h2>
-<p>Umami Cloud’s free plan has no API, so its numbers stay in Umami. Open it for visitors, page views, visit time, pages, countries, referrers and these events:</p>
-<ul class="dash-list">
-<li><code>download</code> by <code>place</code> (top, hero, hero-other, bottom) and <code>os</code> (mac, win)</li>
-<li><code>download-again</code> by <code>os</code></li>
-<li><code>browser-languages</code> by <code>langs</code></li>
-</ul>
-<p class="dash-note"><b>Your own visits:</b> <span id="self-state"></span> <button class="dash-link" type="button" id="self-toggle" hidden></button><br>
-Once excluded, Umami and Vercel Analytics both skip this browser on typonik.io (one flag kept in this browser; set it once on each browser and computer you use). Visits already counted stay.</p>
-<p class="dash-actions"><a class="dash-btn" href="https://cloud.umami.is/" rel="noreferrer" target="_blank">Open Umami</a>
-<a class="dash-link" href="https://vercel.com/dashboard" rel="noreferrer" target="_blank">Vercel → reverseai → Analytics</a></p>
-</section>
-
 </main>
 <script src="/assets/typonik/dashboard.js"></script>
 </body>
