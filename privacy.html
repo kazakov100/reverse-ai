@@ -11,6 +11,9 @@
 <link rel="stylesheet" href="/assets/site.css">
 <!-- without JavaScript the switch is the label for #lang-he (see assets/site.css), not the button; here, not in site.css, because only these apply with scripts off -->
 <noscript><style>#lang { display: none; } .nav .wrap > noscript { display: contents; }</style></noscript>
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+window.va('beforeSend', function (e) { var u = new URL(e.url); return Object.assign({}, e, { url: u.origin + u.pathname }); });</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 <!-- the language switch without JavaScript: the label in the nav ticks it; see assets/site.css -->
@@ -73,7 +76,9 @@
     <h3>a. The daily update check</h3>
     <p>Once a day, and when you choose "Check for updates now", the app downloads a tiny file from <code>reverseai.vercel.app</code> (our website) that holds the latest version number. With the same daily check (from version 0.1.13), it also downloads a small list of the latest language files (word lists and models) and, when they're newer than its own, the files themselves. It uses them only if they carry our signature. The requests contain no identifier, account or typing data. Our website host, Vercel Inc. (USA), receives your IP address, the time and basic technical data, as with any web request, and handles it under its own privacy policy. We don't use this to identify or track you. To turn it off: the app's menu → "Check for updates automatically".</p>
     <h3>b. Our website and downloads</h3>
-    <p>When you visit our website or download the app, Vercel and GitHub Inc. (USA, which hosts the download files) receive your IP address and similar request data. The request logs we can see in Vercel are kept for one hour; Vercel's own handling of request data follows its privacy policy. The website uses the fonts already on your device, so no request goes to Google. The website remembers your language choice in your browser's local storage. It uses no cookies, analytics or advertising.</p>
+    <p>When you visit our website or download the app, Vercel and GitHub Inc. (USA, which hosts the download files) receive your IP address and similar request data. The request logs we can see in Vercel are kept for one hour; Vercel's own handling of request data follows its privacy policy. The website uses the fonts already on your device, so no request goes to Google. The website remembers your language choice in your browser's local storage. It uses no cookies or advertising. It counts visits with Vercel Web Analytics, see "Visits to our website" below.</p>
+    <h3>Visits to our website</h3>
+    <p>Our website counts visits with Vercel Web Analytics, run by our host, Vercel. It uses no cookies and stores nothing on your device. For each page view it records the time, the page (without anything after "?" or "#" in the address), the site that sent you there, your country, region and city (worked out from your connection), and your device type, operating system and browser with their versions. To tell one visit from another, Vercel uses a code made from your connection that it deletes within 24 hours, and says it doesn't tie the data to you or to your IP address. We see only totals, such as how many visits a page had. Vercel keeps this data under its own privacy policy. This is about the website only, not the app.</p>
     <h3>c. What you send us</h3>
     <p>If you email us or send us a log file, we use it only to answer you and fix problems, and we delete it once it's no longer needed (within 12 months at most), or sooner if you ask.</p>
 
@@ -83,7 +88,7 @@
     <p>The report passes through our website host, Vercel, which sees your IP address in transit. We don't record the address: to stop floods of reports (at most 20 an hour from one address), our server turns it into a one-way code mixed with a random value, keeps that code only in its memory and never writes it down. The report is stored as a row in a Google Sheets spreadsheet in our Google account (Google LLC, USA). Only we can open it. We keep reports to fix and improve Typonik. To have your report deleted, write to us with the words and roughly when you sent it.</p>
 
     <h2>5. What we don't do</h2>
-    <p>No account or sign-up with us. No analytics or telemetry. No advertising. No selling or "sharing" of personal information, as those terms are defined in California law. No tracking across websites or apps. Because we don't track you, browser "Do Not Track" signals don't change anything.</p>
+    <p>No account or sign-up with us. No analytics or telemetry in the app; the website only counts visits, without cookies. No advertising. No selling or "sharing" of personal information, as those terms are defined in California law. No tracking across websites or apps. Because we don't track you, browser "Do Not Track" signals don't change anything.</p>
 
     <h2>6. Why we process this information</h2>
     <ul>
@@ -160,7 +165,9 @@
     <h3>א. בדיקת העדכונים היומית</h3>
     <p>פעם ביום, וכשבוחרים "Check for updates now", האפליקציה מורידה מ-<code>reverseai.vercel.app</code> (האתר שלנו) קובץ קטנטן שמכיל את מספר הגרסה האחרונה. באותה בדיקה יומית (מגרסה 0.1.13) היא מורידה גם רשימה קטנה של קובצי השפה העדכניים (רשימות מילים ומודלים), וכשהם חדשים משלה, גם את הקבצים עצמם. היא משתמשת בהם רק אם הם נושאים את החתימה שלנו. הבקשות לא כוללות שום מזהה, חשבון או תוכן הקלדה. החברה שמארחת את האתר שלנו, Vercel Inc. (ארה"ב), מקבלת את כתובת ה-IP, את השעה ונתונים טכניים בסיסיים, כמו בכל בקשה באינטרנט, ומטפלת בהם לפי מדיניות הפרטיות שלה. אנחנו לא משתמשים בזה כדי לזהות אתכם או לעקוב אחריכם. לכיבוי: תפריט האפליקציה ← "Check for updates automatically".</p>
     <h3>ב. האתר וההורדות</h3>
-    <p>כשנכנסים לאתר שלנו או מורידים את האפליקציה, Vercel ו-GitHub Inc. (ארה"ב, שמארחת את קובצי ההורדה) מקבלות את כתובת ה-IP ונתוני בקשה דומים. יומני הבקשות שאנחנו רואים ב-Vercel נשמרים שעה אחת; הטיפול של Vercel עצמה בנתוני בקשות כפוף למדיניות הפרטיות שלה. האתר משתמש בגופנים שכבר נמצאים במכשיר שלכם, כך ששום בקשה לא נשלחת לגוגל. האתר זוכר את בחירת השפה שלכם באחסון המקומי של הדפדפן. הוא לא משתמש בעוגיות, באנליטיקה או בפרסום.</p>
+    <p>כשנכנסים לאתר שלנו או מורידים את האפליקציה, Vercel ו-GitHub Inc. (ארה"ב, שמארחת את קובצי ההורדה) מקבלות את כתובת ה-IP ונתוני בקשה דומים. יומני הבקשות שאנחנו רואים ב-Vercel נשמרים שעה אחת; הטיפול של Vercel עצמה בנתוני בקשות כפוף למדיניות הפרטיות שלה. האתר משתמש בגופנים שכבר נמצאים במכשיר שלכם, כך ששום בקשה לא נשלחת לגוגל. האתר זוכר את בחירת השפה שלכם באחסון המקומי של הדפדפן. הוא לא משתמש בעוגיות או בפרסום. הוא סופר ביקורים באמצעות Vercel Web Analytics, ראו "ביקורים באתר שלנו" בהמשך.</p>
+    <h3>ביקורים באתר שלנו</h3>
+    <p>האתר שלנו סופר ביקורים באמצעות Vercel Web Analytics, שמפעילה החברה שמארחת את האתר, Vercel. הוא לא משתמש בעוגיות ולא שומר דבר במכשיר שלכם. בכל צפייה בעמוד נרשמים השעה, העמוד (בלי מה שמופיע אחרי "?" או "#" בכתובת), האתר שממנו הגעתם, המדינה, האזור והעיר (לפי החיבור שלכם), וסוג המכשיר, מערכת ההפעלה והדפדפן עם הגרסאות שלהם. כדי להבחין בין ביקור לביקור, Vercel משתמשת בקוד שנוצר מהחיבור שלכם ונמחק תוך 24 שעות, ומצהירה שהיא לא מקשרת את הנתונים אליכם או לכתובת ה-IP שלכם. אנחנו רואים רק סיכומים, למשל כמה ביקורים היו בעמוד. Vercel שומרת את הנתונים לפי מדיניות הפרטיות שלה. זה נוגע לאתר בלבד, לא לאפליקציה.</p>
     <h3>ג. מה ששולחים לנו</h3>
     <p>אם תשלחו לנו מייל או קובץ יומן, נשתמש בו רק כדי לענות לכם ולתקן תקלות, ונמחק אותו כשלא יהיה בו עוד צורך (תוך 12 חודשים לכל היותר), או מוקדם יותר לבקשתכם.</p>
 
@@ -170,7 +177,7 @@
     <p>הדיווח עובר דרך החברה שמארחת את האתר שלנו, Vercel, שרואה את כתובת ה-IP בזמן ההעברה. אנחנו לא שומרים את הכתובת: כדי למנוע הצפה של דיווחים (עד 20 בשעה מכתובת אחת), השרת שלנו הופך אותה לקוד חד-כיווני מעורבב בערך אקראי, שומר את הקוד רק בזיכרון ואף פעם לא כותב אותו. הדיווח נשמר כשורה בגיליון Google Sheets בחשבון Google שלנו (Google LLC, ארה"ב). רק אנחנו יכולים לפתוח אותו. אנחנו שומרים דיווחים כדי לתקן ולשפר את Typonik. כדי שנמחק דיווח שלכם, כתבו לנו את המילים ובערך מתי שלחתם אותו.</p>
 
     <h2>5. מה אנחנו לא עושים</h2>
-    <p>אין חשבון או הרשמה אצלנו. אין אנליטיקה או טלמטריה. אין פרסום. אין מכירה או "שיתוף" של מידע אישי, כהגדרתם בדין בקליפורניה. אין מעקב בין אתרים או אפליקציות. מכיוון שאיננו עוקבים אחריכם, אותות "Do Not Track" בדפדפן לא משנים דבר.</p>
+    <p>אין חשבון או הרשמה אצלנו. אין אנליטיקה או טלמטריה באפליקציה; האתר רק סופר ביקורים, בלי עוגיות. אין פרסום. אין מכירה או "שיתוף" של מידע אישי, כהגדרתם בדין בקליפורניה. אין מעקב בין אתרים או אפליקציות. מכיוון שאיננו עוקבים אחריכם, אותות "Do Not Track" בדפדפן לא משנים דבר.</p>
 
     <h2>6. למה אנחנו מעבדים את המידע הזה</h2>
     <ul>

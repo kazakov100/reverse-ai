@@ -196,8 +196,39 @@
     line.className = 'line is-typed'; line.dir = dirOf(line.textContent + text);
     for (var i = 0; i < text.length; i++) { line.textContent += text[i]; await wait(text[i] === ' ' ? 150 : 70 + Math.random() * 55); }
   }
+  // headline: typed in the visitor's other language first, deleted, then typed right: "Stop retyping." (Assaf 2026-12-17).
+  // It repeats (loop below), one demo scene between runs, so two animations never run at once. Reduced motion skips it (returns above).
+  // While it runs, the h1 keeps its full height (min-height), so nothing below it jumps on phones.
+  var GIB_EN = { he: 'דאםפ רקאטפןמעץ', ru: 'ыещз кутнзштпю', uk: 'іещз кутнзштпю', ar: 'سفخح قثفغحهىلز', el: 'στοπ ρετυπινγ.' };
+  function headline() {
+    var h = document.querySelector('.hero h1');
+    if (!h) return Promise.resolve();
+    var good = h.dataset.good || (h.dataset.good = h.textContent), k = heroPairs[0] || 'he';
+    var bad = ui === 'he' ? 'sh kvekhs njsa/' // די להקליד מחדש. typed on the English keyboard
+      : (hasHe || /^he/.test(k) || !GIB_EN[k] ? GIB_EN.he : GIB_EN[k]);
+    h.setAttribute('aria-label', good);
+    var t = document.createElement('span'); t.className = 'h1-typed'; t.setAttribute('aria-hidden', 'true');
+    h.style.minHeight = h.offsetHeight + 'px';
+    h.textContent = ''; h.appendChild(t); h.classList.add('h1-anim');
+    function dir(x) { t.dir = /[\u0590-\u06FF]/.test(x) ? 'rtl' : 'ltr'; }
+    return (async function () {
+      dir(bad); h.classList.add('h1-bad');
+      for (var i = 0; i < bad.length; i++) { t.textContent += bad[i]; await wait(bad[i] === ' ' ? 120 : 60 + Math.random() * 40); }
+      await wait(700);
+      while (t.textContent) { t.textContent = t.textContent.slice(0, -1); await wait(28); }
+      h.classList.remove('h1-bad'); dir(good); await wait(250);
+      for (var j = 0; j < good.length; j++) { t.textContent += good[j]; await wait(good[j] === ' ' ? 110 : 55 + Math.random() * 35); }
+      await wait(500);
+      h.textContent = good; h.removeAttribute('aria-label'); h.classList.remove('h1-anim'); h.style.minHeight = '';
+      await wait(400);
+    })();
+  }
+  // the headline repeats with the same gap every time; one app-demo scene plays inside each gap, so only one animation runs at once
+  var GAP = 9000, last = 0;
   (async function loop() {
     for (var n = 0; ; n++) {
+      if (last) { var left = GAP - (Date.now() - last); if (left > 0) await wait(left); }
+      await headline(); last = Date.now();
       var s = script[n % script.length], src = s[0][0], dst = s[0][1], a = scene(n);
       var auto = s[3] === 'auto' && !a.term;
       kb.textContent = s[1]; kb.parentNode.classList.remove('flash'); hint.classList.remove('show'); hint.textContent = '';
