@@ -116,14 +116,26 @@
     tabs.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.k === k); });
   }
   if (tabs) {
-    var order = [visitor].concat(avail.filter(function (k) { return k !== visitor; }));
+    // order (Assaf, 2026-12-16): the visitor's own languages first; then, with Hebrew, every Hebrew pair; then the English pairs;
+    // inside each group by how widely the language is spoken (speakers in total, rounded public figures).
+    var FREQ = ['he', 'es', 'fr', 'pt', 'id', 'de', 'it', 'ar', 'ru', 'uk', 'el'];
+    var mineFirst = found.filter(function (k) { return avail.indexOf(k) > -1; });
+    var order = mineFirst.concat(FREQ.filter(function (k) { return avail.indexOf(k) > -1 && mineFirst.indexOf(k) < 0; }));
+    // heading for visitors without Hebrew: their language by name, e.g. "Arabic and English, plus three more languages."
+    var hNo = document.querySelector('h2.no-he');
+    if (hNo && !hasHe && mineFirst.length && order.length >= 3 && order.length <= 4 && !(order[0] === 'el' && os === 'win')) {   // Greek isn't supported on Windows: old heading (Legal)   // 2–3 more: NUM covers them, plural is right
+      var more = order.length - 1, NUM = { en: ['', 'one', 'two', 'three'], he: ['', 'אחת', 'שתיים', 'שלוש'] };
+      hNo.textContent = ui === 'he'
+        ? PAIRS[order[0]].he + ' ואנגלית, ועוד ' + NUM.he[more] + ' שפות. צריך שיהיו במחשב מקלדת בשפה שלכם ומקלדת אנגלית.'
+        : PAIRS[order[0]].en + ' and English, plus ' + NUM.en[more] + ' more languages. You need your language’s keyboard and an English keyboard installed.';
+    }
     tabs.innerHTML = order.map(function (k) {
       var p = PAIRS[k], other = p.kb[0] === 'HE' ? (ui === 'he' ? 'עברית' : 'Hebrew') : (ui === 'he' ? 'אנגלית' : 'English');
       var name = k === 'he' ? (ui === 'he' ? 'עברית ⇄ אנגלית' : 'Hebrew ⇄ English') : p[ui] + ' ⇄ ' + other;
       return '<button type="button" data-k="' + k + '">' + name + '</button>';
     }).join('');
     tabs.querySelectorAll('button').forEach(function (b) { b.onclick = function () { renderPair(b.dataset.k); document.dispatchEvent(new CustomEvent('typonik:pair', { detail: b.dataset.k })); }; });
-    renderPair(visitor);
+    renderPair(mineFirst[0] || visitor);
   }
 
   // ---------- hero loop: the line typed in an app, then fixed ----------
