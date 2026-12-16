@@ -98,3 +98,15 @@ buyer still sees the receipt on screen.
 
 `node --test` (no dependencies; Polar and the Apps Script are faked). `tests/refund_rules.test.mjs` covers the rules
 table, `tests/withdraw.test.mjs` the form, the link and the confirm step.
+
+## Owner dashboard (/dashboard) and no-ID usage totals
+
+- `/dashboard` (rewritten to `api/dashboard.mjs`): private page, sign-in with `DASHBOARD_TOKEN` (32+ characters,
+  Production env var), then a 30-day httpOnly cookie. Never indexed (`robots.txt`, `X-Robots-Tag`), no analytics on it.
+- `GET /api/dashboard/data?days=7|30|90`: the usage totals, signed in only, already masked ("<10").
+- `POST /api/v1/hit` + `assets/typonik/count.js`: the website's own counts (visits, views, countries, Download clicks), off until `SITE_COUNTS=on`; see `docs/site-counts.md`.
+- `POST /api/v1/check`: the app's automatic daily update check, counted per day and OS (estimate A). `update.json` stays a plain static file.
+- `POST /api/v1/weekly`: the weekly report (estimate B); contract in `docs/usage-report-contract.md`.
+- Table: `db/usage_totals.sql` (run in Neon; safe to run again). Downloads come from GitHub in the browser; website
+  numbers are our own counts (`POST /api/v1/hit`); Umami and Vercel Analytics are linked for anything else.
+- Try it locally: `npm run dashboard` (made-up numbers) or `npm run dashboard -- --real` (live GitHub downloads), then http://localhost:4321/dashboard (the token is printed).

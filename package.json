@@ -2,7 +2,8 @@
   "name": "harfio-site",
   "private": true,
   "scripts": {
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "dashboard": "node scripts/dashboard-dev.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.0"

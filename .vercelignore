@@ -9,3 +9,4 @@ withdraw-confirm.html
 api/v1/withdraw.mjs
 api/v1/withdraw-confirm.mjs
 api/license/claim.mjs
+docs/
