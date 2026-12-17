@@ -227,9 +227,16 @@
   }
   // the headline repeats with the same gap every time; one app-demo scene plays inside each gap, so only one animation runs at once
   var GAP = 9000, last = 0;
+  var heroIn = true, heroFig = document.querySelector('.hero .demo');
+  if (heroFig && 'IntersectionObserver' in window) new IntersectionObserver(function (es) { es.forEach(function (e) { heroIn = e.intersectionRatio > 0.25; }); }, { threshold: [0, 0.25, 0.5] }).observe(heroFig);
   (async function loop() {
     for (var n = 0; ; n++) {
       if (last) { var left = GAP - (Date.now() - last); if (left > 0) await wait(left); }
+      // never two animations at once: wait while the frustration band below is playing (keys.js sets ughBusy). The hero takes
+      // its turn only while it's on screen, so it never holds up the band for an animation nobody sees.
+      while (window.TYPONIK.ughBusy || !heroIn) await wait(250);
+      window.TYPONIK.heroBusy = true;
+      try {
       await headline(); last = Date.now();
       var s = script[n % script.length], src = s[0][0], dst = s[0][1], a = scene(n);
       var auto = s[3] === 'auto' && !a.term;
@@ -249,6 +256,8 @@
         setLine(dst, 'is-fixed'); kb.textContent = s[2]; kb.parentNode.classList.add('flash'); hint.textContent = hintFor(false, s[2]); hint.classList.add('show');
       }
       await wait(2600);
+      } finally { window.TYPONIK.heroBusy = false; }
+      await wait(400);   // a gap the band's 300 ms check always sees, even if a scene runs past GAP
     }
   })();
 })();

@@ -31,32 +31,44 @@
     function now(i) { lis.forEach(function (l, j) { l.classList.toggle('now', j === i); }); }
     function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { dirFor(good); txt.textContent = good; kbEl.textContent = p.kb[1]; ch.classList.add('done'); return; }
+    // loops with a pause (Assaf 2026-12-17: "this part should run in loops with some pause as well"). Each round starts only
+    // while the field is fully in view and the hero isn't mid-animation; the hero waits for this round in turn (shared/demo.js),
+    // so the two take turns and never move at the same time. Until the first round the markup's crossed-out end state shows.
+    var fieldIn = false;
+    async function round() {
+      H.ughBusy = true;
+      try {
+      ch.classList.remove('done'); box.className = 'ugh'; kbEl.textContent = p.kb[0]; txt.textContent = ''; dirFor(bad); now(-1);
+      await wait(900);
+      for (var i = 0; i < bad.length; i++) { txt.textContent += bad[i]; await wait(55 + Math.random() * 45); }
+      await wait(500); box.classList.add('bad'); await wait(1100);
+      now(0); box.classList.remove('bad');
+      while (txt.textContent.length) { txt.textContent = txt.textContent.slice(0, -1); await wait(30); }
+      await wait(300); now(1); await wait(350); box.classList.add('flip'); kbEl.textContent = p.kb[1]; await wait(600); box.classList.remove('flip');
+      now(2); dirFor(good); await wait(250);
+      for (var j = 0; j < good.length; j++) { txt.textContent += good[j]; await wait(110 + Math.random() * 70); }
+      await wait(500); now(-1); ch.classList.add('done');
+      } finally { H.ughBusy = false; }   // a failed round never blocks the hero for good
+    }
     async function run() {
       for (;;) {
-        ch.classList.remove('done'); box.className = 'ugh'; kbEl.textContent = p.kb[0]; txt.textContent = ''; dirFor(bad); now(-1);
-        await wait(1800);
-        for (var i = 0; i < bad.length; i++) { txt.textContent += bad[i]; await wait(55 + Math.random() * 45); }
-        await wait(500); box.classList.add('bad'); await wait(1100);
-        now(0); box.classList.remove('bad');
-        while (txt.textContent.length) { txt.textContent = txt.textContent.slice(0, -1); await wait(30); }
-        await wait(300); now(1); await wait(350); box.classList.add('flip'); kbEl.textContent = p.kb[1]; await wait(600); box.classList.remove('flip');
-        now(2); dirFor(good); await wait(250);
-        for (var j = 0; j < good.length; j++) { txt.textContent += good[j]; await wait(110 + Math.random() * 70); }
-        await wait(500); now(-1); ch.classList.add('done'); await wait(3200);
+        while (!fieldIn || H.heroBusy) await wait(300);
+        await round();
+        await wait(4000); // the pause between rounds, on the finished line
       }
     }
-    // start when the field is in view and the app demo has mostly scrolled away, so the two animations never share a view
-    // and the loop never plays off-screen (the markup ships the end state for no-JS)
-    // until it starts: the chosen pair's end state (the markup ships the Hebrew one for no-JS)
-    dirFor(good); txt.textContent = good; kbEl.textContent = p.kb[1]; ch.classList.add('done');
-    var demo = document.querySelector('.hero .demo');
-    if (!('IntersectionObserver' in window) || !demo) { run(); return; }
-    var seen = false, demoShown = true;
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.target === box) seen = e.intersectionRatio >= 0.9; else demoShown = e.intersectionRatio > 0.25; });
-      if (seen && !demoShown) { io.disconnect(); run(); }
-    }, { threshold: [0, 0.25, 0.5, 0.9, 1] });
-    io.observe(box); io.observe(demo);
+    // reserve the field's tallest height (both lines) so a wrapped line never pushes the keys down mid-animation
+    function reserve() {
+      var keep = txt.textContent, kd = field.dir; field.style.minHeight = '';
+      txt.textContent = bad; dirFor(bad); var h1 = field.offsetHeight;
+      txt.textContent = good; dirFor(good); var h2 = field.offsetHeight;
+      field.style.minHeight = Math.max(h1, h2) + 'px'; txt.textContent = keep; field.dir = kd;
+    }
+    txt.textContent = good; kbEl.textContent = p.kb[1]; dirFor(good); ch.classList.add('done');
+    reserve(); addEventListener('resize', reserve);
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { es.forEach(function (e) { fieldIn = e.intersectionRatio >= 0.99; }); }, { threshold: [0, 0.99, 1] }).observe(field);
+    else fieldIn = true;
+    run();
   })();
 
   // install: Mac / Windows switch, starting on the visitor's system
