@@ -10,8 +10,8 @@
   const AGE_LABELS = { lt1w: 'Under 1 week', '1to4w': '1–4 weeks', '1to3m': '1–3 months', gt3m: 'Over 3 months' };
   const RELEASES = 'https://api.github.com/repos/kazakov100/reverse-ai/releases?per_page=100';
   // the release files people download; the names changed from reverse.ai-* to Typonik-* in 0.1.14
-  // GitHub's totals when Assaf set the baseline (17 Dec 2026, 23:09 UTC 16 Dec): all his own and test downloads
-  const BASELINE = { day: '2026-12-17', dmg: 51, pkg: 17, win: 60 };
+  // GitHub's totals when Assaf set the baseline (17 Dec 2026, 23:09 UTC 16 Dec): all his own and test downloads (dmg +2 on 17 Dec: two test downloads by a screenshot run)
+  const BASELINE = { day: '2026-12-17', dmg: 53, pkg: 17, win: 60 };
   const OWN = 'typonik.own_downloads';
   const KINDS = [
     { key: 'dmg', label: 'Mac .dmg', test: n => /-mac\.dmg$/i.test(n) },
