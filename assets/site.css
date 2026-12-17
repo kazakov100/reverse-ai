@@ -1,7 +1,7 @@
-/* reverse.ai — site styles. One accent (the product's blue), system fonts, no web requests beyond this file. */
+/* reverse.ai — site styles. One accent (Typonik orange, decisions.md 2026-12-13), system fonts, no web requests beyond this file. */
 :root {
   --bg: #ffffff; --soft: #f6f6f3; --ink: #0c0e12; --ink2: #3a3f4a; --muted: #6a707c; --line: #e4e4e0; --line2: #d3d3ce;
-  --accent: #2b59ff; --accent-ink: #ffffff; --ok: #0b7a4b;
+  --accent: #C9401A; --accent-ink: #ffffff; --ok: #0b7a4b;
   --win: #ffffff; --win-bar: #f1f1ee; --shadow: 0 1px 2px rgba(12,14,18,.06), 0 24px 60px -20px rgba(12,14,18,.22);
   --term: #101216; --term-ink: #e7e9ee;
   --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans Hebrew", sans-serif;
@@ -12,7 +12,7 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #0b0c0f; --soft: #111318; --ink: #f2f3f5; --ink2: #c4c7ce; --muted: #8a8f9a; --line: #22252b; --line2: #30343c;
-    --accent: #6f8cff; --accent-ink: #0b0c0f; --ok: #4cc38a;
+    --accent: #F08A5D; --accent-ink: #0b0c0f; --ok: #4cc38a;
     --win: #15171c; --win-bar: #1b1e24; --shadow: 0 1px 2px rgba(0,0,0,.5), 0 30px 70px -20px rgba(0,0,0,.7);
     --term: #07080a;
   }
