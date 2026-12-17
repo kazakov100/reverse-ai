@@ -19,11 +19,34 @@
     { key: 'win', label: 'Windows .zip', test: n => /-windows\.zip$/i.test(n) },
   ];
 
+  // Downloads by real users: published releases only. Drafts and pre-releases (GitHub's own `prerelease` flag, as the
+  // 0.1.15 candidate published for Assaf and QA) never count; their rows show, marked, outside the totals. Then the
+  // baseline (everything up to 17 Dec was Assaf and testing) and this browser's own installers (`own`, see OWN) come off.
+  // The public site only links to releases/latest/download/..., which is never a pre-release, so `own` is always
+  // downloads of counted releases.
+  function downloadTotals(releases, own) {
+    const n = v => Math.max(0, Math.floor(Number(v)) || 0);
+    const mine = own && typeof own === 'object' && !Array.isArray(own) ? { mac: n(own.mac), win: n(own.win) } : { mac: 0, win: 0 };
+    const rows = (Array.isArray(releases) ? releases : []).filter(r => r && !r.draft).map(r => {
+      const per = Object.fromEntries(KINDS.map(k => [k.key, 0]));
+      (r.assets || []).forEach(a => { const k = KINDS.find(x => x.test(a.name)); if (k) per[k.key] += n(a.download_count); });
+      return { tag: String(r.tag_name || '').replace(/^v/, '').replace(/-beta$/, ''), date: (r.published_at || '').slice(0, 10), per, counted: !r.prerelease };
+    });
+    const sums = Object.fromEntries(KINDS.map(k => [k.key, rows.reduce((s, r) => s + (r.counted ? r.per[k.key] : 0), 0)]));
+    const mac = sums.dmg + sums.pkg, win = sums.win;
+    return { rows, sums, mac, win, own: mine,
+      newMac: Math.max(0, mac - BASELINE.dmg - BASELINE.pkg - mine.mac), newWin: Math.max(0, win - BASELINE.win - mine.win) };
+  }
+  // under node (the unit tests) there is no page: hand over the pure parts and stop
+  if (typeof document === 'undefined') { globalThis.typonikDashboard = { downloadTotals, BASELINE }; return; }
+
   const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
   const isNum = v => typeof v === 'number';
   const short = day => new Date(`${day}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
   const span = (from, to) => (from === to ? short(from) : `${short(from)} – ${short(to)}`);
   const NO_DATA = 'No data yet: counts appear after the first full day (UTC).';
+  // the website's period; it starts no earlier than the day the counts start (site.since), so it can be empty
+  const siteSpan = s => (s.series.length ? span(s.series[0].day, s.series[s.series.length - 1].day) : s.since ? `from ${short(s.since)}` : '');
 
   const kpi = (label, value, meta) => {
     const t = el('div', null, 'dash-kpi');
@@ -98,8 +121,8 @@
     const clicks = s ? Object.values(s.clicks.places).reduce((a, b) => a + b, 0) : null;
     const last = u ? u.updateChecks.series[u.updateChecks.series.length - 1] : null;
     k.replaceChildren(
-      kpi('Website visits', s ? s.visits : '—', s ? span(s.series[0].day, s.series[s.series.length - 1].day) : 'not available'),
-      kpi('Download clicks', s ? clicks : '—', s ? span(s.series[0].day, s.series[s.series.length - 1].day) : 'not available'),
+      kpi('Website visits', s ? s.visits : '—', s ? siteSpan(s) : 'not available'),
+      kpi('Download clicks', s ? clicks : '—', s ? siteSpan(s) : 'not available'),
       kpi('Active installs', u ? u.weekly.active : '—', u ? `week ${span(u.weekly.from, u.weekly.to)}` : 'not available'),
       kpi('Update checks', last ? last.n : '—', last ? `${short(last.day)}, last full day` : 'not available'),
     );
@@ -135,10 +158,10 @@
   const ranked = o => Object.entries(o).sort((a, b) => (isNum(b[1]) ? b[1] : 0) - (isNum(a[1]) ? a[1] : 0));
 
   function showSite(data) {
-    const s = data.site, none = s && s.visits === 0 && s.views === 0;
+    const s = data.site, none = s && ((s.visits === 0 && s.views === 0) || !s.series.length);
     empty('site-off', !s ? (data.error || 'Could not load the website numbers.') : none ? NO_DATA : '');
     $('site-body').hidden = !s || none;
-    $('site-range').textContent = s ? span(s.series[0].day, s.series[s.series.length - 1].day) : '';
+    $('site-range').textContent = s ? siteSpan(s) : '';
     if (!s || none) return;
     const c = s.clicks;
     bars($('visits-chart'), s.series);
@@ -157,30 +180,20 @@
   }
 
   function showDownloads(releases) {
-    const rows = releases.filter(r => !r.draft).map(r => {
-      const per = Object.fromEntries(KINDS.map(k => [k.key, 0]));
-      (r.assets || []).forEach(a => { const k = KINDS.find(x => x.test(a.name)); if (k) per[k.key] += a.download_count; });
-      return { tag: r.tag_name.replace(/^v/, '').replace(/-beta$/, ''), date: (r.published_at || '').slice(0, 10), per };
-    });
-    const sum = key => rows.reduce((s, r) => s + r.per[key], 0);
-    const mac = sum('dmg') + sum('pkg'), win = sum('win');
-    // New since the baseline (Assaf, 17 Dec: everything until then was him and testing), less the installers this
-    // browser started itself (count.js keeps that number only in the owner's browser)
-    let own = { mac: 0, win: 0 };
-    try {
-      const o = JSON.parse(localStorage.getItem(OWN) || '{}'), n = v => Math.max(0, Math.floor(Number(v)) || 0);
-      if (o && typeof o === 'object' && !Array.isArray(o)) own = { mac: n(o.mac), win: n(o.win) };
-    } catch { /* none */ }
-    const newMac = Math.max(0, mac - BASELINE.dmg - BASELINE.pkg - own.mac), newWin = Math.max(0, win - BASELINE.win - own.win);
+    // this browser's own installers: count.js keeps that number only in the owner's browser
+    let own = null;
+    try { own = JSON.parse(localStorage.getItem(OWN) || 'null'); } catch { /* none */ }
+    const t = downloadTotals(releases, own), { rows, sums, mac, win, newMac, newWin } = t;
     const box = $('dl-split');
     box.replaceChildren();
-    const mineNote = own.mac + own.win ? `, less ${fmt(own.mac + own.win)} of yours from this browser` : '';
+    const mineNote = t.own.mac + t.own.win ? `, less ${fmt(t.own.mac + t.own.win)} of yours from this browser` : '';
     split(box, `${fmt(newMac + newWin)} new since ${short(BASELINE.day)}${mineNote}`, newMac, newWin);
+    box.append(el('p', 'GitHub counts every file download (direct links, retries, bots), so it can be higher than clicks on the site.', 'dash-meta'));
     box.append(el('p', `${fmt(mac + win)} in all, including ${fmt(BASELINE.dmg + BASELINE.pkg + BASELINE.win)} before ${short(BASELINE.day)} (yours and testing).`, 'dash-meta'));
-    const line = r => [`${r.tag} · ${r.date ? short(r.date) : ''}`, ...KINDS.map(k => r.per[k.key]), KINDS.reduce((s, k) => s + r.per[k.key], 0)];
+    const line = r => [`${r.tag} · ${r.date ? short(r.date) : ''}${r.counted ? '' : ' · pre-release, not counted'}`, ...KINDS.map(k => r.per[k.key]), KINDS.reduce((s, k) => s + r.per[k.key], 0)];
     table($('downloads'), ['Release', ...KINDS.map(k => k.label), 'Total'], [
-      ...rows.map(r => ({ cells: line(r) })),
-      { cls: 'is-total', cells: ['All releases', sum('dmg'), sum('pkg'), sum('win'), mac + win] },
+      ...rows.map(r => ({ cells: line(r), cls: r.counted ? null : 'is-muted' })),
+      { cls: 'is-total', cells: ['All counted releases', sums.dmg, sums.pkg, sums.win, mac + win] },
     ]);
     empty('dl-note', '');
   }

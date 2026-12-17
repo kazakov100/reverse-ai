@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import * as hit from '../api/v1/hit.mjs';
 import { setSql } from '../api/_db.mjs';
 import { clock } from '../api/_shared.mjs';
-import { countryTables, groupCountries, siteOldestDay, siteRows, summarizeSite } from '../api/_site_totals.mjs';
+import { SITE_SINCE, countryTables, groupCountries, siteOldestDay, siteRows, summarizeSite } from '../api/_site_totals.mjs';
 
 const NOW = Date.parse('2026-12-17T21:43:10Z');
 let queries, fail;
@@ -122,6 +122,31 @@ test('summarizeSite: full days up to yesterday; today is left out', () => {
   assert.deepEqual(s.countries, [{ from: '2026-11-01', to: '2026-11-30', total: 0, parts: {} }]);
   assert.deepEqual(s.clicks, { places: { hero: 7 }, os: { mac: 5 }, again: {}, started: { win: 3 } });
   assert.ok(!JSON.stringify(s).includes('99') && !JSON.stringify(s).includes('500'));
+});
+
+test('summarizeSite with the 17 Dec cutoff: earlier rows are left out of every number, the series starts on the cutoff', () => {
+  assert.equal(SITE_SINCE, '2026-12-17');
+  const rows = [
+    row('2026-12-16', 'site_visits', '', 3), row('2026-12-16', 'site_click_place', 'hero', 1), row('2026-12-16', 'site_views', 'home', 4),
+    row('2026-11-20', 'site_country', 'il', 30),
+    row('2026-12-17', 'site_visits', '', 2), row('2026-12-17', 'site_views', 'get', 2), row('2026-12-17', 'site_click_place', 'top', 1),
+    row('2026-12-18', 'site_visits', '', 5), row('2026-12-18', 'site_click_os', 'win', 1),
+  ];
+  // on the cutoff day itself nothing is shown yet (today is left out), and nothing from before it leaks in
+  const now = summarizeSite(rows, '2026-12-17', 30, SITE_SINCE);
+  assert.deepEqual([now.visits, now.views, now.series, now.clicks.places, now.since], [0, 0, [], {}, '2026-12-17']);
+  // two days later: 17 and 18 Dec only
+  const s = summarizeSite(rows, '2026-12-19', 30, SITE_SINCE);
+  assert.equal(s.visits, 7);
+  assert.equal(s.views, 2);
+  assert.deepEqual(s.series, [{ day: '2026-12-17', n: 2 }, { day: '2026-12-18', n: 5 }]);
+  assert.deepEqual(s.clicks, { places: { top: 1 }, os: { win: 1 }, again: {}, started: {} });
+  // countries before the cutoff are hidden too (November's 30 from Israel)
+  assert.deepEqual(summarizeSite(rows, '2027-01-05', 90, SITE_SINCE).countries.find(t => t.from === '2026-11-01'), { from: '2026-11-01', to: '2026-11-30', total: 0, parts: {} });
+  // the rows themselves are untouched
+  assert.equal(rows.length, 9);
+  // without a cutoff (sample data) the 16 Dec rows still count
+  assert.equal(summarizeSite(rows, '2026-12-19', 30).visits, 10);
 });
 
 test('groupCountries: the review\'s example and the rule: named countries 10+, Other 0, 10+ or the whole total under 10', () => {

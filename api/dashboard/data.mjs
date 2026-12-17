@@ -5,7 +5,7 @@ import { getSql } from '../_db.mjs';
 import { daysAgo } from '../_shared.mjs';
 import { PRIVATE_HEADERS, sampleMode, signedIn } from '../_dash_auth.mjs';
 import { oldestDay, summarize } from '../_usage_totals.mjs';
-import { siteOldestDay, summarizeSite } from '../_site_totals.mjs';
+import { SITE_SINCE, siteOldestDay, summarizeSite } from '../_site_totals.mjs';
 import { sampleReleases, sampleRows } from '../_dash_sample.mjs';
 
 const PERIODS = [7, 30, 90];
@@ -28,7 +28,7 @@ export async function GET(request) {
     const rows = await sql`
       select to_char(day, 'YYYY-MM-DD') as day, metric, value, n from usage_totals
       where day >= ${from}::date and day <= ${today}::date`;
-    return json(200, { sample: false, usage: summarize(rows, today, days), site: summarizeSite(rows, today, days) });
+    return json(200, { sample: false, usage: summarize(rows, today, days), site: summarizeSite(rows, today, days, SITE_SINCE) });
   } catch {
     return json(200, { sample: false, usage: null, error: 'could not read the usage totals' });
   }

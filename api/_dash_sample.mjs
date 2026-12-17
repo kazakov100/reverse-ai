@@ -36,9 +36,10 @@ export function sampleRows(today, days) {
 
 /** A trimmed copy of the GitHub releases answer: only the fields the dashboard reads. */
 export function sampleReleases() {
-  const r = (tag, date, files) => ({ tag_name: tag, published_at: `${date}T10:00:00Z`, draft: false,
+  const r = (tag, date, files, prerelease = false) => ({ tag_name: tag, published_at: `${date}T10:00:00Z`, draft: false, prerelease,
     assets: Object.entries(files).map(([name, download_count]) => ({ name, download_count })) });
   return [
+    r('v0.1.15-beta', '2026-12-18', { 'Typonik-mac.dmg': 4, 'Typonik-mac.pkg': 1, 'Typonik-windows.zip': 2 }, true),   // a candidate for QA: never counted
     r('v0.1.14-beta', '2026-12-16', { 'Typonik-mac.dmg': 41, 'Typonik-mac.pkg': 12, 'Typonik-windows.zip': 45, 'HOW-TO-INSTALL.txt': 2 }),
     r('v0.1.13-beta', '2026-12-08', { 'reverse.ai-mac.dmg': 18, 'reverse.ai-mac.pkg': 6, 'reverse.ai-windows.zip': 15 }),
     r('v0.1.11-beta', '2026-11-14', { 'reverse.ai-mac.dmg': 9, 'reverse.ai-mac.pkg': 3, 'reverse.ai-windows.zip': 11 }),

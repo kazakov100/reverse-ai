@@ -2,6 +2,7 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
 import * as page from '../api/dashboard.mjs';
 import * as data from '../api/dashboard/data.mjs';
 import { setSql } from '../api/_db.mjs';
@@ -105,6 +106,9 @@ test('signed in: the data endpoint reads the window\'s totals and sends them mas
   assert.equal(body.sample, false);
   assert.deepEqual(queries[0].values, ['2026-11-01', '2026-12-17']);    // from the last finished month (countries)
   assert.deepEqual(body.usage.updateChecks.series.slice(-2), [{ day: '2026-12-15', n: '<10' }, { day: '2026-12-16', n: 25 }]);
+  // the website numbers start on 17 Dec in the live view (older rows stay in the table, just not shown)
+  assert.equal(body.site.since, '2026-12-17');
+  assert.deepEqual(body.site.series, []);
   // an unknown period falls back to 30 days
   await data.GET(req('/api/dashboard/data?days=5', { cookie }));
   assert.equal(queries[1].values[0], '2026-11-01');
@@ -150,4 +154,40 @@ test('the dashboard adds no tracking to itself, and robots.txt and vercel.json k
   assert.match(readFileSync(new URL('../robots.txt', import.meta.url), 'utf8'), /^Disallow: \/dashboard$/m);
   const vercel = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
   assert.deepEqual(vercel.rewrites, [{ source: '/dashboard', destination: '/api/dashboard' }]);
+});
+
+// dashboard.js under node: no page, so it hands over its pure parts (downloadTotals) and stops
+function dashboardJs() {
+  const ctx = { JSON, Math, Number, String, Array, Object };
+  ctx.globalThis = ctx;
+  vm.runInNewContext(readFileSync(new URL('../assets/typonik/dashboard.js', import.meta.url), 'utf8'), ctx);
+  return ctx.typonikDashboard;
+}
+const rel = (tag, files, extra = {}) => ({ tag_name: tag, published_at: '2026-12-16T10:00:00Z', draft: false, prerelease: false,
+  assets: Object.entries(files).map(([name, download_count]) => ({ name, download_count })), ...extra });
+
+test('downloads: the baseline comes off, pre-releases and drafts never count, and this browser\'s own downloads come off', () => {
+  const { downloadTotals, BASELINE } = dashboardJs();
+  assert.deepEqual({ ...BASELINE }, { day: '2026-12-17', dmg: 53, pkg: 17, win: 60 });
+  const releases = [
+    rel('v0.1.15-beta', { 'Typonik-mac.dmg': 40, 'Typonik-mac.pkg': 9, 'Typonik-windows.zip': 30 }, { prerelease: true }),
+    rel('v0.1.16-beta', { 'Typonik-mac.dmg': 500, 'Typonik-windows.zip': 500 }, { draft: true }),
+    rel('v0.1.14-beta', { 'Typonik-mac.dmg': 50, 'Typonik-mac.pkg': 18, 'Typonik-windows.zip': 55, 'HOW-TO-INSTALL.txt': 9 }),
+    rel('v0.1.13-beta', { 'reverse.ai-mac.dmg': 6, 'reverse.ai-mac.pkg': 1, 'reverse.ai-windows.zip': 9 }),
+  ];
+  const t = downloadTotals(releases, null);
+  assert.deepEqual({ ...t.sums }, { dmg: 56, pkg: 19, win: 64 });                // the pre-release's 79 and the draft's 1000 are not in
+  assert.deepEqual([t.mac, t.win, t.newMac, t.newWin], [75, 64, 5, 4]);         // 75 − 53 − 17, 64 − 60
+  assert.deepEqual(t.rows.map(r => [r.tag, r.counted]), [['0.1.15', false], ['0.1.14', true], ['0.1.13', true]]);  // the draft is not listed
+  // the owner's own installers come off, never below 0; odd stored values count as 0
+  const mine = downloadTotals(releases, { mac: 2, win: 9 });
+  assert.deepEqual([mine.newMac, mine.newWin, mine.own.mac, mine.own.win], [3, 0, 2, 9]);
+  for (const bad of [[1, 2], 'x', { mac: -5, win: 'zz' }]) assert.deepEqual([downloadTotals(releases, bad).newMac, downloadTotals(releases, bad).newWin], [5, 4]);
+  // only a pre-release published: nothing new at all
+  assert.deepEqual([downloadTotals([releases[0]], null).newMac, downloadTotals([releases[0]], null).newWin], [0, 0]);
+});
+
+test('downloads: the plain-English line under the headline', () => {
+  const js = readFileSync(new URL('../assets/typonik/dashboard.js', import.meta.url), 'utf8');
+  assert.match(js, /GitHub counts every file download \(direct links, retries, bots\), so it can be higher than clicks on the site\./);
 });

@@ -98,7 +98,7 @@ ${sample ? '<span class="dash-sample">Sample data</span>' : ''}
 </section>
 
 <section class="dash-card" aria-labelledby="h-downloads">
-<header class="dash-card-head"><h2 id="h-downloads">Downloads</h2><span class="dash-meta">GitHub release files, all time</span></header>
+<header class="dash-card-head"><h2 id="h-downloads">Downloads</h2><span class="dash-meta">GitHub release files, all time, pre-releases not counted</span></header>
 <div id="dl-split"></div>
 <div class="dash-scroll"><table class="dash-table" id="downloads"></table></div>
 <p class="dash-empty" id="dl-note" hidden></p>
@@ -110,10 +110,10 @@ ${sample ? '<span class="dash-sample">Sample data</span>' : ''}
 <ul class="dash-notes">
 <li><b>UTC days, full days only.</b> Today is left out until it ends; weeks run Monday–Sunday and only finished weeks show.</li>
 <li><b>&lt;10 = hidden:</b> under 10, or hidden so a small number can’t be worked out from the others. Hatched = hidden, in charts, lists and split bars.</li>
-<li><b>Visits</b> = arriving on typonik.io from another site or a typed address, our own count with no cookies. <b>Download clicks</b> = presses on a Download button.</li>
+<li><b>Visits</b> = arriving on typonik.io from another site or a typed address, our own count with no cookies. <b>Download clicks</b> = presses on a Download button. Both start on 17 Dec; earlier days (yours and testing) are kept but not shown.</li>
 <li><b>Countries</b> come per finished calendar month, not for the period picked, so no small number shows up by comparing periods. Countries under 10 go into Other.</li>
 <li><b>Update checks</b> ≈ installs running that day (the app’s automatic daily check). <b>Active installs</b> = weekly reports with 1+ days used. No install ID, totals only.</li>
-<li><b>Downloads</b> are GitHub’s per-file counts; the updater never downloads them itself, so these are people. “New” leaves out the 128 from before 17 Dec (yours and testing) and the installers this browser started while it isn’t counted.</li>
+<li><b>Downloads</b> are GitHub’s per-file counts of published releases; pre-releases (the candidates for you and QA) and drafts never count. The updater never downloads them itself, but GitHub also counts direct links, retries and bots. “New” leaves out the 130 from before 17 Dec (yours and testing) and the installers this browser started while it isn’t counted.</li>
 <li><b>This browser</b>: once not counted, our counts, Umami and Vercel Analytics all skip it on typonik.io (a flag in this browser; set it on each browser you use).</li>
 </ul>
 <p class="dash-links"><a href="https://cloud.umami.is/" rel="noreferrer" target="_blank">Umami</a> · <a href="https://vercel.com/dashboard" rel="noreferrer" target="_blank">Vercel Analytics</a></p>

@@ -14,6 +14,9 @@ export const PAGES = {
   '/it': 'it',
 };
 export const PLACES = ['top', 'hero', 'hero_other', 'bottom'];
+// The dashboard shows the website's counts from this day on (Assaf, 2026-12-17: earlier rows were him and testing).
+// Older rows stay in the table untouched; summarizeSite only leaves them out of the view.
+export const SITE_SINCE = '2026-12-17';
 export const OS = ['mac', 'win'];
 
 /** Rows `[day, metric, value, 1]` for one beacon, or null if it is anything else. `country` is the two-letter header. */
@@ -99,10 +102,12 @@ export function countryTables(rows, today, days) {
 /**
  * The website section of the dashboard for the `days` full UTC days ending yesterday (today is left out, so a refresh
  * never shows a single visit arriving). Visits, views and clicks are shown as counted (they count page loads, not
- * people); countries come per finished calendar month (countryTables).
+ * people); countries come per finished calendar month (countryTables). With `since` (the live dashboard passes
+ * SITE_SINCE), rows before that day are left out and the series starts there, so it can be shorter than `days` or empty.
  */
-export function summarizeSite(rows, today, days) {
-  const from = addDays(today, -days), to = addDays(today, -1);
+export function summarizeSite(rows, today, days, since = '') {
+  if (since) rows = rows.filter(r => r.day >= since);                   // hidden from the view, never deleted
+  const back = addDays(today, -days), from = since > back ? since : back, to = addDays(today, -1);
   const inWindow = rows.filter(r => r.day >= from && r.day <= to && String(r.metric).startsWith('site_'));
   const by = metric => {
     const out = {};
@@ -113,11 +118,11 @@ export function summarizeSite(rows, today, days) {
   const perDay = new Map();
   for (const r of inWindow) if (r.metric === SITE.visits) perDay.set(r.day, (perDay.get(r.day) || 0) + Number(r.n));
   const series = [];
-  for (let i = days; i >= 1; i--) { const d = addDays(today, -i); series.push({ day: d, n: perDay.get(d) || 0 }); }
+  for (let i = days; i >= 1; i--) { const d = addDays(today, -i); if (d >= from) series.push({ day: d, n: perDay.get(d) || 0 }); }
 
   const sorted = o => Object.fromEntries(Object.entries(o).sort((a, b) => b[1] - a[1]));
   return {
-    visits: sum(SITE.visits), views: sum(SITE.views), series,
+    since: since || null, visits: sum(SITE.visits), views: sum(SITE.views), series,
     pages: sorted(by(SITE.views)),
     countries: countryTables(rows, today, days),
     clicks: { places: sorted(by(SITE.clickPlace)), os: by(SITE.clickOs), again: by(SITE.again), started: by(SITE.start) },

@@ -111,6 +111,7 @@ body.dash {
 .dash-table .num { text-align: end; }
 .dash-table td.is-hidden { color: var(--muted); }
 .dash-table .is-total th, .dash-table .is-total td { font-weight: 700; border-block-end: 0; }
+.dash-table .is-muted th, .dash-table .is-muted td { color: var(--muted); }
 #downloads { margin-block-start: 6px; }
 
 .dash-empty { color: var(--muted); font-size: 14px; padding: 26px 0; text-align: center; border: 1px dashed var(--rule); border-radius: 12px; }
