@@ -41,25 +41,32 @@ window.va('beforeSend', function (e) { try { if (localStorage.getItem('umami.dis
   <div class="get-pc" id="getPc">
     <div class="get-head">
       <span class="logo logo-xl" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg></span>
-      <h1 data-os-only="mac">Downloading for Mac…</h1>
+      <h1 data-os-only="mac" data-update="off">Downloading for Mac…</h1>
+      <h1 data-os-only="mac" data-update="on" hidden>Updating to <span class="nm">Typonik</span> <span data-update-version></span></h1>
       <h1 data-os-only="win" hidden>Downloading for Windows…</h1>
-      <p class="retry">Didn’t start? <a href="https://github.com/kazakov100/reverse-ai/releases/latest/download/Typonik-mac.dmg" data-umami-event="download-again" data-umami-event-os="mac" data-os-only="mac">Download for Mac again</a><a href="https://github.com/kazakov100/reverse-ai/releases/latest/download/Typonik-windows.zip" data-umami-event="download-again" data-umami-event-os="win" data-os-only="win" hidden>Download for Windows again</a></p>
+      <p class="retry">Didn’t start? <a href="https://github.com/kazakov100/reverse-ai/releases/latest/download/Typonik-mac.dmg" data-umami-event="download-again" data-umami-event-os="mac" data-os-only="mac">Download for Mac again</a><a href="https://github.com/kazakov100/reverse-ai/releases/latest/download/Typonik-win-Setup.exe" data-umami-event="download-again" data-umami-event-os="win" data-os-only="win" hidden>Download for Windows again</a></p>
     </div>
     <div class="get-body">
-      <h2>How to install</h2>
-      <ol class="steps-list" data-os-only="mac">
+      <p class="upbox" data-os-only="mac"><span class="ic" aria-hidden="true">↻</span><span><b>Updating?</b> When the Mac asks, choose <b>Replace</b>, then open <span class="nm">Typonik</span> again.</span></p>
+      <h2 data-update="off">How to install</h2>
+      <h2 data-update="on" hidden>How to update</h2>
+      <ol class="steps-list" data-os-only="mac" data-update="on" hidden>
+        <li>Open the downloaded <code><span class="nm">Typonik</span>-mac.dmg</code>. <span class="nm">Typonik</span> closes by itself so it can be replaced.</li><li>Drag <span class="nm">Typonik</span> into Applications. When the Mac asks, choose <b>Replace</b>.</li><li>Open <span class="nm">Typonik</span> again from Applications.</li>
+      </ol>
+      <ol class="steps-list" data-os-only="mac" data-update="off">
         <li>Open the downloaded <code><span class="nm">Typonik</span>-mac.dmg</code> and drag <span class="nm">Typonik</span> into Applications.</li><li>Open it. macOS asks once whether to open an app downloaded from the internet: click <b>Open</b>.</li><li>A setup window asks for Accessibility (some Macs also ask for Input Monitoring). Click the button and turn on <span class="nm">Typonik</span>.</li><li>That’s it. It lives in the menu bar and starts by itself when you log in.</li>
       </ol>
       <p class="perm" data-os-only="mac">Turn on Accessibility. That’s how it sees the keys and types the fix. Some Macs also ask for Input Monitoring; the setup window shows where.</p>
       <ol class="steps-list" data-os-only="win" hidden>
-        <li>Unzip the downloaded <code><span class="nm">Typonik</span>-windows.zip</code> and run <code><span class="nm">Typonik</span>.exe</code>.</li><li>If Windows shows “Windows protected your PC” (this beta isn’t signed yet): <b>More info</b>, then <b>Run anyway</b>.</li><li>That’s it. It lives in the tray (^ near the clock) and starts with Windows.</li>
+        <li>Run the downloaded <code><span class="nm">Typonik</span>-win-Setup.exe</code>.</li><li>If Windows shows “Windows protected your PC” (the app isn’t signed yet): <b>More info</b>, then <b>Run anyway</b>.</li><li>When it’s installed, <span class="nm">Typonik</span> opens by itself. You’ll find it in the Start menu, and it lives in the tray (^ near the clock) and starts with Windows.</li>
       </ol>
+      <p class="perm" data-os-only="win" hidden>Updating from the zip version? Run the installer. It offers to close the old copy, and your settings carry over. Then you can delete the old <span class="nm">Typonik</span> folder from Downloads.</p>
       <p class="get-links">
         <a href="#win" data-os-only="mac">Need it for Windows?</a><a href="#mac" data-os-only="win" hidden>Need it for Mac?</a>
         <a href="/#help">Help</a>
         <a href="/it">For IT teams</a>
       </p>
-      <p class="req">Mac: macOS 14 (Sonoma) or later, Apple silicon (M1 or newer). Windows: Windows 10 or 11, 64-bit (x64).</p>
+      <p class="req">Mac: macOS 14 (Sonoma) or later, Apple silicon (M1 or newer). Windows: Windows 10 (version 1809 or later) or 11, 64-bit (x64).</p>
     </div>
   </div>
   <!-- phone -->
@@ -67,7 +74,7 @@ window.va('beforeSend', function (e) { try { if (localStorage.getItem('umami.dis
     <span class="logo logo-xl" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg></span>
     <h1>Open this link on your computer (Mac or Windows)</h1>
     <button type="button" class="btn" id="copyLink" data-done="Copied">Copy link</button>
-    <p class="req">Mac: macOS 14 (Sonoma) or later, Apple silicon (M1 or newer). Windows: Windows 10 or 11, 64-bit (x64).</p>
+    <p class="req">Mac: macOS 14 (Sonoma) or later, Apple silicon (M1 or newer). Windows: Windows 10 (version 1809 or later) or 11, 64-bit (x64).</p>
   </div>
 </main>
 <script>
@@ -80,11 +87,15 @@ window.va('beforeSend', function (e) { try { if (localStorage.getItem('umami.dis
     var os = phone ? 'phone' : ['mac', 'win', 'phone'].indexOf(h) > -1 ? h : q || (/Windows/.test(ua) ? 'win' : 'mac');
     document.getElementById('getPc').hidden = os === 'phone'; document.getElementById('getPhone').hidden = os !== 'phone';
     document.querySelectorAll('[data-os-only]').forEach(function (el) { el.hidden = el.dataset.osOnly !== (os === 'win' ? 'win' : 'mac'); });
+    // ?update=<version> (the Mac app's "Update now", from 0.1.15): the update heading and steps instead of the first-install ones
+    var up = new URLSearchParams(location.search).get('update'), upOn = os === 'mac' && /^\d{1,3}\.\d{1,3}\.\d{1,4}$/.test(up || '');
+    document.querySelectorAll('[data-update]').forEach(function (el) { var miss = (el.dataset.update === 'on') !== upOn; el.hidden = el.dataset.osOnly ? el.hidden || miss : miss; });
+    document.querySelectorAll('[data-update-version]').forEach(function (el) { el.textContent = upOn ? up : ''; });
     return os;
   }
   var os0 = pickOs(); window.addEventListener('hashchange', pickOs);
   if ((os0 === 'mac' || os0 === 'win') && !new URLSearchParams(location.search).get('os')) // #mac/#win come from the home buttons: download too
-    location.href = os0 === 'mac' ? 'https://github.com/kazakov100/reverse-ai/releases/latest/download/Typonik-mac.dmg' : 'https://github.com/kazakov100/reverse-ai/releases/latest/download/Typonik-windows.zip';
+    location.href = os0 === 'mac' ? 'https://github.com/kazakov100/reverse-ai/releases/latest/download/Typonik-mac.dmg' : 'https://github.com/kazakov100/reverse-ai/releases/latest/download/Typonik-win-Setup.exe';
   // Engineering: location.href = release URL for os here (see code/site-main/get/index.html)
   var b = document.getElementById('copyLink');
   b.onclick = function () {

@@ -181,6 +181,10 @@
 .retry { color: var(--muted); }
 .retry a { color: var(--ink); text-underline-offset: 3px; }
 .get-body h2 { font-size: 22px; margin-block-end: 16px; }
+/* "Updating? choose Replace" (Mac): shown to every visitor; ?update=<version> (sent by the app from 0.1.15) also swaps the heading and steps */
+.upbox { display: flex; gap: 12px; align-items: flex-start; margin-block-end: 24px; padding: 14px 18px; border-radius: 12px; border: 1.5px solid var(--accent); background: color-mix(in oklab, var(--accent) 9%, var(--paper)); color: var(--ink); font-size: 16px; }
+.upbox .ic { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; background: var(--accent); color: var(--accent-ink); font-weight: 800; font-size: 14px; }
+.upbox[hidden] { display: none; }
 .perm { margin-block-start: 16px; padding: 16px 20px; border-radius: 12px; background: var(--paper-2); font-size: 15px; color: var(--ink-2); }
 .get-body .free { margin-block-start: 24px; font-size: 18px; color: var(--ink); font-weight: 600; }
 .old { margin-block-start: 12px; color: var(--muted); font-size: 15px; }
