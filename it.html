@@ -24,6 +24,8 @@ window.va('beforeSend', function (e) { if (window.TypLang && window.TypLang.redi
 <script defer src="https://cloud.umami.is/script.js" data-website-id="88516f1b-717d-4761-8946-27ea94dec8c3" data-exclude-search="true" data-exclude-hash="true" data-do-not-track="true"></script>
 </head>
 <body>
+<!-- the language switch without JavaScript: the label in the nav ticks it; see assets/site.css -->
+<input type="checkbox" id="lang-he" class="lang-he" aria-label="Hebrew · עברית">
 
 <div class="nav">
   <div class="wrap">
@@ -35,6 +37,7 @@ window.va('beforeSend', function (e) { if (window.TypLang && window.TypLang.redi
       <a href="/#help"><span class="en">Help</span><span class="he">עזרה</span></a>
     </nav>
     <button class="langbtn" id="lang" type="button"><span class="en">עברית</span><span class="he">English</span></button>
+    <noscript><label class="langbtn" for="lang-he"><span class="en">עברית</span><span class="he">English</span></label></noscript>
     <a class="btn sm" href="/#install"><span class="en">Download</span><span class="he">הורדה</span></a>
   </div>
 </div>
