@@ -46,17 +46,27 @@ const BOTS = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-Se
 const PUBLIC = ['/', '/index.he', '/llms.txt', '/get', '/get/he', '/it', '/privacy', '/terms', '/compare', '/he/compare',
   '/typed-in-the-wrong-keyboard-layout', '/he/typed-english-instead-of-hebrew', '/sitemap.xml'];
 
+const USER_DATA = ['/api/v1/daily', '/api/report', '/api/v1/rephrase', '/api/license/claim', '/dashboard', '/dashboard/x', '/manage', '/thanks', '/withdraw-confirm'];
+
 test('robots.txt: every AI crawler in the plan may read the public pages and llms.txt, not /api/ or /dashboard', () => {
   const gs = groups(read('robots.txt'));
   for (const bot of BOTS) {
     const g = groupFor(gs, bot);
     assert.ok(g, bot);
     for (const p of PUBLIC) assert.equal(allowed(g, p), true, `${bot} ${p}`);
-    for (const p of ['/api/v1/daily', '/api/report', '/dashboard', '/dashboard/x']) assert.equal(allowed(g, p), false, `${bot} ${p}`);
+    for (const p of USER_DATA) assert.equal(allowed(g, p), false, `${bot} ${p}`);
     assert.equal(g.rules.some(r => !r.allow && r.path === '/'), false, `${bot}: no blanket Disallow`);
   }
   for (const bot of BOTS.slice(0, 7)) assert.ok(gs.some(g => g.agents.includes(bot.toLowerCase())), `${bot} named`);
   assert.match(read('robots.txt'), /^Sitemap: https:\/\/typonik\.io\/sitemap\.xml$/m);
+});
+
+test('user data is closed to every crawler: robots.txt for * and each named bot, plus noindex headers', () => {
+  const gs = groups(read('robots.txt'));
+  for (const bot of [...BOTS, 'SomeNewBot']) for (const p of USER_DATA) assert.equal(allowed(groupFor(gs, bot), p), false, `${bot} ${p}`);
+  const v = JSON.parse(read('vercel.json'));
+  const tagged = p => (v.headers || []).some(h => new RegExp('^' + h.source + '$').test(p) && h.headers.some(kv => kv.key.toLowerCase() === 'x-robots-tag' && /noindex/.test(kv.value)));
+  for (const p of USER_DATA) assert.ok(tagged(p), `noindex header on ${p}`);
 });
 
 test('the robots parser itself: a named group replaces *, longest rule wins', () => {
@@ -71,7 +81,9 @@ test('vercel.json: no header or redirect keeps crawlers off the public pages', (
   for (const h of v.headers || []) {
     for (const kv of h.headers) {
       if (kv.key.toLowerCase() !== 'x-robots-tag') continue;
-      assert.match(h.source, /dashboard/, `X-Robots-Tag only on the private dashboard: ${h.source}`);
+      assert.match(kv.value, /noindex/);
+      const re = new RegExp('^' + h.source + '$');
+      for (const p of PUBLIC) assert.equal(re.test(p), false, `X-Robots-Tag must not cover public ${p}`);
     }
   }
   for (const r of v.redirects || []) {

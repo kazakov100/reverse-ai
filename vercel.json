@@ -40,7 +40,7 @@
   ],
   "headers": [
     {
-      "source": "/(dashboard|api/dashboard)(.*)",
+      "source": "/(dashboard|api|manage|thanks|withdraw-confirm)(.*)",
       "headers": [
         {
           "key": "X-Robots-Tag",
