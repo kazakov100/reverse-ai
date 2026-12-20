@@ -33,7 +33,7 @@
         var a = e.target.closest && e.target.closest('a[href*="/releases/"]');
         var f = a && (a.getAttribute('href') || '').split('/').pop();
         if (/-mac\.(dmg|pkg)$/i.test(f)) mine('mac');
-        else if (/-windows\.zip$/i.test(f)) mine('win');
+        else if (/-windows\.zip$|-win-Setup\.exe$/i.test(f)) mine('win');
       }, true);
       return;
     }
