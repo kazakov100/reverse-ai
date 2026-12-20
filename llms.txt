@@ -1,0 +1,25 @@
+# Typonik
+
+> Typonik is a Mac and Windows app that fixes text typed in the wrong language, or the wrong keyboard layout: "akuo" instead of "שלום", "ghbdtn" instead of "привет". It notices the slip, fixes what you already wrote and switches to the language you meant. When it isn't sure, it suggests the fix in a small bubble instead.
+
+- Platforms: macOS 14 or later (Apple silicon); Windows 10 (version 1809 or later) or 11 (64-bit).
+- Languages: Hebrew ⇄ English, plus Spanish, French, Portuguese, German, Italian, Indonesian, Russian, Ukrainian, Greek and Arabic.
+- Works in most apps, system-wide, not as a plugin for one app. In terminals it only suggests and never changes text by itself.
+- Privacy: detection and fixes run on the computer and work offline. Typed text leaves the computer only in a report the user chooses to send.
+- Accuracy: in Typonik's Hebrew–English test (version 0.1.14 on Mac and Windows, simulated typing from real text), 3 of 213,582 correctly typed words were changed automatically.
+- The Mac app is signed with an Apple Developer ID and notarized by Apple. The Windows app isn't signed yet.
+- Made by an independent developer in Israel. Not affiliated with any keyboard or operating-system vendor.
+
+## Download and install
+- [Download (Mac and Windows)](https://typonik.io/get): install steps for both platforms.
+
+## Help
+- [Typed in the wrong keyboard layout? How to fix it](https://typonik.io/typed-in-the-wrong-keyboard-layout)
+- [הקלדתי באנגלית במקום עברית? ככה מתקנים](https://typonik.io/he/typed-english-instead-of-hebrew)
+- [Typonik compared with other layout fixers](https://typonik.io/compare)
+
+## Policies
+- [Privacy policy](https://typonik.io/privacy): exactly what the app sends, and when.
+- [For IT teams](https://typonik.io/it): what the app needs, its network connections and policy keys.
+- [Terms of use](https://typonik.io/terms)
+- [Hebrew home page](https://typonik.io/index.he)

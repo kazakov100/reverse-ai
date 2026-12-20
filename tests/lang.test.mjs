@@ -111,8 +111,9 @@ test('a bilingual page gets its language set from the head, before the body is d
 // the pages: every page loads lang.js first thing in <head>, without defer; each English page names its Hebrew twin
 const TWINS = {
   'index.html': '/index.he', 'get/index.html': '/get/he',
+  'typed-in-the-wrong-keyboard-layout.html': '/he/typed-english-instead-of-hebrew', 'compare.html': '/he/compare',
 };
-const HEBREW = ['index.he.html', 'get/he.html'];
+const HEBREW = ['index.he.html', 'get/he.html', 'he/typed-english-instead-of-hebrew.html', 'he/compare.html'];
 const BILINGUAL = ['it.html', 'privacy.html', 'terms.html', 'manage.html', 'thanks.html', 'withdraw-confirm.html'];
 
 test('pages: lang.js is in <head>, before any other script, not deferred; twins and bilingual marks are right', () => {
