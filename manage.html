@@ -5,6 +5,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/assets/typonik/lang.js" data-bilingual></script>
 <title>Manage your subscription · Harfio</title>
 <meta name="description" content="Cancel your Harfio renewal, or withdraw from the contract here.">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
@@ -184,12 +185,13 @@
 <script>
 (function () {
   var root = document.documentElement;
-  function setLang(l) { root.lang = l; root.dir = l === 'he' ? 'rtl' : 'ltr'; try { localStorage.setItem('lang', l); } catch (e) {} }
+  // language: assets/typonik/lang.js (a click on the switch is the visitor's choice; otherwise ?lang=, then the browser)
+  var TL = window.TypLang;
+  function setLang(l) { root.lang = l; root.dir = l === 'he' ? 'rtl' : 'ltr'; }
   // the no-JavaScript switch (#lang-he) stays unchecked and hidden: this script decides
   var nojs = document.getElementById('lang-he'); if (nojs) { nojs.checked = false; nojs.hidden = true; }
-  var saved = null; try { saved = localStorage.getItem('lang'); } catch (e) {}
-  setLang(saved === 'he' ? 'he' : 'en');
-  document.getElementById('lang').onclick = function () { setLang(root.lang === 'he' ? 'en' : 'he'); };
+  setLang(TL ? TL.want() : 'en');
+  document.getElementById('lang').onclick = function () { var l = root.lang === 'he' ? 'en' : 'he'; setLang(l); if (TL) TL.choose(l); };
 })();
 </script>
 <script>

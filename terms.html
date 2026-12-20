@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/assets/typonik/lang.js" data-bilingual></script>
 <title>Terms of Use · Typonik</title>
 <meta name="description" content="The terms for using Typonik, a free beta for Mac and Windows.">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
@@ -13,7 +14,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/site.css">
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-window.va('beforeSend', function (e) { try { if (localStorage.getItem('umami.disabled') === '1') return null; } catch (x) {} var u = new URL(e.url); var os = /^\/get(\/he)?$/.test(u.pathname) && /^#(mac|win)$/.test(u.hash) ? u.hash : ''; return Object.assign({}, e, { url: u.origin + u.pathname + os }); });</script>
+window.va('beforeSend', function (e) { if (window.TypLang && window.TypLang.redirecting) return null; try { if (localStorage.getItem('umami.disabled') === '1') return null; } catch (x) {} var u = new URL(e.url); var os = /^\/get(\/he)?$/.test(u.pathname) && /^#(mac|win)$/.test(u.hash) ? u.hash : ''; return Object.assign({}, e, { url: u.origin + u.pathname + os }); });</script>
 <script defer src="/_vercel/insights/script.js"></script>
 <script defer src="/assets/typonik/count.js"></script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="88516f1b-717d-4761-8946-27ea94dec8c3" data-exclude-search="true" data-exclude-hash="true" data-do-not-track="true"></script>
@@ -179,10 +180,11 @@ window.va('beforeSend', function (e) { try { if (localStorage.getItem('umami.dis
 <script>
 (function () {
   var root = document.documentElement;
-  function setLang(l) { root.lang = l; root.dir = l === 'he' ? 'rtl' : 'ltr'; try { localStorage.setItem('lang', l); } catch (e) {} }
-  var saved = null; try { saved = localStorage.getItem('lang'); } catch (e) {}
-  setLang(saved === 'he' ? 'he' : 'en');
-  document.getElementById('lang').onclick = function () { setLang(root.lang === 'he' ? 'en' : 'he'); };
+  // language: assets/typonik/lang.js (a click on the switch is the visitor's choice; otherwise ?lang=, then the browser)
+  var TL = window.TypLang;
+  function setLang(l) { root.lang = l; root.dir = l === 'he' ? 'rtl' : 'ltr'; }
+  setLang(TL ? TL.want() : 'en');
+  document.getElementById('lang').onclick = function () { var l = root.lang === 'he' ? 'en' : 'he'; setLang(l); if (TL) TL.choose(l); };
 })();
 </script>
 </body>

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/assets/typonik/lang.js"></script>
 <title>הורדת Typonik</title>
 <meta name="description" content="הורדת Typonik למק או לווינדוס. מתקן טקסט שהוקלד בשפה הלא נכונה.">
 <meta property="og:description" content="הורדת Typonik למק או לווינדוס. מתקן טקסט שהוקלד בשפה הלא נכונה.">
@@ -25,7 +26,7 @@
 <link rel="stylesheet" href="/assets/typonik/base.css">
 <link rel="stylesheet" href="/assets/typonik/style.css">
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-window.va('beforeSend', function (e) { try { if (localStorage.getItem('umami.disabled') === '1') return null; } catch (x) {} var u = new URL(e.url); var os = /^\/get(\/he)?$/.test(u.pathname) && /^#(mac|win)$/.test(u.hash) ? u.hash : ''; return Object.assign({}, e, { url: u.origin + u.pathname + os }); });</script>
+window.va('beforeSend', function (e) { if (window.TypLang && window.TypLang.redirecting) return null; try { if (localStorage.getItem('umami.disabled') === '1') return null; } catch (x) {} var u = new URL(e.url); var os = /^\/get(\/he)?$/.test(u.pathname) && /^#(mac|win)$/.test(u.hash) ? u.hash : ''; return Object.assign({}, e, { url: u.origin + u.pathname + os }); });</script>
 <script defer src="/_vercel/insights/script.js"></script>
 <script defer src="/assets/typonik/count.js"></script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="88516f1b-717d-4761-8946-27ea94dec8c3" data-exclude-search="true" data-exclude-hash="true" data-do-not-track="true"></script>

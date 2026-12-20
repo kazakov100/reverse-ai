@@ -4,6 +4,7 @@
 // and for automated browsers.
 (function () {
   'use strict';
+  if (typeof TypLang !== 'undefined' && TypLang.redirecting) return; // lang.js is sending this visitor to the Hebrew page, which counts
   // The owner's browser (flag set): nothing is sent. The only thing kept is how many installers this browser itself
   // started, as {mac, win} in this browser's own storage, so the dashboard can take the owner's downloads off GitHub's
   // counts. It adds 1 when /get opens an installer (the same rule as get/index.html) or on a click on a link straight to
@@ -47,6 +48,7 @@
   };
   var entry = true;
   try { entry = !document.referrer || new URL(document.referrer).host !== location.host; } catch (e) { /* keep true */ }
+  if (typeof TypLang !== 'undefined' && TypLang.entry) entry = true;   // sent here from the English page by lang.js on arrival
   send({ v: 1, t: 'view', p: location.pathname, entry: entry });
 
   // a download starts on /get when it is opened from a home Download button (#mac / #win), as get/index.html does

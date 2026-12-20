@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/assets/typonik/lang.js" data-bilingual></script>
 <title>Privacy Policy · Typonik</title>
 <meta name="description" content="How Typonik handles your information: what you type stays on your computer, unless you send it.">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
@@ -15,7 +16,7 @@
 <!-- without JavaScript the switch is the label for #lang-he (see assets/site.css), not the button; here, not in site.css, because only these apply with scripts off -->
 <noscript><style>#lang { display: none; } .nav .wrap > noscript { display: contents; }</style></noscript>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-window.va('beforeSend', function (e) { try { if (localStorage.getItem('umami.disabled') === '1') return null; } catch (x) {} var u = new URL(e.url); var os = /^\/get(\/he)?$/.test(u.pathname) && /^#(mac|win)$/.test(u.hash) ? u.hash : ''; return Object.assign({}, e, { url: u.origin + u.pathname + os }); });</script>
+window.va('beforeSend', function (e) { if (window.TypLang && window.TypLang.redirecting) return null; try { if (localStorage.getItem('umami.disabled') === '1') return null; } catch (x) {} var u = new URL(e.url); var os = /^\/get(\/he)?$/.test(u.pathname) && /^#(mac|win)$/.test(u.hash) ? u.hash : ''; return Object.assign({}, e, { url: u.origin + u.pathname + os }); });</script>
 <script defer src="/_vercel/insights/script.js"></script>
 <script defer src="/assets/typonik/count.js"></script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="88516f1b-717d-4761-8946-27ea94dec8c3" data-exclude-search="true" data-exclude-hash="true" data-do-not-track="true"></script>
@@ -254,16 +255,16 @@ window.va('beforeSend', function (e) { try { if (localStorage.getItem('umami.dis
 <script>
 (function () {
   var root = document.documentElement;
-  function setLang(l) { root.lang = l; root.dir = l === 'he' ? 'rtl' : 'ltr'; try { localStorage.setItem('lang', l); } catch (e) {} }
+  // language: assets/typonik/lang.js (a click on the switch is the visitor's choice; otherwise ?lang=, then the browser)
+  var TL = window.TypLang;
+  function setLang(l) { root.lang = l; root.dir = l === 'he' ? 'rtl' : 'ltr'; }
   // the no-JavaScript switch (#lang-he) stays unchecked and hidden: this script decides
   var nojs = document.getElementById('lang-he'); if (nojs) { nojs.checked = false; nojs.hidden = true; }
-  var saved = null; try { saved = localStorage.getItem('lang'); } catch (e) {}
-  var asked = null; try { asked = new URLSearchParams(location.search).get('lang'); } catch (e) {}
-  setLang(asked === 'he' || asked === 'en' ? asked : saved === 'he' ? 'he' : 'en');
+  setLang(TL ? TL.want() : 'en');
   // the browser scrolled to #… before the language was set (that article was hidden) and before the fonts loaded: scroll again
   var target = location.hash && document.getElementById(location.hash.slice(1));
   if (target) { var go = function () { target.scrollIntoView(); }; go(); addEventListener('load', go); if (document.fonts) document.fonts.ready.then(go); }
-  document.getElementById('lang').onclick = function () { setLang(root.lang === 'he' ? 'en' : 'he'); };
+  document.getElementById('lang').onclick = function () { var l = root.lang === 'he' ? 'en' : 'he'; setLang(l); if (TL) TL.choose(l); };
 })();
 </script>
 </body>
