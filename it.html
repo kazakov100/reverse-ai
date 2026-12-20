@@ -42,7 +42,7 @@ window.va('beforeSend', function (e) { if (window.TypLang && window.TypLang.redi
 <main class="doc">
   <article class="en" lang="en" dir="ltr">
     <h1>For IT and security teams</h1>
-    <p class="updated">Last updated: 17 December 2026 · applies to version 0.1.7 and later; the .pkg installer and managed settings need 0.1.8; language-file updates and "Report a problem…" come with 0.1.13; from 0.1.14 the app is called Typonik (formerly reverse.ai)</p>
+    <p class="updated">Last updated: 20 December 2026 · applies to version 0.1.7 and later; the .pkg installer and managed settings need 0.1.8; language-file updates and "Report a problem…" come with 0.1.13; from 0.1.14 the app is called Typonik (formerly reverse.ai); the Windows installer (Typonik-win-Setup.exe) comes with 0.1.15</p>
 
     <div class="box">
       <h2>At a glance</h2>
@@ -98,12 +98,12 @@ window.va('beforeSend', function (e) { if (window.TypLang && window.TypLang.redi
       <tbody>
         <tr><td><code>GET https://reverseai.vercel.app/update.json</code> (our website)</td><td>Once a day, and on "Check for updates now". The user can turn the daily check off; <code>DisableUpdateCheck</code> turns off both (section 5).</td><td>Nothing about the user or device; the reply is the latest version number.</td></tr>
         <tr><td><code>GET https://reverseai.vercel.app/model/manifest.json</code> and <code>manifest.sig</code>, then only the files a new manifest lists, under <code>/model/</code></td><td>With the daily check, while automatic checks are on (0.1.13 and later). <code>DisableUpdateCheck</code> turns it off (section 5).</td><td>Nothing about the user or device. The files are word lists, model weights and tuning values: data, never code. The app uses them only if the manifest's ECDSA P-256 signature matches the public key built into the app and every file matches its SHA-256 in the manifest.</td></tr>
-        <tr><td><code>GET https://github.com/kazakov100/reverse-ai/releases/…</code> → <code>release-assets.githubusercontent.com</code> (Windows only)</td><td>When the installed copy checks for and downloads updates: automatically if "Check for updates automatically" is on, or when the user clicks "Update to…". <code>DisableUpdateCheck</code> turns it off.</td><td>The update package. Nothing about the user.</td></tr>
+        <tr><td><code>GET https://github.com/kazakov100/reverse-ai/releases/…</code> → <code>release-assets.githubusercontent.com</code> (Windows only)</td><td>Only when the user clicks "Update to…" in a copy installed with the installer. "Check for updates automatically" only checks; it never downloads by itself. <code>DisableUpdateCheck</code> turns it off.</td><td>The update package. Nothing about the user.</td></tr>
         <tr><td><code>POST https://reverseai.vercel.app/api/report</code></td><td>Only when the user presses Send in the report window, which shows everything that's included. <code>DisableReports</code> removes the option (section 5).</td><td>The reported words and what Typonik changed them to, the keyboard languages, the app's name, the Typonik and OS versions, its settings, and an optional note. No user, account or device identifiers.</td></tr>
         <tr><td><code>POST https://reverseai.vercel.app/api/report</code> ("Report a problem…")</td><td>Only when the user sends the "Report a problem…" window (0.1.13 and later), which shows everything included first. <code>DisableReports</code> removes it.</td><td>The user's description and any words they enter, optionally their email address for an answer, the app's setup (keyboards, language-file version, permissions, on the Mac whether Secure Input is on and which app holds it, settings, apps it's turned off in, the app in front) and, if the user leaves it ticked, the end of the diagnostic log. No device identifiers.</td></tr>
       </tbody>
     </table>
-    <p>All use HTTPS with no cookies. On the Mac the app never downloads or installs code: language-file updates are signed data, and "Update to…" opens the website in the user's browser. On Windows, a copy installed with the installer downloads and installs new versions of Typonik from our GitHub releases (row above), when the user clicks "Update to…" or automatically if automatic updates are on. There are no other connections.</p>
+    <p>All use HTTPS with no cookies. On the Mac the app never downloads or installs code: language-file updates are signed data, and "Update to…" opens the website in the user's browser. On Windows, a copy installed with the installer downloads and installs a new version of Typonik from our GitHub releases (row above) only when the user clicks "Update to…"; a copy from the zip opens the download page instead. There are no other connections.</p>
 
     <h2>5. Approving it with device management (macOS)</h2>
     <ul>
@@ -139,11 +139,10 @@ window.va('beforeSend', function (e) { if (window.TypLang && window.TypLang.redi
 
     <h2>6. Windows</h2>
     <ul>
-      <li><strong>File:</strong> a single <code>Typonik.exe</code>, in <code>Typonik-windows.zip</code> from the same GitHub releases. The Windows build isn't code-signed yet, so SmartScreen shows "Windows protected your PC" until it's allowed.</li>
-      <li><strong>Runs per user,</strong> with no installer, administrator rights, services or drivers.</li>
+      <li><strong>File:</strong> <code>Typonik-win-Setup.exe</code>, from the same GitHub releases. It installs Typonik for the current user only, into <code>%LocalAppData%\Typonik</code>, with no administrator rights, services or drivers. It adds a Start-menu entry and an uninstall entry in Settings → Apps. <code>Typonik-windows.zip</code> holds the same app without an installer, for anyone who prefers it. Neither is code-signed yet, so SmartScreen shows "Windows protected your PC" until it's allowed. Needs Windows 10 (version 1809 or later) or 11, 64-bit (x64).</li>
       <li><strong>Keyboard and mouse:</strong> low-level hooks (<code>WH_KEYBOARD_LL</code>, <code>WH_MOUSE_LL</code>) for the same purpose as on the Mac; it types corrections with synthetic keystrokes.</li>
       <li><strong>Files:</strong> settings in <code>%APPDATA%\reverse.ai\settings.json</code>; working data and the optional log in <code>%LOCALAPPDATA%\reverse.ai</code>.</li>
-      <li><strong>Clean removal:</strong> after uninstalling, delete <code>%APPDATA%\reverse.ai</code>, <code>%LOCALAPPDATA%\reverse.ai</code> and <code>HKCU\Software\reverse.ai</code> (the value "Usage") for a clean removal; the .NET extraction cache in <code>%TEMP%\.net\Typonik</code> can also be deleted.</li>
+      <li><strong>Clean removal:</strong> uninstall Typonik in Settings → Apps. That removes the app and its startup and link entries. Your settings and logs stay, so a reinstall keeps them. To remove those too, delete <code>%APPDATA%\reverse.ai</code>, <code>%LOCALAPPDATA%\reverse.ai</code> and <code>HKCU\Software\reverse.ai</code> (the value "Usage"); the .NET extraction cache in <code>%TEMP%\.net\Typonik</code> can also be deleted.</li>
       <li><strong>Startup:</strong> a <code>reverse.ai</code> value under <code>HKCU\Software\Microsoft\Windows\CurrentVersion\Run</code>, which the user can turn off.</li>
       <li><strong>Link handler:</strong> <code>HKCU\Software\Classes\reverseai</code>, pointing the <code>reverseai://</code> link at Typonik.exe. Nothing in 0.1.14 uses it; it's kept for a later version.</li>
       <li><strong>Network:</strong> the same requests as on the Mac, and nothing else.</li>
@@ -155,7 +154,7 @@ window.va('beforeSend', function (e) { if (window.TypLang && window.TypLang.redi
 
   <article class="he" lang="he" dir="rtl">
     <h1>לצוותי IT ואבטחת מידע</h1>
-    <p class="updated">עדכון אחרון: 17 בדצמבר 2026 · חל על גרסה 0.1.7 ואילך; חבילת ה-pkg וההגדרות המנוהלות דורשות 0.1.8; עדכוני קובצי השפה ו-"Report a problem…" מגיעים עם 0.1.13; מגרסה 0.1.14 שם האפליקציה הוא Typonik (לשעבר reverse.ai)</p>
+    <p class="updated">עדכון אחרון: 20 בדצמבר 2026 · חל על גרסה 0.1.7 ואילך; חבילת ה-pkg וההגדרות המנוהלות דורשות 0.1.8; עדכוני קובצי השפה ו-"Report a problem…" מגיעים עם 0.1.13; מגרסה 0.1.14 שם האפליקציה הוא Typonik (לשעבר reverse.ai); תוכנת ההתקנה לווינדוס (Typonik-win-Setup.exe) מגיעה עם 0.1.15</p>
 
     <div class="box">
       <h2>בקצרה</h2>
@@ -211,12 +210,12 @@ window.va('beforeSend', function (e) { if (window.TypLang && window.TypLang.redi
       <tbody>
         <tr><td><code>GET https://reverseai.vercel.app/update.json</code> (האתר שלנו)</td><td>פעם ביום, וכשבוחרים "Check for updates now". המשתמש יכול לכבות את הבדיקה היומית; <code>DisableUpdateCheck</code> מכבה את שתיהן (סעיף 5).</td><td>שום מידע על המשתמש או המכשיר. התשובה היא מספר הגרסה האחרונה.</td></tr>
         <tr><td><code>GET https://reverseai.vercel.app/model/manifest.json</code> ו-<code>manifest.sig</code>, ואז רק הקבצים שמניפסט חדש מונה, תחת <code>/model/</code></td><td>עם הבדיקה היומית, כשהבדיקות האוטומטיות פועלות (מגרסה 0.1.13). <code>DisableUpdateCheck</code> מכבה אותה (סעיף 5).</td><td>שום מידע על המשתמש או המכשיר. הקבצים הם רשימות מילים, משקולות של מודל וערכי כיול: נתונים, אף פעם לא קוד. האפליקציה משתמשת בהם רק אם חתימת ה-ECDSA P-256 של המניפסט תואמת למפתח הציבורי שמובנה באפליקציה, וכל קובץ תואם ל-SHA-256 שלו במניפסט.</td></tr>
-        <tr><td><code>GET https://github.com/kazakov100/reverse-ai/releases/…</code> ← <code>release-assets.githubusercontent.com</code> (ווינדוס בלבד)</td><td>כשהעותק שהותקן בודק ומוריד עדכונים: אוטומטית אם "Check for updates automatically" פעיל, או כשהמשתמש לוחץ "Update to…". ‏<code>DisableUpdateCheck</code> מכבה את זה.</td><td>חבילת העדכון. שום מידע על המשתמש.</td></tr>
+        <tr><td><code>GET https://github.com/kazakov100/reverse-ai/releases/…</code> ← <code>release-assets.githubusercontent.com</code> (ווינדוס בלבד)</td><td>רק כשהמשתמש לוחץ "Update to…" בעותק שהותקן עם תוכנת ההתקנה. "Check for updates automatically" רק בודק, ואף פעם לא מוריד לבד. <code>DisableUpdateCheck</code> מכבה את זה.</td><td>חבילת העדכון. שום מידע על המשתמש.</td></tr>
         <tr><td><code>POST https://reverseai.vercel.app/api/report</code></td><td>רק כשהמשתמש לוחץ Send בחלון הדיווח, שמציג את כל מה שנכלל. <code>DisableReports</code> מסיר את האפשרות (סעיף 5).</td><td>המילים שדווחו ולמה Typonik שינה אותן, שפות המקלדת, שם האפליקציה, גרסאות Typonik ומערכת ההפעלה, ההגדרות, והערה אופציונלית. בלי מזהי משתמש, חשבון או מכשיר.</td></tr>
         <tr><td><code>POST https://reverseai.vercel.app/api/report</code> ("Report a problem…")</td><td>רק כשהמשתמש שולח את החלון "Report a problem…" (מגרסה 0.1.13), שמציג קודם את כל מה שנכלל. <code>DisableReports</code> מסיר אותו.</td><td>התיאור של המשתמש וכל מילה שהזין, ואם רצה גם כתובת מייל לתשובה, פרטי ההתקנה של האפליקציה (מקלדות, גרסת קובצי השפה, הרשאות, במק גם האם Secure Input פועל ואיזו אפליקציה מחזיקה בו, הגדרות, אפליקציות שבהן היא כבויה, האפליקציה שבחזית), ואם התיבה נשארה מסומנת, גם סוף יומן האבחון. בלי מזהי מכשיר.</td></tr>
       </tbody>
     </table>
-    <p>כולן ב-HTTPS ובלי עוגיות. במק האפליקציה אף פעם לא מורידה או מתקינה קוד: עדכוני קובצי השפה הם נתונים חתומים, ו-"Update to…" פותח את האתר בדפדפן. בווינדוס, עותק שהותקן עם תוכנת ההתקנה מוריד ומתקין גרסאות חדשות של Typonik מדף הגרסאות שלנו ב-GitHub (השורה למעלה), כשהמשתמש לוחץ "Update to…" או אוטומטית אם העדכונים האוטומטיים פעילים. אין חיבורים אחרים.</p>
+    <p>כולן ב-HTTPS ובלי עוגיות. במק האפליקציה אף פעם לא מורידה או מתקינה קוד: עדכוני קובצי השפה הם נתונים חתומים, ו-"Update to…" פותח את האתר בדפדפן. בווינדוס, עותק שהותקן עם תוכנת ההתקנה מוריד ומתקין גרסה חדשה של Typonik מדף הגרסאות שלנו ב-GitHub (השורה למעלה) רק כשהמשתמש לוחץ "Update to…"; עותק מה-zip פותח במקום זה את דף ההורדה. אין חיבורים אחרים.</p>
 
     <h2>5. אישור דרך ניהול מכשירים (macOS)</h2>
     <ul>
@@ -252,11 +251,10 @@ window.va('beforeSend', function (e) { if (window.TypLang && window.TypLang.redi
 
     <h2>6. ווינדוס</h2>
     <ul>
-      <li><strong>קובץ:</strong> <code>Typonik.exe</code> יחיד, בתוך <code>Typonik-windows.zip</code> מאותו דף גרסאות ב-GitHub. גרסת הווינדוס עדיין לא חתומה, ולכן SmartScreen מציג "Windows protected your PC" עד שמאשרים אותה.</li>
-      <li><strong>רצה לכל משתמש בנפרד,</strong> בלי התקנה, הרשאות מנהל, שירותים או דרייברים.</li>
+      <li><strong>קובץ:</strong> <code>Typonik-win-Setup.exe</code>, מאותו דף גרסאות ב-GitHub. הוא מתקין את Typonik רק למשתמש הנוכחי, בתיקייה <code>%LocalAppData%\Typonik</code>, בלי הרשאות מנהל, שירותים או דרייברים. הוא מוסיף רשומה בתפריט התחל ורשומת הסרה ב-Settings ← Apps. ‏<code>Typonik-windows.zip</code> מכיל את אותה אפליקציה בלי התקנה, למי שמעדיף. שניהם עדיין לא חתומים, ולכן SmartScreen מציג "Windows protected your PC" עד שמאשרים. דורש Windows 10 (גרסה 1809 ואילך) או 11, ‏64 ביט (x64).</li>
       <li><strong>מקלדת ועכבר:</strong> hooks ברמה נמוכה (<code>WH_KEYBOARD_LL</code>, <code>WH_MOUSE_LL</code>) לאותה מטרה כמו במק; התיקון מוקלד בהקשות מדומות.</li>
       <li><strong>קבצים:</strong> הגדרות ב-<code>%APPDATA%\reverse.ai\settings.json</code>; נתוני עבודה והיומן האופציונלי ב-<code>%LOCALAPPDATA%\reverse.ai</code>.</li>
-      <li><strong>הסרה מלאה:</strong> אחרי הסרה, מחקו את <code>%APPDATA%\reverse.ai</code>, את <code>%LOCALAPPDATA%\reverse.ai</code> ואת <code>HKCU\Software\reverse.ai</code> (הערך "Usage") להסרה מלאה; אפשר למחוק גם את מטמון ה-.NET ב-<code>%TEMP%\.net\Typonik</code>.</li>
+      <li><strong>הסרה מלאה:</strong> מסירים את Typonik ב-Settings ← Apps. זה מוחק את האפליקציה ואת רשומות ההפעלה והקישור שלה. ההגדרות והיומנים נשארים, כך שהתקנה מחדש שומרת אותם. כדי למחוק גם אותם, מוחקים את <code>%APPDATA%\reverse.ai</code>, את <code>%LOCALAPPDATA%\reverse.ai</code> ואת <code>HKCU\Software\reverse.ai</code> (הערך "Usage"); אפשר למחוק גם את מטמון ה-.NET ב-<code>%TEMP%\.net\Typonik</code>.</li>
       <li><strong>הפעלה עם ווינדוס:</strong> ערך <code>reverse.ai</code> תחת <code>HKCU\Software\Microsoft\Windows\CurrentVersion\Run</code>, שהמשתמש יכול לכבות.</li>
       <li><strong>מטפל בקישורים:</strong> <code>HKCU\Software\Classes\reverseai</code>, שמפנה קישורי <code>reverseai://</code> ל-Typonik.exe. שום דבר בגרסה 0.1.14 לא משתמש בו; הוא נשמר לגרסה עתידית.</li>
       <li><strong>רשת:</strong> אותן בקשות כמו במק, ותו לא.</li>
