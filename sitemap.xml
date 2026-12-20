@@ -1,37 +1,37 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-  <url><loc>https://typonik.io/</loc>
+  <url><loc>https://typonik.io/</loc><lastmod>2026-12-20</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://typonik.io/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://typonik.io/"/>
     <xhtml:link rel="alternate" hreflang="he" href="https://typonik.io/index.he"/></url>
-  <url><loc>https://typonik.io/index.he</loc>
+  <url><loc>https://typonik.io/index.he</loc><lastmod>2026-12-20</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://typonik.io/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://typonik.io/"/>
     <xhtml:link rel="alternate" hreflang="he" href="https://typonik.io/index.he"/></url>
-  <url><loc>https://typonik.io/get</loc>
+  <url><loc>https://typonik.io/get</loc><lastmod>2026-12-20</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://typonik.io/get"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://typonik.io/get"/>
     <xhtml:link rel="alternate" hreflang="he" href="https://typonik.io/get/he"/></url>
-  <url><loc>https://typonik.io/get/he</loc>
+  <url><loc>https://typonik.io/get/he</loc><lastmod>2026-12-20</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://typonik.io/get"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://typonik.io/get"/>
     <xhtml:link rel="alternate" hreflang="he" href="https://typonik.io/get/he"/></url>
-  <url><loc>https://typonik.io/it</loc></url>
-  <url><loc>https://typonik.io/privacy</loc></url>
-  <url><loc>https://typonik.io/terms</loc></url>
-  <url><loc>https://typonik.io/typed-in-the-wrong-keyboard-layout</loc>
+  <url><loc>https://typonik.io/it</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://typonik.io/privacy</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://typonik.io/terms</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://typonik.io/typed-in-the-wrong-keyboard-layout</loc><lastmod>2026-12-20</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://typonik.io/typed-in-the-wrong-keyboard-layout"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://typonik.io/typed-in-the-wrong-keyboard-layout"/>
     <xhtml:link rel="alternate" hreflang="he" href="https://typonik.io/he/typed-english-instead-of-hebrew"/></url>
-  <url><loc>https://typonik.io/he/typed-english-instead-of-hebrew</loc>
+  <url><loc>https://typonik.io/he/typed-english-instead-of-hebrew</loc><lastmod>2026-12-20</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://typonik.io/typed-in-the-wrong-keyboard-layout"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://typonik.io/typed-in-the-wrong-keyboard-layout"/>
     <xhtml:link rel="alternate" hreflang="he" href="https://typonik.io/he/typed-english-instead-of-hebrew"/></url>
-  <url><loc>https://typonik.io/compare</loc>
+  <url><loc>https://typonik.io/compare</loc><lastmod>2026-12-20</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://typonik.io/compare"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://typonik.io/compare"/>
     <xhtml:link rel="alternate" hreflang="he" href="https://typonik.io/he/compare"/></url>
-  <url><loc>https://typonik.io/he/compare</loc>
+  <url><loc>https://typonik.io/he/compare</loc><lastmod>2026-12-20</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://typonik.io/compare"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://typonik.io/compare"/>
     <xhtml:link rel="alternate" hreflang="he" href="https://typonik.io/he/compare"/></url>
